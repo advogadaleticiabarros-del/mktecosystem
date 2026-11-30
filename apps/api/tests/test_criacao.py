@@ -182,6 +182,28 @@ async def test_rota_cria_rascunho_redesenha_e_reescreve(client, db_session, loga
 
 
 @pytest.mark.anyio
+async def test_montar_guarda_texto_de_fora_sem_chamar_ia(client, logado, tmp_path):
+    ia = IAFalsa([])  # se a rota chamasse a IA, o pop numa lista vazia quebraria o teste
+    desenhista = DesenhistaFalso()
+    app.dependency_overrides[get_estudio] = lambda: Estudio(ia, None, None, desenhista, tmp_path, "https://api/media")
+
+    guia = (await client.get("/criacao/guia", headers=logado)).json()
+    assert guia["marca"]["registro"] == "OAB/ES 39.948" and "Provimento 205" in guia["regras"]
+    assert len(guia["estilos"]) == len(cat.ESTILOS)
+
+    r = await client.post("/criacao/montar", headers=logado, json={
+        "tema": "Atraso e justa causa", "area": "Trabalhista", "estilo": "verbete", "autor": "claude-mcp",
+        "textos": {"termo": "Justa causa", "silabas": "jus·ta cau·sa", "classe": "loc. subst.",
+                   "definicao": "Falta grave.", "definicao2": "CLT, art. 482.", "exemplo": "Ex.: atraso isolado não é."},
+        "legenda": "Legenda escrita pelo Claude.", "foto_url": "https://images.pexels.com/x.jpg", "foto_autor": "Ana"})
+    assert r.status_code == 201, r.text
+    corpo = r.json()["corpo"]
+    assert corpo["autor"] == "claude-mcp" and corpo["legenda"] == "Legenda escrita pelo Claude."
+    assert corpo["textos"]["termo"] == "Justa causa" and corpo["foto"]["autor"] == "Ana"
+    assert ia.prompts == [] and "x.jpg?auto=compress" in desenhista.htmls[0]
+
+
+@pytest.mark.anyio
 async def test_rota_recusa_estilo_desconhecido(client, logado, tmp_path):
     app.dependency_overrides[get_estudio] = lambda: Estudio(IAFalsa([]), None, None, DesenhistaFalso(),
                                                             tmp_path, "https://api/media")

@@ -1,0 +1,122 @@
+import io
+import json
+
+import httpx
+import pytest
+from PIL import Image as PIL
+
+from orbit_mcp import servidor
+from orbit_mcp.cliente import ErroOrbit, OrbitCliente, ler_credenciais
+
+
+def jpg() -> bytes:
+    b = io.BytesIO()
+    PIL.new("RGB", (1080, 1440), "white").save(b, "JPEG")
+    return b.getvalue()
+
+
+class Api:
+    """API falsa do Orbit: registra pedidos e responde como a real."""
+
+    def __init__(self, token_valido="t2") -> None:
+        self.pedidos: list[tuple[str, str, dict | None]] = []
+        self.token_valido = token_valido
+        self.logins = 0
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        corpo = json.loads(req.content) if req.content else None
+        self.pedidos.append((req.method, req.url.path, corpo))
+        if req.url.path == "/auth/login":
+            self.logins += 1
+            ok = corpo == {"email": "j@x.com", "password": "s"}
+            return httpx.Response(200 if ok else 401, json={"access_token": self.token_valido} if ok else {})
+        if req.url.path.endswith(".jpg"):
+            return httpx.Response(200, content=jpg())
+        if req.headers.get("Authorization") != f"Bearer {self.token_valido}":
+            return httpx.Response(401, json={"detail": "token"})
+        if req.url.path.endswith("/redesenhar"):
+            return httpx.Response(200, json={"id": "p1", "status": "rascunho", "corpo": {"estilo": "verbete",
+                                  "textos": corpo.get("textos", {}), "imagem": "https://api/media/b.jpg", "avisos": []}})
+        if req.url.path == "/criacao/montar":
+            if corpo["estilo"] == "x":
+                return httpx.Response(422, json={"detail": "estilo desconhecido: x"})
+            return httpx.Response(201, json={"id": "p1", "status": "rascunho", "corpo": {
+                "estilo": corpo["estilo"], "textos": corpo["textos"], "imagem": "https://api/media/a.jpg",
+                "avisos": [{"nivel": "atencao", "motivo": "Termo: longo"}]}})
+        if req.url.path == "/criacao":
+            return httpx.Response(200, json=[{"id": "p1", "status": "rascunho", "corpo": {
+                "estilo": "verbete", "imagem": "https://api/media/a.jpg", "texto_overlay": "Justa causa",
+                "avisos": [{"nivel": "bloqueia", "motivo": "Promessa de resultado é proibida."}]}}])
+        return httpx.Response(200, json={"ok": True})
+
+
+def cli(api: Api, token="") -> OrbitCliente:
+    return OrbitCliente("https://api", "j@x.com", "s", token, transport=httpx.MockTransport(api))
+
+
+@pytest.mark.anyio
+async def test_entra_sozinho_e_renova_token_vencido():
+    api = Api()
+    c = cli(api, token="vencido")
+    assert await c.guia() == {"ok": True}
+    assert api.logins == 1
+    assert [p[1] for p in api.pedidos] == ["/criacao/guia", "/auth/login", "/criacao/guia"]
+
+
+@pytest.mark.anyio
+async def test_sem_credenciais_explica_o_que_preencher():
+    c = OrbitCliente("https://api", transport=httpx.MockTransport(Api()))
+    with pytest.raises(ErroOrbit, match="mcp.env"):
+        await c.guia()
+
+
+@pytest.mark.anyio
+async def test_erro_da_api_vem_em_portugues():
+    c = cli(Api())
+    with pytest.raises(ErroOrbit, match="422: estilo desconhecido"):
+        await c.montar({"estilo": "x", "textos": {}})
+
+
+@pytest.mark.anyio
+async def test_criar_peca_marca_o_autor_e_devolve_a_arte(monkeypatch):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    saida = await servidor.orbit_criar_peca(tema="Atraso", estilo="verbete", textos={"termo": "Justa causa"},
+                                            legenda="L", primeiro_comentario="C", alt="A")
+    enviado = next(p[2] for p in api.pedidos if p[1] == "/criacao/montar")
+    assert enviado["autor"] == "claude-mcp" and enviado["textos"] == {"termo": "Justa causa"}
+    assert "Peça p1" in saida[0] and "[atencao] Termo: longo" in saida[0]
+    assert isinstance(saida[1], servidor.Image)
+
+
+@pytest.mark.anyio
+async def test_aprovar_respeita_bloqueio(monkeypatch):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    resposta = await servidor.orbit_aprovar_peca("p1")
+    assert resposta.startswith("Não aprovei")
+    assert not any(p[0] == "PATCH" for p in api.pedidos)
+
+
+@pytest.mark.anyio
+async def test_ajustar_junta_legenda_nos_textos(monkeypatch):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    await servidor.orbit_ajustar_peca("p1", foco="50% 15%", legenda="Nova")
+    enviado = next(p[2] for p in api.pedidos if p[1] == "/criacao/p1/redesenhar")
+    assert enviado == {"textos": {"legenda": "Nova"}, "foco": "50% 15%"}
+
+
+def test_credenciais_do_arquivo_e_ambiente(tmp_path, monkeypatch):
+    arq = tmp_path / "mcp.env"
+    arq.write_text('# login\nORBIT_EMAIL=j@x.com\nORBIT_SENHA="s=1"\n', encoding="utf-8")
+    monkeypatch.setenv("ORBIT_API", "https://outra")
+    monkeypatch.delenv("ORBIT_EMAIL", raising=False)
+    assert ler_credenciais(arq) == {"ORBIT_EMAIL": "j@x.com", "ORBIT_SENHA": "s=1", "ORBIT_API": "https://outra"}
+
+
+@pytest.mark.anyio
+async def test_ferramentas_registradas():
+    nomes = {t.name for t in await servidor.orbit.list_tools()}
+    assert nomes == {"orbit_guia", "orbit_pesquisar", "orbit_buscar_fotos", "orbit_criar_peca", "orbit_ajustar_peca",
+                     "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca"}

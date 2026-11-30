@@ -97,6 +97,67 @@ async def listar_estilos(_user: Usuario) -> list[dict]:
     return [e.resumo() for e in cat.ESTILOS.values()]
 
 
+@router.get("/guia")
+async def guia(db: Banco, user: Usuario) -> dict:
+    """Tudo que quem escreve de fora (o Claude, pelo MCP) precisa: marca, voz, regras e estilos."""
+    from app.criacao.estudio import REGRAS_GERAIS
+
+    tenant, cfg = await _config(db, user.tenant_id)
+    voz = (cfg.voz if cfg else None) or {}
+    return {"marca": marca_do_cliente(tenant, cfg), "voz": {k: voz.get(k) for k in ("principios", "proibicoes", "oab")},
+            "regras": REGRAS_GERAIS, "estilos": [e.resumo() for e in cat.ESTILOS.values()]}
+
+
+class MontarIn(BaseModel):
+    """Peça com o texto já escrito (pelo Claude, via MCP): o Orbit só desenha, confere e guarda."""
+    tema: str = Field(min_length=3, max_length=300)
+    area: str = Field(default="", max_length=100)
+    estilo: str
+    textos: dict[str, str]
+    legenda: str = Field(min_length=1, max_length=2200)
+    primeiro_comentario: str = Field(default="", max_length=600)
+    alt: str = Field(default="", max_length=400)
+    foto_url: str | None = None
+    foto_autor: str = ""
+    foto_pagina: str = ""
+    foco: str = Field(default="50% 40%", pattern=r"^\d{1,3}% \d{1,3}%$")
+    fontes: list[dict] = []
+    autor: str = Field(default="mcp", max_length=40)
+
+
+@router.post("/montar", status_code=201)
+async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    try:
+        estilo = cat.obter(payload.estilo)
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    tenant, cfg = await _config(db, user.tenant_id)
+    marca = marca_do_cliente(tenant, cfg, payload.area)
+    textos = {c.nome: payload.textos.get(c.nome, "") for c in estilo.campos}
+    textos.update({"legenda": payload.legenda, "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt})
+    foto = {"url": payload.foto_url, "autor": payload.foto_autor, "pagina": payload.foto_pagina} if payload.foto_url else None
+    imagem = await estudio.desenhar(estilo.id, textos, marca, payload.foto_url, payload.foco)
+    pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos",
+                  area=(payload.area or "Direito")[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
+                  relevante_para_conteudo=True, status="em_producao")
+    db.add(pauta)
+    await db.flush()
+    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo="estatico", status="rascunho", versao=1,
+                        corpo={
+                            "origem": "criacao", "autor": payload.autor, "estilo": estilo.id, "textos": textos,
+                            "marca": marca, "foto": foto, "foco": payload.foco, "fotos_opcoes": [foto] if foto else [],
+                            "imagem": imagem, "legenda": payload.legenda,
+                            "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt,
+                            "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
+                            "pesquisa": {"tema": payload.tema, "fontes": payload.fontes},
+                            "avisos": conferir(estilo.id, textos),
+                        })
+    db.add(peca)
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca)
+
+
 @router.post("/pesquisar")
 async def pesquisar(payload: PesquisarIn, estudio: EstudioDep, _user: Usuario) -> dict:
     return await estudio.pesquisar(payload.tema, payload.area or "Direito")

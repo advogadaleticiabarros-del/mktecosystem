@@ -1,0 +1,217 @@
+"""MCP do Orbit: o Claude escreve, o Orbit desenha, confere, guarda e agenda (pedido de 30/11/2026).
+
+Roda no computador de quem usa (stdio), junto com o Claude Code ou o Claude Desktop, e fala com a API do
+Orbit com o login da pessoa. Não usa IA paga: quem escreve é o Claude da assinatura.
+"""
+import io
+import json
+
+from mcp.server.mcpserver import Image, MCPServer
+from PIL import Image as PIL
+
+from orbit_mcp.cliente import ErroOrbit, OrbitCliente
+
+INSTRUCOES = """\
+Ferramentas do Orbit, o sistema de marketing da Jessica (clientes: hoje a Dra. Letícia Barros, advocacia).
+Fluxo de uma peça para o Instagram:
+1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
+2. Pesquise o tema (sua busca na web ou orbit_pesquisar). Base legal só com certeza e fonte.
+3. Escreva os campos do estilo dentro dos limites; *asteriscos* = itálico. Escreva também legenda (600 a 1200
+   caracteres, até 5 hashtags no fim), primeiro comentário ("📚 Base legal: ..." + "💬 pergunta") e texto alternativo.
+4. orbit_buscar_fotos: escolha a foto pelo número na prancha (objeto, mãos, cena; sem marca de terceiros).
+5. orbit_criar_peca: o Orbit desenha e devolve a arte. Olhe a arte: corte, quebra de linha, foto. Use
+   orbit_ajustar_peca para corrigir (cada ajuste gera arte nova; a anterior fica guardada).
+6. Mostre a arte e os textos à usuária. orbit_aprovar_peca SÓ quando ela pedir com todas as letras: aprovar agenda a
+   publicação automática no Instagram.
+Regras: OAB (Provimento 205/2021) acima de tudo: sem promessa de resultado, autoelogio, preço, "grátis", urgência ou
+"especialista"; sem caso real. Avisos com nível "bloqueia" impedem aprovar: corrija antes.
+"""
+
+orbit = MCPServer("orbit", instructions=INSTRUCOES)
+_cliente: OrbitCliente | None = None
+
+
+def cliente() -> OrbitCliente:
+    global _cliente
+    if _cliente is None:
+        _cliente = OrbitCliente.do_ambiente()
+    return _cliente
+
+
+def _jpg(dados: bytes, largura: int = 540) -> Image:
+    im = PIL.open(io.BytesIO(dados)).convert("RGB")
+    im.thumbnail((largura, largura * 2))
+    saida = io.BytesIO()
+    im.save(saida, "JPEG", quality=82)
+    return Image(data=saida.getvalue(), format="jpeg")
+
+
+def _resumo(peca: dict) -> str:
+    c = peca.get("corpo", {})
+    avisos = c.get("avisos") or []
+    linhas = [f"Peça {peca['id']} · estilo {c.get('estilo')} · status {peca.get('status')}",
+              f"Arte: {c.get('imagem')}",
+              "Textos da arte: " + json.dumps({k: v for k, v in (c.get("textos") or {}).items()
+                                               if k not in ("legenda", "primeiro_comentario", "alt")}, ensure_ascii=False)]
+    linhas.append("Avisos: " + ("; ".join(f"[{a['nivel']}] {a['motivo']}" for a in avisos) if avisos else "nenhum"))
+    return "\n".join(linhas)
+
+
+async def _com_arte(peca: dict) -> list:
+    saida: list = [_resumo(peca)]
+    url = (peca.get("corpo") or {}).get("imagem")
+    if url:
+        try:
+            saida.append(_jpg(await cliente().baixar(url)))
+        except Exception as erro:  # a peça foi criada; só a prévia falhou
+            saida.append(f"(Não consegui baixar a prévia: {erro}. Abra o link da arte.)")
+    return saida
+
+
+def _erro(e: Exception) -> str:
+    return f"Erro: {e}" if isinstance(e, ErroOrbit) else f"Erro inesperado: {e!r}"
+
+
+@orbit.tool(structured_output=False)
+async def orbit_guia() -> str:
+    """Marca, voz, regras (OAB e Meta) e estilos com os campos e limites de cada um. Chame antes de escrever."""
+    try:
+        return json.dumps(await cliente().guia(), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_pesquisar(tema: str, area: str = "Direito Trabalhista") -> str:
+    """Pesquisa do Orbit sobre o tema: resumo, base legal, ângulos e fontes. Complementa a sua busca na web."""
+    try:
+        return json.dumps(await cliente().pesquisar(tema, area), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_buscar_fotos(consulta: str, quantidade: int = 8) -> list:
+    """Busca fotos no banco do Orbit (Pexels e outros, uso comercial liberado). `consulta` em inglês, 2 a 4 palavras.
+    Devolve a lista numerada e uma prancha com as miniaturas para você escolher olhando."""
+    try:
+        fotos = await cliente().fotos(consulta, max(1, min(quantidade, 12)))
+    except Exception as e:
+        return [_erro(e)]
+    if not fotos:
+        return ["Nenhuma foto encontrada; tente outras palavras."]
+    texto = "\n".join(f"{i + 1}. {f['url']} · {f.get('autor', '')} · {f.get('descricao', '')[:80]} · página {f.get('pagina', '')}"
+                      for i, f in enumerate(fotos))
+    miniaturas = []
+    for f in fotos:
+        url = f["url"] + ("?auto=compress&w=240" if "pexels.com" in f["url"] and "?" not in f["url"] else "")
+        try:
+            miniaturas.append(PIL.open(io.BytesIO(await cliente().baixar(url))).convert("RGB"))
+        except Exception:
+            miniaturas.append(PIL.new("RGB", (180, 240), "#ccc"))
+    colunas = 4
+    prancha = PIL.new("RGB", (colunas * 188, ((len(miniaturas) + colunas - 1) // colunas) * 268), "white")
+    from PIL import ImageDraw
+    desenho = ImageDraw.Draw(prancha)
+    for i, im in enumerate(miniaturas):
+        im = im.copy()
+        im.thumbnail((180, 240))
+        x, y = (i % colunas) * 188, (i // colunas) * 268
+        prancha.paste(im, (x, y))
+        desenho.rectangle((x, y, x + 26, y + 22), fill="black")
+        desenho.text((x + 6, y + 5), str(i + 1), fill="white")
+    saida = io.BytesIO()
+    prancha.save(saida, "JPEG", quality=80)
+    return [texto, Image(data=saida.getvalue(), format="jpeg")]
+
+
+@orbit.tool(structured_output=False)
+async def orbit_criar_peca(tema: str, estilo: str, textos: dict[str, str], legenda: str, primeiro_comentario: str,
+                           alt: str, area: str = "Direito Trabalhista", foto_url: str | None = None,
+                           foto_autor: str = "", foto_pagina: str = "", foco: str = "50% 40%",
+                           fontes: list[dict] | None = None) -> list:
+    """Cria a peça no Orbit com o texto que você escreveu: o Orbit desenha a arte no estilo, confere OAB e limites e
+    guarda como rascunho (aparece em Criação no painel). `textos` = campos do estilo (veja orbit_guia).
+    `foco` = enquadramento da foto, ex.: "50% 15%" (topo), "50% 40%" (centro), "50% 80%" (base).
+    `fontes` = [{"titulo", "url"}] usadas na pesquisa. Devolve o resumo e a arte para você conferir."""
+    try:
+        peca = await cliente().montar({
+            "tema": tema, "area": area, "estilo": estilo, "textos": textos, "legenda": legenda,
+            "primeiro_comentario": primeiro_comentario, "alt": alt, "foto_url": foto_url, "foto_autor": foto_autor,
+            "foto_pagina": foto_pagina, "foco": foco, "fontes": fontes or []})
+    except Exception as e:
+        return [_erro(e)]
+    return await _com_arte(peca)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_ajustar_peca(peca_id: str, textos: dict[str, str] | None = None, estilo: str | None = None,
+                             foto_url: str | None = None, foco: str | None = None, legenda: str | None = None,
+                             primeiro_comentario: str | None = None) -> list:
+    """Ajusta uma peça e desenha de novo: troca só os campos enviados (textos da arte, estilo, foto, enquadramento,
+    legenda, primeiro comentário). A arte anterior fica guardada no histórico."""
+    mudancas_textos = dict(textos or {})
+    if legenda is not None:
+        mudancas_textos["legenda"] = legenda
+    if primeiro_comentario is not None:
+        mudancas_textos["primeiro_comentario"] = primeiro_comentario
+    corpo = {k: v for k, v in {"textos": mudancas_textos or None, "estilo": estilo, "foto_url": foto_url,
+                               "foco": foco}.items() if v is not None}
+    try:
+        peca = await cliente().ajustar(peca_id, corpo)
+    except Exception as e:
+        return [_erro(e)]
+    return await _com_arte(peca)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_listar_pecas() -> str:
+    """As últimas peças da Criação (id, estilo, status, tema da arte e link). Use o id para ver, ajustar ou aprovar."""
+    try:
+        pecas = await cliente().pecas()
+    except Exception as e:
+        return _erro(e)
+    if not pecas:
+        return "Nenhuma peça na Criação ainda."
+    return "\n".join(f"{p['id']} · {p['corpo'].get('estilo')} · {p['status']} · "
+                     f"{p['corpo'].get('texto_overlay', '')[:60]} · {p['corpo'].get('imagem')}" for p in pecas)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_ver_peca(peca_id: str) -> list:
+    """Mostra a arte, os textos, a legenda e os avisos de uma peça da Criação."""
+    try:
+        peca = next((p for p in await cliente().pecas() if p["id"] == peca_id), None)
+    except Exception as e:
+        return [_erro(e)]
+    if peca is None:
+        return ["Peça não encontrada entre as últimas da Criação."]
+    c = peca["corpo"]
+    saida = await _com_arte(peca)
+    saida.insert(1, f"Legenda:\n{c.get('legenda', '')}\n\nPrimeiro comentário:\n{c.get('primeiro_comentario', '')}")
+    return saida
+
+
+@orbit.tool(structured_output=False)
+async def orbit_aprovar_peca(peca_id: str) -> str:
+    """Aprova a peça: ela entra na grade e é PUBLICADA SOZINHA no Instagram na data agendada (feed às 12h).
+    Use só quando a usuária pedir explicitamente para aprovar esta peça, depois de ver a arte."""
+    try:
+        peca = next((p for p in await cliente().pecas() if p["id"] == peca_id), None)
+        if peca is None:
+            return "Peça não encontrada entre as últimas da Criação."
+        bloqueios = [a for a in peca["corpo"].get("avisos") or [] if a.get("nivel") == "bloqueia"]
+        if bloqueios:
+            return "Não aprovei: há avisos que bloqueiam. " + "; ".join(a["motivo"] for a in bloqueios)
+        await cliente().aprovar(peca_id)
+    except Exception as e:
+        return _erro(e)
+    return f"Peça {peca_id} aprovada. Ela entrou na grade do Instagram; a data aparece no Calendário do painel."
+
+
+def main() -> None:
+    orbit.run()
+
+
+if __name__ == "__main__":
+    main()

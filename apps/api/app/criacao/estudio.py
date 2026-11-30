@@ -65,7 +65,7 @@ PESQUISA (fonte principal; não invente nada além dela):
 FORMATO DA ARTE: estilo "{estilo_nome}". {estilo_descricao}
 Campos da arte (respeite o limite de caracteres; *asteriscos* = itálico):
 {campos}
-Exemplo de preenchimento (só a forma, não o assunto): {exemplo}
+Exemplo de preenchimento (mostra só a forma e o tamanho; NUNCA copie palavras dele, nem a legenda da figura): {exemplo}
 
 Devolva JSON com exatamente estas chaves:
 {chaves}
