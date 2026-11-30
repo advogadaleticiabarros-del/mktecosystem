@@ -32,6 +32,10 @@ const FOCOS = [{ v: "50% 15%", r: "Topo" }, { v: "50% 40%", r: "Centro" }, { v: 
 
 async function chamar<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await apiFetch(path, init);
+  if (r.status === 401) {
+    window.location.href = "/login"; // sessão vencida ou navegador sem login: igual às outras telas
+    throw new Error("Sua sessão expirou. Entre de novo.");
+  }
   const corpo = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof corpo.detail === "string" ? corpo.detail : "Não deu certo. Tente de novo.");
   return corpo as T;
