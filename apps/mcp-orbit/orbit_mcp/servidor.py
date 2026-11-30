@@ -5,6 +5,7 @@ Orbit com o login da pessoa. Não usa IA paga: quem escreve é o Claude da assin
 """
 import io
 import json
+import logging
 
 from mcp.server.mcpserver import Image, MCPServer
 from PIL import Image as PIL
@@ -27,7 +28,8 @@ Regras: OAB (Provimento 205/2021) acima de tudo: sem promessa de resultado, auto
 "especialista"; sem caso real. Avisos com nível "bloqueia" impedem aprovar: corrija antes.
 """
 
-orbit = MCPServer("orbit", instructions=INSTRUCOES)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # cada pedido HTTP poluía o registro do Claude
+orbit = MCPServer("orbit", instructions=INSTRUCOES, log_level="WARNING")
 _cliente: OrbitCliente | None = None
 
 
