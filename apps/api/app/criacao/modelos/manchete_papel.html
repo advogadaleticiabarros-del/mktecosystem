@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block css %}.c{background:var(--papel-claro)}{% endblock %}
+{% block corpo %}
+<div class="topo"><span>{{ marca.nome }}</span><span>{{ marca.registro }}</span></div>
+<div class="abs" style="left:90px;right:90px;top:150px;text-align:center">
+  <div class="p" data-h="330" style="font-size:92px;line-height:1.08;font-weight:500;letter-spacing:-.01em;max-height:340px;overflow:hidden">{{ t.chamada | enfase }}</div>
+  <div style="margin-top:18px"><span class="p aj" style="display:inline-block;max-width:880px;background:var(--marca);font-size:84px;font-style:italic;font-weight:500;padding:0 30px 8px;transform:rotate(-2deg)">{{ t.faixa | enfase }}</span></div>
+</div>
+{% if foto %}<div class="abs" style="left:150px;top:690px;width:780px;height:470px;box-shadow:0 2px 3px rgb(30 24 20/.18),0 24px 60px rgb(30 24 20/.22)"><img src="{{ foto }}" style="width:100%;height:100%;object-fit:cover;object-position:{{ foco }};display:block"></div>{% endif %}
+<div class="abs" data-h="140" style="left:120px;right:120px;top:1196px;text-align:center;font:400 32px/1.4 Inter;max-height:150px;overflow:hidden">{{ t.apoio | enfase }}</div>
+<div class="abs" style="left:0;right:0;bottom:64px;text-align:center;font:600 22px Inter;letter-spacing:.12em">LEIA A LEGENDA</div>
+{% endblock %}

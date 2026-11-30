@@ -1,0 +1,15 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:0;width:1080px;height:1000px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(30 24 20/.55) 0,rgb(30 24 20/0) 13%,rgb(30 24 20/0) 48%,rgb(30 24 20/.88) 60%,#231E1A 68%)"></div>
+<div class="topo" style="color:var(--areia)"><span>{{ marca.nome }}</span><span>{{ marca.area }}</span></div>
+<div class="abs" style="left:60px;right:60px;top:820px;text-align:center;color:#fff">
+  <div class="aj" style="font:300 56px Inter;letter-spacing:-.01em">{{ t.chamada | enfase }}</div>
+  <div class="p aj" style="font-size:168px;line-height:1.02;font-style:italic;font-weight:400;margin-top:-4px;letter-spacing:-.01em">{{ t.destaque | enfase }}</div>
+  <div style="position:relative;display:inline-block;max-width:960px;background:var(--marca);color:var(--cafe);font:500 46px Inter;padding:4px 24px 7px;margin-top:-10px" class="aj">{{ t.faixa | enfase }}</div>
+  <div class="p aj" style="font-size:142px;line-height:1.14;font-style:italic;font-weight:400;letter-spacing:-.01em">{{ t.fecho | enfase }}</div>
+</div>
+<div class="abs" style="left:0;right:0;bottom:64px;text-align:center;font:500 24px Inter;letter-spacing:.08em;color:var(--areia)">LEIA A LEGENDA</div>
+{% endblock %}

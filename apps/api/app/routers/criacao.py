@@ -1,0 +1,217 @@
+"""Módulo Criação: gerar conteúdo de ponta a ponta pelo painel (pedido de 30/11/2026).
+
+Assunto → pesquisa com fontes → textos no estilo escolhido → foto → arte → peça "estatico" em rascunho.
+A aprovação usa o caminho que já existe (PATCH /content/{id} com status "aprovado"), que agenda e publica.
+Módulo novo e separado: não altera nenhuma rota ou serviço anterior.
+"""
+import re
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.core.deps import get_current_user
+from app.criacao import estilos as cat
+from app.criacao.arte import DesenhistaPlaywright
+from app.criacao.estudio import Estudio, conferir
+from app.db import get_db
+from app.models.content_piece import ContentPiece
+from app.models.pauta import Pauta
+from app.models.tenant import Tenant, TenantConfig
+from app.models.user import User
+from app.routers.media import MEDIA_DIR
+
+router = APIRouter(prefix="/criacao", tags=["criacao"])
+
+Banco = Annotated[AsyncSession, Depends(get_db)]
+Usuario = Annotated[User, Depends(get_current_user)]
+
+
+async def get_estudio(db: Banco, user: Usuario) -> Estudio:
+    from app.integrations.ai.fabrica import criar_ia
+    from app.integrations.ai.gemini import GeminiClient
+    from app.integrations.imagens.banco import criar_banco_de_fotos
+    from app.integrations.search.tavily_client import TavilyClient
+    from app.services.chaves_api import obter_chave
+
+    ia = criar_ia(await obter_chave(db, user.tenant_id, "openai")) or GeminiClient(api_key=settings.GEMINI_API_KEY)
+    buscador = TavilyClient(api_key=settings.TAVILY_API_KEY) if settings.TAVILY_API_KEY else None
+    fotos = criar_banco_de_fotos(pexels=await obter_chave(db, user.tenant_id, "pexels") or settings.PEXELS_API_KEY,
+                                 pixabay=await obter_chave(db, user.tenant_id, "pixabay"))
+    return Estudio(ia, buscador, fotos, DesenhistaPlaywright(), MEDIA_DIR, f"{settings.PUBLIC_API_URL}/media")
+
+
+EstudioDep = Annotated[Estudio, Depends(get_estudio)]
+
+
+class PesquisarIn(BaseModel):
+    tema: str = Field(min_length=3, max_length=300)
+    area: str = Field(default="", max_length=100)
+
+
+class RascunhoIn(PesquisarIn):
+    estilo: str
+    pesquisa: dict | None = None
+
+
+class RedesenharIn(BaseModel):
+    estilo: str | None = None
+    textos: dict | None = None
+    foto_url: str | None = None
+    foco: str | None = Field(default=None, pattern=r"^\d{1,3}% \d{1,3}%$")
+
+
+async def _config(db: AsyncSession, tenant_id: uuid.UUID) -> tuple[Tenant | None, TenantConfig | None]:
+    tenant = (await db.execute(select(Tenant).where(Tenant.id == tenant_id))).scalar_one_or_none()
+    cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == tenant_id))).scalar_one_or_none()
+    return tenant, cfg
+
+
+def marca_do_cliente(tenant: Tenant | None, cfg: TenantConfig | None, area: str = "") -> dict:
+    """Nome, registro e área que aparecem na arte. `identidade_visual.marca` vale mais que o resto."""
+    propria = ((cfg.identidade_visual if cfg else None) or {}).get("marca") or {}
+    nome = propria.get("nome") or re.sub(r"^(Advogad[oa]|Dra?\.)\s+", "", tenant.nome if tenant else "")
+    registro = propria.get("registro") or ((cfg.voz if cfg else None) or {}).get("oab", "")
+    return {"nome": nome, "registro": registro, "area": area or propria.get("area", "")}
+
+
+async def _peca(db: AsyncSession, piece_id: uuid.UUID, tenant_id: uuid.UUID) -> ContentPiece:
+    peca = (await db.execute(select(ContentPiece).where(
+        ContentPiece.id == piece_id, ContentPiece.tenant_id == tenant_id))).scalar_one_or_none()
+    if peca is None or (peca.corpo or {}).get("origem") != "criacao":
+        raise HTTPException(status_code=404, detail="Peça da Criação não encontrada")
+    return peca
+
+
+def _saida(peca: ContentPiece, fotos: list[dict] | None = None) -> dict:
+    return {"id": str(peca.id), "status": peca.status, "tipo": peca.tipo, "corpo": peca.corpo,
+            "fotos": fotos if fotos is not None else (peca.corpo or {}).get("fotos_opcoes", [])}
+
+
+@router.get("/estilos")
+async def listar_estilos(_user: Usuario) -> list[dict]:
+    return [e.resumo() for e in cat.ESTILOS.values()]
+
+
+@router.post("/pesquisar")
+async def pesquisar(payload: PesquisarIn, estudio: EstudioDep, _user: Usuario) -> dict:
+    return await estudio.pesquisar(payload.tema, payload.area or "Direito")
+
+
+@router.post("/rascunho", status_code=201)
+async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    from app.services.cerebro import memorias_de_edicao
+
+    try:
+        estilo = cat.obter(payload.estilo)
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    tenant, cfg = await _config(db, user.tenant_id)
+    area = payload.area or "Direito"
+    marca = marca_do_cliente(tenant, cfg, payload.area)
+    pesquisa = payload.pesquisa or await estudio.pesquisar(payload.tema, area)
+    textos = await estudio.escrever(payload.tema, area, estilo.id, pesquisa, cfg.voz if cfg else {},
+                                    await memorias_de_edicao(db, user.tenant_id), marca["nome"])
+    fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
+    foto = fotos[0] if fotos else None
+    imagem = await estudio.desenhar(estilo.id, textos, marca, foto["url"] if foto else None)
+
+    pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
+                  origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="em_producao",
+                  conteudo_bruto=pesquisa.get("resumo") or None)
+    db.add(pauta)
+    await db.flush()
+    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo="estatico", status="rascunho", versao=1,
+                        corpo={
+                            "origem": "criacao", "estilo": estilo.id, "textos": textos, "marca": marca,
+                            "foto": foto, "foco": "50% 40%", "fotos_opcoes": fotos, "imagem": imagem,
+                            "legenda": textos.get("legenda", ""), "primeiro_comentario":
+                                textos.get("primeiro_comentario", ""), "alt": textos.get("alt", ""),
+                            "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
+                            "pesquisa": pesquisa, "avisos": conferir(estilo.id, textos),
+                        })
+    db.add(peca)
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca, fotos)
+
+
+@router.post("/{piece_id}/redesenhar")
+async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user: Usuario,
+                     estudio: EstudioDep) -> dict:
+    """Troca estilo, textos, foto ou enquadramento e desenha de novo (a arte anterior fica no histórico)."""
+    peca = await _peca(db, piece_id, user.tenant_id)
+    corpo = dict(peca.corpo or {})
+    estilo_id = payload.estilo or corpo["estilo"]
+    try:
+        cat.obter(estilo_id)
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    textos = {**corpo.get("textos", {}), **(payload.textos or {})}
+    if payload.foto_url is not None:
+        opcoes = corpo.get("fotos_opcoes") or []
+        corpo["foto"] = next((f for f in opcoes if f.get("url") == payload.foto_url), {"url": payload.foto_url})
+    foco = payload.foco or corpo.get("foco", "50% 40%")
+    foto = corpo.get("foto") or {}
+    corpo.update({
+        "estilo": estilo_id, "textos": textos, "foco": foco,
+        "imagem": await estudio.desenhar(estilo_id, textos, corpo.get("marca") or {}, foto.get("url"), foco),
+        "legenda": textos.get("legenda", corpo.get("legenda", "")),
+        "primeiro_comentario": textos.get("primeiro_comentario", corpo.get("primeiro_comentario", "")),
+        "avisos": conferir(estilo_id, textos),
+    })
+    peca.corpo = corpo
+    peca.versao = (peca.versao or 1) + 1
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca)
+
+
+@router.post("/{piece_id}/reescrever")
+async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    """Pede à IA outro texto para a mesma peça (mesmo estilo, mesma pesquisa e foto) e desenha de novo."""
+    peca = await _peca(db, piece_id, user.tenant_id)
+    corpo = dict(peca.corpo or {})
+    pauta = (await db.execute(select(Pauta).where(Pauta.id == peca.pauta_id))).scalar_one_or_none()
+    _tenant, cfg = await _config(db, user.tenant_id)
+    marca = corpo.get("marca") or {}
+    textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else "Direito",
+                                    corpo["estilo"], corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
+                                    "", marca.get("nome", ""))
+    foto = corpo.get("foto") or {}
+    corpo.update({
+        "textos": textos, "legenda": textos.get("legenda", ""), "alt": textos.get("alt", ""),
+        "primeiro_comentario": textos.get("primeiro_comentario", ""),
+        "imagem": await estudio.desenhar(corpo["estilo"], textos, marca, foto.get("url"), corpo.get("foco", "50% 40%")),
+        "avisos": conferir(corpo["estilo"], textos),
+    })
+    peca.corpo = corpo
+    peca.versao = (peca.versao or 1) + 1
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca)
+
+
+@router.post("/{piece_id}/mais-fotos")
+async def mais_fotos(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: EstudioDep,
+                     consulta: str | None = None) -> dict:
+    peca = await _peca(db, piece_id, user.tenant_id)
+    corpo = dict(peca.corpo or {})
+    vistas = [f.get("url") for f in corpo.get("fotos_opcoes") or []]
+    novas = await estudio.buscar_fotos(consulta or corpo.get("textos", {}).get("busca_foto", ""), 8, evitar=vistas)
+    corpo["fotos_opcoes"] = [*(corpo.get("fotos_opcoes") or []), *novas]
+    peca.corpo = corpo
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca)
+
+
+@router.get("")
+async def listar(db: Banco, user: Usuario) -> list[dict]:
+    pecas = (await db.execute(select(ContentPiece).where(ContentPiece.tenant_id == user.tenant_id)
+                              .order_by(ContentPiece.criado_em.desc()).limit(200))).scalars().all()
+    return [_saida(p) for p in pecas if (p.corpo or {}).get("origem") == "criacao"][:30]

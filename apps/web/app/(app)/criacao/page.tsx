@@ -1,0 +1,282 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { Check, Loader2, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
+type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
+type Estilo = { id: string; nome: string; descricao: string; tema: string; usa_foto: boolean; campos: Campo[] };
+type Fonte = { titulo: string; url: string; trecho: string };
+type Pesquisa = {
+  tema: string; resumo: string; base_legal: { lei: string; o_que_diz: string }[]; pontos: string[];
+  cuidados: string[]; fontes: Fonte[]; aviso: string;
+};
+type Foto = { url: string; autor?: string; pagina?: string; fonte?: string };
+type Aviso = { nivel: string; motivo: string };
+type Peca = {
+  id: string; status: string;
+  corpo: {
+    estilo: string; textos: Record<string, string>; imagem: string; legenda: string; primeiro_comentario: string;
+    foto?: Foto | null; foco?: string; avisos: Aviso[]; pesquisa?: Pesquisa;
+  };
+  fotos: Foto[];
+};
+
+const AREAS = ["Direito Trabalhista", "Direito Previdenciário", "Direito de Família", "Direito Empresarial"];
+const FOCOS = [{ v: "50% 15%", r: "Topo" }, { v: "50% 40%", r: "Centro" }, { v: "50% 80%", r: "Base" }];
+
+async function chamar<T>(path: string, init?: RequestInit): Promise<T> {
+  const r = await apiFetch(path, init);
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof corpo.detail === "string" ? corpo.detail : "Não deu certo. Tente de novo.");
+  return corpo as T;
+}
+
+function Passo({ n, titulo, children, apagado }: { n: number; titulo: string; children: React.ReactNode; apagado?: boolean }) {
+  return (
+    <Card className={cn("p-5 hover:translate-y-0", apagado && "opacity-50")}>
+      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">{n}</span>
+        {titulo}
+      </h2>
+      {children}
+    </Card>
+  );
+}
+
+export default function CriacaoPage() {
+  const [estilos, setEstilos] = useState<Estilo[]>([]);
+  const [tema, setTema] = useState("");
+  const [area, setArea] = useState(AREAS[0]);
+  const [pesquisa, setPesquisa] = useState<Pesquisa | null>(null);
+  const [estiloId, setEstiloId] = useState("manchete_foto");
+  const [peca, setPeca] = useState<Peca | null>(null);
+  const [textos, setTextos] = useState<Record<string, string>>({});
+  const [recentes, setRecentes] = useState<Peca[]>([]);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aprovada, setAprovada] = useState(false);
+
+  useEffect(() => {
+    chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
+    chamar<Peca[]>("/criacao").then(setRecentes).catch(() => undefined);
+  }, []);
+
+  async function rodar<T>(rotulo: string, f: () => Promise<T>): Promise<T | undefined> {
+    setOcupado(rotulo); setErro(null);
+    try { return await f(); } catch (e) { setErro((e as Error).message); } finally { setOcupado(null); }
+  }
+
+  function abrir(p: Peca) {
+    setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado");
+    if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
+  }
+
+  async function pesquisar(e: FormEvent) {
+    e.preventDefault();
+    if (tema.trim().length < 3) return;
+    const r = await rodar("pesquisar", () =>
+      chamar<Pesquisa>("/criacao/pesquisar", { method: "POST", body: JSON.stringify({ tema, area }) }));
+    if (r) setPesquisa(r);
+  }
+
+  async function gerar() {
+    const p = await rodar("gerar", () => chamar<Peca>("/criacao/rascunho", {
+      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa }),
+    }));
+    if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
+  }
+
+  async function redesenhar(extra: { estilo?: string; foto_url?: string; foco?: string } = {}) {
+    if (!peca) return;
+    const p = await rodar("redesenhar", () => chamar<Peca>(`/criacao/${peca.id}/redesenhar`, {
+      method: "POST", body: JSON.stringify({ textos, ...extra }),
+    }));
+    if (p) abrir(p);
+  }
+
+  async function reescrever() {
+    if (!peca) return;
+    const p = await rodar("reescrever", () => chamar<Peca>(`/criacao/${peca.id}/reescrever`, { method: "POST" }));
+    if (p) abrir(p);
+  }
+
+  async function maisFotos() {
+    if (!peca) return;
+    const p = await rodar("fotos", () => chamar<Peca>(`/criacao/${peca.id}/mais-fotos`, { method: "POST" }));
+    if (p) setPeca({ ...peca, fotos: p.fotos });
+  }
+
+  async function aprovar() {
+    if (!peca) return;
+    const ok = await rodar("aprovar", async () => {
+      await chamar(`/criacao/${peca.id}/redesenhar`, { method: "POST", body: JSON.stringify({ textos }) });
+      return chamar(`/content/${peca.id}`, { method: "PATCH", body: JSON.stringify({ status: "aprovado" }) });
+    });
+    if (ok) setAprovada(true);
+  }
+
+  const estilo = estilos.find((e) => e.id === (peca?.corpo.estilo ?? estiloId));
+  const bloqueios = (peca?.corpo.avisos ?? []).filter((a) => a.nivel === "bloqueia");
+  const Carregando = ({ de }: { de: string }) => (ocupado === de ? <Loader2 className="h-4 w-4 animate-spin" /> : null);
+
+  return (
+    <AppShell title="Criação" description="Do assunto à peça pronta: pesquisa com fontes, texto no estilo da marca, arte e legenda. Depois é só aprovar, e a peça entra na grade.">
+      {erro && <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{erro}</p>}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="space-y-4">
+          <Passo n={1} titulo="Assunto">
+            <form onSubmit={pesquisar} className="space-y-2">
+              <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ex.: assédio moral na festa da firma" />
+              <div className="flex flex-wrap gap-2">
+                <select value={area} onChange={(e) => setArea(e.target.value)}
+                  className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
+                  {AREAS.map((a) => <option key={a}>{a}</option>)}
+                </select>
+                <Button type="submit" disabled={!!ocupado || tema.trim().length < 3}>
+                  {ocupado === "pesquisar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search />} Pesquisar
+                </Button>
+              </div>
+            </form>
+            {pesquisa && (
+              <div className="mt-4 space-y-3 text-sm">
+                {pesquisa.aviso && <p className="text-amber-600">{pesquisa.aviso}</p>}
+                <p>{pesquisa.resumo}</p>
+                {pesquisa.base_legal.length > 0 && (
+                  <div><p className="font-medium">Base legal</p>
+                    <ul className="list-disc pl-5">{pesquisa.base_legal.map((b) => <li key={b.lei}><b>{b.lei}</b>: {b.o_que_diz}</li>)}</ul></div>
+                )}
+                {pesquisa.pontos.length > 0 && (
+                  <div><p className="font-medium">Ângulos (clique para usar como assunto)</p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">{pesquisa.pontos.map((p) => (
+                      <button key={p} type="button" onClick={() => setTema(p)}
+                        className="rounded-full border border-border px-2.5 py-1 text-left text-xs hover:bg-muted">{p}</button>))}</div></div>
+                )}
+                {pesquisa.cuidados.length > 0 && <p className="text-muted-foreground">Cuidado: {pesquisa.cuidados.join(" ")}</p>}
+                {pesquisa.fontes.length > 0 && (
+                  <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} fontes consultadas</summary>
+                    <ul className="mt-1 space-y-1">{pesquisa.fontes.map((f) => (
+                      <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a></li>))}</ul>
+                  </details>
+                )}
+              </div>
+            )}
+          </Passo>
+
+          <Passo n={2} titulo="Estilo" apagado={!pesquisa && !peca}>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {estilos.map((e) => (
+                <button key={e.id} type="button" onClick={() => (peca ? redesenhar({ estilo: e.id }) : setEstiloId(e.id))}
+                  disabled={!!ocupado}
+                  className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
+                    (peca?.corpo.estilo ?? estiloId) === e.id ? "border-primary bg-primary/5" : "border-border")}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium">{e.nome}</span>
+                    <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-fundo-escuro text-areia" : "bg-areia text-cafe")}>{e.tema}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
+                </button>
+              ))}
+            </div>
+            {!peca && (
+              <Button className="mt-3" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}>
+                {ocupado === "gerar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles />} Gerar peça
+              </Button>
+            )}
+            {ocupado === "gerar" && <p className="mt-2 text-xs text-muted-foreground">Escrevendo, escolhendo a foto e desenhando. Leva uns 30 segundos.</p>}
+          </Passo>
+
+          {peca && estilo && (
+            <Passo n={3} titulo="Textos">
+              <div className="space-y-2">
+                {estilo.campos.map((c) => {
+                  const tam = (textos[c.nome] ?? "").replace(/\*/g, "").length;
+                  return (
+                    <label key={c.nome} className="block text-sm">
+                      <span className="flex justify-between"><span>{c.rotulo}</span>
+                        <span className={cn("text-xs", tam > c.limite ? "text-destructive" : "text-muted-foreground")}>{tam}/{c.limite}</span></span>
+                      <Input value={textos[c.nome] ?? ""} onChange={(ev) => setTextos({ ...textos, [c.nome]: ev.target.value })} title={c.dica} />
+                    </label>
+                  );
+                })}
+                <p className="text-xs text-muted-foreground">Palavra entre *asteriscos* sai em itálico.</p>
+                <label className="block text-sm">Legenda
+                  <textarea value={textos.legenda ?? ""} onChange={(ev) => setTextos({ ...textos, legenda: ev.target.value })}
+                    rows={7} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
+                <label className="block text-sm">Primeiro comentário
+                  <textarea value={textos.primeiro_comentario ?? ""} onChange={(ev) => setTextos({ ...textos, primeiro_comentario: ev.target.value })}
+                    rows={3} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => redesenhar()} disabled={!!ocupado || aprovada}><Carregando de="redesenhar" /><RefreshCw /> Aplicar na arte</Button>
+                  <Button variant="outline" onClick={reescrever} disabled={!!ocupado || aprovada}><Carregando de="reescrever" /><Wand2 /> Reescrever com a IA</Button>
+                </div>
+              </div>
+            </Passo>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          {peca ? (
+            <Card className="p-5 hover:translate-y-0">
+              <div className="mx-auto max-w-[480px]">
+                <img src={peca.corpo.imagem} alt={peca.corpo.textos.alt ?? "Arte gerada"} className="w-full rounded-md border border-border" />
+              </div>
+              {peca.corpo.avisos.length > 0 && (
+                <ul className="mt-3 space-y-1 text-sm">{peca.corpo.avisos.map((a) => (
+                  <li key={a.motivo} className={a.nivel === "bloqueia" ? "text-destructive" : "text-amber-600"}>{a.nivel === "bloqueia" ? "Bloqueia: " : "Atenção: "}{a.motivo}</li>))}</ul>
+              )}
+              {estilo?.usa_foto && (
+                <div className="mt-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium">Foto</span>
+                    <div className="flex gap-1">{FOCOS.map((f) => (
+                      <Button key={f.v} size="xs" variant={(peca.corpo.foco ?? "50% 40%") === f.v ? "default" : "outline"}
+                        onClick={() => redesenhar({ foco: f.v })} disabled={!!ocupado || aprovada}>{f.r}</Button>))}
+                      <Button size="xs" variant="outline" onClick={maisFotos} disabled={!!ocupado || aprovada}><Carregando de="fotos" />Mais fotos</Button></div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">{peca.fotos.map((f) => (
+                    <button key={f.url} type="button" onClick={() => redesenhar({ foto_url: f.url })} disabled={!!ocupado || aprovada}
+                      className={cn("aspect-[3/4] overflow-hidden rounded border-2", peca.corpo.foto?.url === f.url ? "border-primary" : "border-transparent")}>
+                      <img src={f.url.includes("pexels.com") ? `${f.url}?auto=compress&w=240` : f.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    </button>))}</div>
+                  {peca.corpo.foto?.autor && <p className="mt-1 text-xs text-muted-foreground">Foto: {peca.corpo.foto.autor} ({peca.corpo.foto.fonte})</p>}
+                </div>
+              )}
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                {aprovada ? (
+                  <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça entrou na grade do Instagram (veja no Calendário).</p>
+                ) : (
+                  <>
+                    <Button onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="aprovar" /><Check /> Aprovar e agendar</Button>
+                    {bloqueios.length > 0 && <span className="text-xs text-destructive">Corrija o que bloqueia antes de aprovar.</span>}
+                  </>
+                )}
+                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); }}>Nova peça</Button>
+              </div>
+            </Card>
+          ) : (
+            <Card className="flex min-h-[320px] items-center justify-center p-5 text-center text-sm text-muted-foreground hover:translate-y-0">
+              A arte aparece aqui depois de &quot;Gerar peça&quot;.
+            </Card>
+          )}
+
+          {recentes.length > 0 && (
+            <Card className="p-5 hover:translate-y-0">
+              <h2 className="mb-3 text-base font-semibold">Criadas recentemente</h2>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{recentes.map((r) => (
+                <button key={r.id} type="button" onClick={() => abrir(r)} className="text-left">
+                  <img src={r.corpo.imagem} alt="" className="aspect-[3/4] w-full rounded border border-border object-cover" loading="lazy" />
+                  <span className="text-[11px] text-muted-foreground">{r.status}</span>
+                </button>))}</div>
+            </Card>
+          )}
+        </div>
+      </div>
+    </AppShell>
+  );
+}

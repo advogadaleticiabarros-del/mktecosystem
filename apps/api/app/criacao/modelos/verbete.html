@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{% block corpo %}
+<div class="cab"><div class="ox1"></div><div class="ox2"></div><div class="lin"><span>Dicionário</span><span>{{ (t.termo or ' ')[0] | upper }}</span></div></div>
+<div class="abs g aj" style="left:96px;top:176px;width:888px;font-size:128px;line-height:1">{{ t.termo }}</div>
+<div class="abs g aj" style="left:96px;top:318px;width:888px;font-size:42px;line-height:1.2;letter-spacing:0"><i>{{ t.silabas }}{% if t.classe %} · {{ t.classe }}{% endif %}</i></div>
+<div class="abs" style="left:96px;right:96px;top:396px;height:2px;background:var(--fio)"></div>
+<div class="abs" style="left:96px;width:{{ 500 if foto else 888 }}px;top:444px">
+  <div class="g" data-h="300" style="font-size:72px;line-height:1.08;max-height:310px;overflow:hidden"><span style="font-size:36px;vertical-align:.5em;margin-right:8px">1.</span>{{ t.definicao | enfase }}</div>
+  <div class="corpo" style="margin-top:48px;font-size:32px"><b style="font-weight:600">2.</b> {{ t.definicao2 | enfase }}</div>
+  <div class="g" style="margin-top:48px;font-size:40px;line-height:1.2;letter-spacing:0"><i>{{ t.exemplo }}</i></div>
+</div>
+{% if foto %}<div class="abs" style="left:640px;right:96px;top:452px"><img src="{{ foto }}" style="width:344px;height:440px;object-fit:cover;object-position:{{ foco }};display:block"><div class="peq" style="margin-top:14px">{{ t.legenda_figura }}</div></div>{% endif %}
+<div class="ass">{{ marca.nome }} &nbsp;·&nbsp; {{ marca.registro }}</div>
+{% endblock %}

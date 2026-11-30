@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sparkles,
   TrendingUp,
+  Wand2,
   Wrench,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/visao-geral", label: "Visão geral", icon: Home },
   { href: "/desempenho", label: "Desempenho", icon: Gauge },
   { href: "/editorial", label: "Editorial", icon: Sparkles, destaque: true },
+  { href: "/criacao", label: "Criação", icon: Wand2 },
   { href: "/crescimento", label: "Crescimento", icon: TrendingUp },
   { href: "/presenca", label: "Google e site", icon: Globe },
   { href: "/linkedin", label: "LinkedIn", icon: Briefcase },

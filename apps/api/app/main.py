@@ -11,6 +11,7 @@ from app.routers import (
     chaves,
     calendario,
     content,
+    criacao,
     dashboard,
     desempenho,
     email,
@@ -70,6 +71,7 @@ app.include_router(linkedin.router)
 app.include_router(tiktok.router)
 app.include_router(desempenho.router)
 app.include_router(ferramentas.router)
+app.include_router(criacao.router)
 
 
 @app.get("/health")

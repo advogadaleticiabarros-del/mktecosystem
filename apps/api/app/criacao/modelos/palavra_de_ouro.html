@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+<div class="cab"><div class="ox1"></div><div class="ox2"></div><div class="lin"><span>{{ t.chapeu }}</span><span>{{ t.referencia or (marca.nome ~ ' · ' ~ marca.registro) }}</span></div></div>
+<div class="abs g f aj" style="left:92px;top:150px;width:896px;font-size:226px;line-height:1;letter-spacing:.005em">{{ t.palavra | upper }}</div>
+<div class="abs" style="left:0;right:0;top:396px"><div class="ox1"></div><div class="ox2"></div></div>
+<div class="abs" style="left:0;right:0;top:412px;height:470px;background:#111;overflow:hidden">{% if foto %}<img class="pb" src="{{ foto }}" style="width:100%;height:100%;object-fit:cover;object-position:{{ foco }};display:block">{% endif %}</div>
+<div class="abs" style="left:0;right:0;top:884px"><div class="ox2"></div><div class="ox1" style="margin-top:4px"></div></div>
+<div class="abs g aj" style="left:92px;top:936px;width:896px;font-size:136px;line-height:1.02">{{ t.frase | enfase }}</div>
+<div class="abs corpo" data-h="150" style="left:96px;width:820px;top:1112px;max-height:160px;overflow:hidden">{{ t.apoio | enfase }}</div>
+<div class="ass">{{ marca.nome }} &nbsp;·&nbsp; {{ marca.registro }}</div>
+{% endblock %}
