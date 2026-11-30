@@ -1462,5 +1462,13 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
 - **Peça guardada** como `ContentPiece` `tipo="estatico"`, `corpo.origem="criacao"`, com `imagem`, `textos`, `pesquisa`,
   `fotos_opcoes`, `avisos` (limites + `conformidade_oab` + máx. 5 hashtags; "bloqueia" trava o Aprovar). Cada redesenho é
   arquivo novo em `/media/criacao-*.jpg` e o anterior fica em `versoes_anteriores`.
-- **Próximo:** MCP do Orbit (pedido de 30/11: "que roda junto com o Claude"), usando o mesmo `Estudio`: o Claude da
-  assinatura escreve e o Orbit desenha, guarda e agenda. Depois: carrossel e Flagrante na Criação, editor de artes online.
+- **No ar desde 30/11/2026** (API e painel na VPS). Teste real: as 5 artes saíram certas, mas a cota da Gemini estava
+  esgotada (caiu na reserva OpenAI) e o Tavily respondeu 432 (limite do plano): a pesquisa saiu sem fontes, com aviso.
+- **MCP do Orbit** (`apps/mcp-orbit`, pedido de 30/11: "que roda junto com o Claude"): servidor stdio (mcp 2.x) no
+  computador da Jessica; o Claude da assinatura escreve e o Orbit desenha, confere, guarda e agenda, sem IA paga.
+  Ferramentas `orbit_guia`, `orbit_pesquisar`, `orbit_buscar_fotos` (prancha numerada), `orbit_criar_peca`,
+  `orbit_ajustar_peca`, `orbit_listar_pecas`, `orbit_ver_peca`, `orbit_aprovar_peca` (recusa se houver aviso que
+  bloqueia). Usa `GET /criacao/guia` e `POST /criacao/montar` (peça com texto pronto, `corpo.autor="claude-mcp"`).
+  Registrado como `orbit` (escopo user) nos perfis `.claude` e `.claude-conta-2`; login em `~/.orbit/mcp.env`
+  (`ORBIT_EMAIL`/`ORBIT_SENHA`, fora do git). Instalação: `apps/mcp-orbit/README.md`.
+- **Depois:** carrossel e Flagrante na Criação, editor de artes online, MCP remoto (para a Dra. usar no Claude dela).
