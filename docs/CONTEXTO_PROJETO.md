@@ -1442,3 +1442,25 @@ então as duas peças de época entraram no lugar de assuntos sem data: a 12 (co
 da Black Friday, e o carrossel "Casamento depois dos 70" foi para 22/03; a 09 (fim de ano) em qua 16/12, antes do prazo
 da 2ª parcela do 13º, e a "Manchete: Carteira assinada" foi para 29/03. As outras 12 ficam de 13 a 27/03/2027. Backup
 antes: `/root/orbit-backups/antes-referencias-1811-20261118.sql.gz`. Artes em `/media/ref-NN-*.jpg`.
+
+## Módulo Criação: gerar conteúdo pelo painel (30/11/2026)
+
+Pedido da Jessica: "quero que os usuários gerem os conteúdos por lá... os estilos, o design system, colocar os assuntos,
+pesquisar os assuntos, tudo isso que faço por aqui". Regras dela: **módulo novo, sem mudar os que já existem**; linguagens
+leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (Gemini; Claude por API foi recusado por custo).
+
+- **Tela `/criacao`** (menu "Criação"): assunto → Pesquisar (Tavily + resumo, base legal, ângulos, fontes) → estilo →
+  Gerar peça (textos, foto do banco, arte 1080×1440) → editar textos, trocar foto/enquadramento/estilo, reescrever →
+  Aprovar e agendar (usa o `PATCH /content/{id}` que já existia; entra na grade das 12h como `estatico`).
+- **Código:** `apps/api/app/criacao/` (`estilos.py` catálogo com campos e limites; `arte.py` HTML → JPG com faixas
+  douradas; `estudio.py` núcleo `Estudio(ia, buscador, fotos, desenhista, pasta, base_url)`; `modelos/*.html`; fontes OFL
+  locais em `fontes/`), `apps/api/app/routers/criacao.py`, `apps/web/app/(app)/criacao/page.tsx`. Tocados só para ligar:
+  `app/main.py` (registro da rota) e `components/app-shell.tsx` (link). Testes: `tests/test_criacao.py`.
+- **Estilos no painel:** Manchete · foto, Manchete · papel, Palavra de Ouro, Verbete, Papel e Ouro (versões com campos
+  dos aprovados em `docs/ESTILO_*.md`). Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
+  (`identidade_visual.marca` ou nome do tenant sem "Advogada", e `voz.oab`): já serve para outros clientes.
+- **Peça guardada** como `ContentPiece` `tipo="estatico"`, `corpo.origem="criacao"`, com `imagem`, `textos`, `pesquisa`,
+  `fotos_opcoes`, `avisos` (limites + `conformidade_oab` + máx. 5 hashtags; "bloqueia" trava o Aprovar). Cada redesenho é
+  arquivo novo em `/media/criacao-*.jpg` e o anterior fica em `versoes_anteriores`.
+- **Próximo:** MCP do Orbit (pedido de 30/11: "que roda junto com o Claude"), usando o mesmo `Estudio`: o Claude da
+  assinatura escreve e o Orbit desenha, guarda e agenda. Depois: carrossel e Flagrante na Criação, editor de artes online.
