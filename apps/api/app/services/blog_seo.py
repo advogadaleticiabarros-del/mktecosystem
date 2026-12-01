@@ -20,7 +20,8 @@ SITE = "https://advogadaleticiabarros.com.br"
 ID_DRA = f"{SITE}/sobre.html#leticia-barros"
 REDES_DRA = ["https://www.instagram.com/adv.leticiabarros2/", "https://www.linkedin.com/in/leticia-barros-996699158/",
              "https://www.facebook.com/profile.php?id=61576777010109"]
-NOMES_AREA = {"trabalhista": "Trabalhista", "familia": "Família", "previdenciario": "Previdenciário", "consumidor": "Consumidor"}
+NOMES_AREA = {"trabalhista": "Trabalhista", "familia": "Família", "previdenciario": "Previdenciário", "consumidor": "Consumidor",
+              "constitucional": "Constitucional"}
 
 CSS_RELACIONADOS = """
         .related-posts { padding: 80px 0; }

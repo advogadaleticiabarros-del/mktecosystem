@@ -98,3 +98,19 @@ async def test_pesquisa_rasa_avisa_e_sugere_recorte():
     assert r["profundidade"]["nivel"] == "rasa"
     assert "falhou" in r["aviso"] and "rasa" in r["aviso"].lower()
     assert "Posso ser demitida grávida?" in r["aviso"]  # sugere um assunto mais específico
+
+
+def test_area_constitucional_busca_no_stf_e_na_constituicao():
+    qs = consultas("liberdade de expressão nas redes", "Direito Constitucional")
+    textos = " | ".join(q.texto for q in qs)
+    assert "Constituição artigo" in qs[0].texto and qs[0].oficial
+    assert "STF" in textos and "repercussão geral" in textos and "TST" not in textos
+
+
+def test_area_constitucional_e_reconhecida_no_jornalista_e_na_analise():
+    from app.services.analise_instagram import _AREAS
+    from app.services.jornalista import _area, _consultas
+
+    assert _area("Direito Constitucional") == "Constitucional"
+    assert any("STF" in c for c in _consultas([], None))
+    assert any(nome == "Constitucional" for nome, _ in _AREAS)

@@ -34,7 +34,7 @@ VOZ = {
         "1200-1800 palavras: gancho, H2s com keyword, Perguntas frequentes, "
         "Leia também (links internos), 1 caso típico do escritório, 2 CTAs"
     ),
-    "areas": ["Trabalhista", "Previdenciário", "Família", "Consumidor", "Direito da Gestante CLT"],
+    "areas": ["Trabalhista", "Previdenciário", "Família", "Consumidor", "Constitucional", "Direito da Gestante CLT"],
     "oab": "OAB/ES 39.948",
 }
 

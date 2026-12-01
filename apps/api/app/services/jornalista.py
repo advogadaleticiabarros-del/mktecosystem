@@ -48,12 +48,13 @@ SEMELHANCA_MESMO_FATO = 0.5
 _DOMINIO_OFICIAL = re.compile(r"\.(jus|gov|leg|mp)\.br$", re.I)
 _SUFIXOS_BR = (".com.br", ".org.br", ".net.br", ".jus.br", ".gov.br", ".leg.br", ".mp.br", ".edu.br", ".adv.br")
 AREAS_PRINCIPAIS = {"trabalh": "Trabalhista", "gestante": "Trabalhista", "previd": "Previdenciário",
-                    "famíl": "Família", "famil": "Família", "consum": "Consumidor"}
+                    "famíl": "Família", "famil": "Família", "consum": "Consumidor", "constitu": "Constitucional"}
 
 _CONSULTAS_POR_AREA = {
     "trabalh": ["TST decisão trabalhador", "direitos trabalhistas nova regra", "CLT mudança empregado"],
     "previd": ["INSS nova regra benefício", "aposentadoria decisão STF STJ", "BPC LOAS mudança"],
     "famíl": ["pensão alimentícia decisão STJ", "guarda dos filhos nova lei", "divórcio herança decisão"],
+    "constitu": ["STF decide direito fundamental", "STF repercussão geral tese", "STF julga ADI ADPF"],
     "consum": ["direito do consumidor decisão STJ", "golpe Pix banco devolução justiça", "plano de saúde decisão"],
     "gestante": ["gestante estabilidade decisão", "licença-maternidade decisão"],
 }
@@ -84,8 +85,9 @@ Para cada pauta, responda com:
 - fatos: o que aconteceu, quem decidiu/publicou e quando (2 a 4 frases, só o \
 que está no material)
 - o_que_muda: o que muda na prática para a cliente (1 a 3 frases)
-- area: exatamente uma destas: Trabalhista, Previdenciário, Família ou Consumidor \
-(gestante e licença-maternidade = Trabalhista)
+- area: exatamente uma destas: Trabalhista, Previdenciário, Família, Consumidor ou Constitucional \
+(gestante e licença-maternidade = Trabalhista; decisão do STF sobre direito fundamental, Constituição, ADI ou ADPF \
+= Constitucional, a menos que o assunto seja de uma das outras áreas)
 - angulo: "direitos" (oportunidade) ou "sinceridade" (risco/cautela)
 - urgencia: "alta" (prazo ou assunto quente esta semana), "media" ou "baixa"
 - prazo: data ou prazo concreto se houver, senão null
@@ -127,7 +129,7 @@ def _consultas(areas: list[str], foco: str | None) -> list[str]:
     if foco:
         return [foco, f"{foco} decisão justiça", f"{foco} lei nova regra"]
     por_area = []
-    for area in areas or ["Trabalhista", "Previdenciário", "Família", "Consumidor"]:
+    for area in areas or ["Trabalhista", "Previdenciário", "Família", "Consumidor", "Constitucional"]:
         chave = next((k for k in _CONSULTAS_POR_AREA if k in area.lower()), None)
         por_area.append(_CONSULTAS_POR_AREA[chave] if chave else [f"{area} decisão justiça"])
     por_area.append(_CONSULTAS_LOCAIS)
@@ -244,7 +246,7 @@ async def apurar(
     )
     maximo = MAX_PAUTAS_PEDIDO if foco else MAX_PAUTAS
     prompt = PROMPT.format(
-        areas=", ".join(areas) or "Trabalhista, Previdenciário, Família, Consumidor",
+        areas=", ".join(areas) or "Trabalhista, Previdenciário, Família, Consumidor, Constitucional",
         hoje=hoje.strftime("%d/%m/%Y"),
         minimo=1 if foco else 4,
         maximo=maximo,

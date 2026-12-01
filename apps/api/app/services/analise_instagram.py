@@ -31,6 +31,7 @@ _AREAS = [
     ("Previdenciário", r"\binss\b|aposentad|\bbpc\b|\bloas\b|auxílio|previd|pensão por morte|benefício"),
     ("Família", r"pensão|divórc|guarda|\bfilh|alimentos|casamento|união estável|herança|inventário|famíl|abandono|\bpai\b|\bmãe\b|genitor"),
     ("Consumidor", r"consumid|golpe|\bpix\b|cobrança|serasa|nome sujo|empréstimo|consignado|\bbanco"),
+    ("Constitucional", r"constitu|\bstf\b|inconstitucional|direitos? fundamenta|repercussão geral|\badi\b|\badpf\b"),
     ("Trabalhista", r"demiss|demitid|trabalh|\bclt\b|justa causa|rescis|fgts|empreg|patr[ãa]o|chefe|assédio|insalubr|hora extra|carteira|salári|férias|gestante|grávida|atestado|aviso prévio|6x1|empresa"),
 ]
 

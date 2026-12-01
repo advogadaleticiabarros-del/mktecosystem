@@ -1468,6 +1468,10 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   carrossel, Reels (Flagrante, Mito ou Lei, Domingo) e os cartões antigos (frase, pergunta, mito, jornal) que já têm
   fluxo próprio. Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
   (`identidade_visual.marca` ou nome do tenant sem "Advogada", e `voz.oab`): já serve para outros clientes.
+- **Área Constitucional (01/12/2026, pedido da Jessica):** entrou na Criação (lista e pesquisa no STF e na
+  Constituição; cada área busca no seu tribunal, em `pesquisa.TRIBUNAIS`), no Jornalista (ronda, classificação),
+  no Radar, na análise do Instagram, no blog (`NOMES_AREA`) e no seed. A configuração do tenant em produção ainda
+  precisa ser atualizada no deploy.
 - **Acervo oficial na Criação (01/12/2026):** a Jessica marcou num Artifact ("Acervo de estilos do feed",
   https://claude.ai/artifact/CNakWacZ7oWrw5jjrFNg6y) os estilos oficiais e pediu "todos os estilos no órbit ... com
   excelência". A Criação passou a 74 estilos em 11 famílias. Cada modelo foi portado do gerador original de

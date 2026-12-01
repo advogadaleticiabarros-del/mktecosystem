@@ -31,7 +31,7 @@ type Peca = {
   fotos: Foto[];
 };
 
-const AREAS = ["Direito Trabalhista", "Direito Previdenciário", "Direito de Família", "Direito Empresarial"];
+const AREAS = ["Direito Trabalhista", "Direito Previdenciário", "Direito de Família", "Direito Constitucional", "Direito Empresarial"];
 const FOCOS = [{ v: "50% 15%", r: "Topo" }, { v: "50% 40%", r: "Centro" }, { v: "50% 80%", r: "Base" }];
 
 async function chamar<T>(path: string, init?: RequestInit): Promise<T> {

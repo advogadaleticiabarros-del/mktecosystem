@@ -38,6 +38,7 @@ _AREAS = {
     "Família": ("pensão aliment", "divórci", "guarda", "herança", "famíl", "filho", "casament", "união estável"),
     "Previdenciário": ("inss", "aposent", "previd", "bpc", "loas", "auxílio-doença", "pensão por morte"),
     "Consumidor": ("banco", "consumidor", "pix", "plano de saúde", "compra", "cartão", "golpe"),
+    "Constitucional": ("stf", "constitu", "inconstitucional", "direito fundamental", "repercussão geral", "adpf"),
 }
 
 

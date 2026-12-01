@@ -37,12 +37,20 @@ class Consulta:
     oficial: bool = False  # só em sites .gov.br / .jus.br / .leg.br
 
 
+# Onde a jurisprudência de cada área se decide (a busca de "como os tribunais aplicam" vai ao tribunal certo).
+TRIBUNAIS = {"trabalh": "súmula OR tese OR jurisprudência TST", "previd": "tese OR tema STJ TNU STF",
+             "famíl": "tese OR jurisprudência STJ", "famil": "tese OR jurisprudência STJ",
+             "constitu": "STF tese repercussão geral OR ADI OR ADPF OR direito fundamental",
+             "consum": "tese OR súmula STJ", "empres": "tese OR jurisprudência STJ"}
+
+
 def consultas(tema: str, area: str) -> list[Consulta]:
     """Buscas focadas que cobrem o que um post precisa: a lei, como os tribunais aplicam e o que o público pergunta."""
     tema = tema.strip()
+    tribunais = next((v for k, v in TRIBUNAIS.items() if k in area.lower()), "súmula OR tese OR jurisprudência TST STJ")
     return [
-        Consulta(f"{tema} lei artigo", oficial=True),
-        Consulta(f"{tema} {area} súmula OR tese OR jurisprudência TST STJ"),
+        Consulta(f"{tema} {'Constituição artigo' if 'constitu' in area.lower() else 'lei artigo'}", oficial=True),
+        Consulta(f"{tema} {area} {tribunais}"),
         Consulta(f"{tema} posso tenho direito prazo requisitos exceções"),
     ]
 
