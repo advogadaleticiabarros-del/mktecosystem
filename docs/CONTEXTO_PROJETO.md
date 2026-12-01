@@ -1560,8 +1560,21 @@ cada vez**.
   `bg-cobre-suave`). `bg-primary`/`text-primary` agora são a cor Noite (ação), não mais o dourado.
 - **Gotcha:** a ponte de cores fica em `:root, [data-theme]` para que uma seção com `data-theme="linho"` recalcule as
   cores do shadcn.
+- **Tela TikTok refeita (01/12/2026)** com três formas de ver, que a Jessica pediu para manter ("quero as 3 opções"):
+  **Tarefas** (rascunhos do mais antigo ao mais novo, um aberto com legenda e passo a passo; fila por semana ao lado),
+  **Semana** (grade só dos dias com vaga, setas entre semanas, rascunhos à direita) e **Quadro** (Para gravar →
+  Para editar → Na fila → Esperando você no app → Publicado, com detalhe numa gaveta). A escolha fica no navegador
+  (`tiktok-vista`).
+  - Avisos no topo: envio com falha, rascunhos parados e pauta atrasada. Rascunho com "Ver vídeo"; mudar a data e tirar
+    do TikTok numa janela com confirmação.
+  - Código em `app/(app)/tiktok/` (`_lib/datas.ts` com teste `datas.test.mts`, `_components/comum.tsx` e
+    `vista-{tarefas,semana,quadro}.tsx`). A API não mudou; a grade vem de `situacao().grade` (dia do Python, convertido
+    em `gradeDaSemana`).
+  - Propostas que ela viu antes: artifact https://claude.ai/artifact/E4vyC8shrg2v7KXUTYPwrp
+- **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
+  erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Visão geral, Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
-  Caderno, Google e site, LinkedIn, TikTok, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
+  Caderno, Google e site, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
   `editorial.css` próprio).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.

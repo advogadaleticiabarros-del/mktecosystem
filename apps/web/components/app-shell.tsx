@@ -174,7 +174,9 @@ export function AppShell({
   headerActions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  // Com trailingSlash o endereço pode vir como "/tiktok/" no build e "/tiktok" no navegador;
+  // sem normalizar, o item ativo muda entre os dois e o React acusa diferença (erro #418).
+  const pathname = (usePathname() ?? "").replace(/\/+$/, "") || "/";
   const [menuAberto, setMenuAberto] = useState(false);
 
   useEffect(() => {
