@@ -119,6 +119,14 @@ export default function CriativosPage() {
   const [erro, setErro] = useState<string | null>(null);
   const router = useRouter();
 
+  // A Visão geral manda direto para um filtro (ex.: /criativos/?status=rascunho).
+  useEffect(() => {
+    const pedido = new URLSearchParams(window.location.search).get("status");
+    if (pedido && (FILTROS_STATUS as readonly string[]).includes(pedido)) {
+      setFiltroStatus(pedido as (typeof FILTROS_STATUS)[number]);
+    }
+  }, []);
+
   function abrir(p: ContentPiece | null) {
     setSelecionado(p);
     setAtual(0);

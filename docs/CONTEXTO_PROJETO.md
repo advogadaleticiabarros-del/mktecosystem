@@ -1571,9 +1571,19 @@ cada vez**.
     `vista-{tarefas,semana,quadro}.tsx`). A API não mudou; a grade vem de `situacao().grade` (dia do Python, convertido
     em `gradeDaSemana`).
   - Propostas que ela viu antes: artifact https://claude.ai/artifact/E4vyC8shrg2v7KXUTYPwrp
+- **Visão geral refeita (01/12/2026)**, mesclando as 3 propostas que a Jessica aprovou (artifact
+  https://claude.ai/artifact/8mzYf7BiRHKLBC4mkMavq7):
+  - frase do dia calculada da agenda real, faixa de números do público e agenda com a próxima publicação em destaque;
+  - "Precisa de você": rascunhos do TikTok, rascunhos e ajustes com link para `/criativos?status=…` (o Estúdio agora
+    lê esse filtro do endereço) e roteiros para gravar;
+  - gráfico de 8 semanas (escala de 50 em 50, frase comparando com a semana anterior) e conteúdos por etapa;
+  - canais em cartões, com as mesmas ações de antes (conectar, reconectar, colar token) e desconectar com confirmação;
+  - "O que melhorar", com o mesmo `/dashboard/insights`.
+  - Código em `app/(app)/visao-geral/_components/`. Saíram `components/motion/` (CountUp, StaggerList), que só ela
+    usava.
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
-- **Próximas telas, uma por vez:** Visão geral, Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
+- **Próximas telas, uma por vez:** Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
   Caderno, Google e site, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
   `editorial.css` próprio).

@@ -1,571 +1,178 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, Briefcase, CalendarClock, Camera, Clapperboard, FileText, Lightbulb, Loader2, Mail, MapPin, Users } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { StaggerList } from "@/components/motion/stagger-list";
-import { CountUp } from "@/components/motion/count-up";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Agenda, FraseDoDia, Pendencias } from "./_components/agenda";
+import { Canais } from "./_components/canais";
+import { Etapas, GraficoSemanas } from "./_components/producao";
+import { type Conexao, type Dica, type Resumo, numero } from "./_components/tipos";
 
-type Resumo = {
-  instagram: { seguidores: number; alcance_7d: number } | null;
-  google_business: { buscas: number; chamadas: number; pedidos_rota: number; visualizacoes: number } | null;
-  conteudos_por_status: Record<string, number>;
-  contatos_por_origem: Record<string, number>;
-  contatos_ativos: number;
-  emails_enviados: number;
-  pautas_total: number;
-  producao_semanal: { semana: string; pautas: number; conteudos: number }[];
-  proximos_agendamentos: {
-    id: string;
-    titulo: string;
-    canal: string;
-    data_agendada: string;
-    horario: string;
-    status: string;
-  }[];
-};
+// Visão geral (01/12/2026): mescla das três propostas que a Jessica aprovou:
+// o dia (A), os números do público e da produção (B) e os canais em cartões (C).
 
-// Paleta categórica validada (dataviz, modo dark, superfície #352E26):
-// todas as 5 verificações passam — não trocar sem revalidar.
-const COR_CONTEUDOS = "#B8862B";
-const COR_PAUTAS = "#2E8FD1";
-
-function BarrasSemanais({ dados }: { dados: Resumo["producao_semanal"] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const alturaMax = 120;
-  const teto = Math.max(1, ...dados.map((d) => Math.max(d.pautas, d.conteudos)));
-  const reduzirMovimento = useReducedMotion();
-
+function Painel({ titulo, extra, children, className }: { titulo: string; extra?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div>
-      <div className="mb-3 flex items-center gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COR_PAUTAS }} />
-          Pautas
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COR_CONTEUDOS }} />
-          Conteúdos
-        </span>
+    <section className={cn("grid min-w-0 content-start gap-4 rounded-lg border border-line bg-surface-raised p-4 shadow-[var(--shadow-sm)] sm:px-6 sm:py-5", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-[17px] font-semibold leading-6">{titulo}</h2>
+        {extra}
       </div>
-      <div className="flex items-end gap-3" style={{ height: alturaMax + 24 }}>
-        {dados.map((d, i) => (
-          <div
-            key={d.semana}
-            className="relative flex flex-1 cursor-default flex-col items-center gap-1"
-            onMouseEnter={() => setHover(i)}
-            onMouseLeave={() => setHover(null)}
-          >
-            {hover === i && (
-              <div className="absolute -top-12 z-10 whitespace-nowrap rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs">
-                <span className="text-muted-foreground">
-                  {new Date(d.semana + "T00:00:00").toLocaleDateString("pt-BR", {
-                    day: "2-digit",
-                    month: "short",
-                  })}
-                  :
-                </span>{" "}
-                {d.pautas} pautas · {d.conteudos} conteúdos
-              </div>
-            )}
-            <div className="flex w-full items-end justify-center gap-0.5" style={{ height: alturaMax }}>
-              {reduzirMovimento ? (
-                <div
-                  className="w-3 rounded-t"
-                  style={{ background: COR_PAUTAS, height: Math.max(2, (d.pautas / teto) * alturaMax) }}
-                />
-              ) : (
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: Math.max(2, (d.pautas / teto) * alturaMax) }}
-                  transition={{ delay: i * 0.04 }}
-                  className="w-3 rounded-t"
-                  style={{ background: COR_PAUTAS }}
-                />
-              )}
-              {reduzirMovimento ? (
-                <div
-                  className="w-3 rounded-t"
-                  style={{ background: COR_CONTEUDOS, height: Math.max(2, (d.conteudos / teto) * alturaMax) }}
-                />
-              ) : (
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: Math.max(2, (d.conteudos / teto) * alturaMax) }}
-                  transition={{ delay: i * 0.04 + 0.02 }}
-                  className="w-3 rounded-t"
-                  style={{ background: COR_CONTEUDOS }}
-                />
-              )}
-            </div>
-            <span className="text-[10px] text-muted-foreground">
-              {new Date(d.semana + "T00:00:00").toLocaleDateString("pt-BR", {
-                day: "2-digit",
-                month: "2-digit",
-              })}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+      {children}
+    </section>
   );
 }
 
-type Dica = { titulo: string; diagnostico: string; acao: string };
-type Conexao = { id: string; plataforma: string; nome_conta: string; status: string };
-
 export default function VisaoGeralPage() {
-  const [resumo, setResumo] = useState<Resumo | null>(null);
-  const [dicas, setDicas] = useState<Dica[] | null>(null);
-  const [gerandoDicas, setGerandoDicas] = useState(false);
-  const [conexoes, setConexoes] = useState<Conexao[]>([]);
-  const [mostrarCampoToken, setMostrarCampoToken] = useState(false);
-  const [tokenManual, setTokenManual] = useState("");
-  const [conectando, setConectando] = useState(false);
-  const [erroConexao, setErroConexao] = useState<string | null>(null);
   const router = useRouter();
-
-  async function analisar() {
-    setGerandoDicas(true);
-    try {
-      const resp = await apiFetch("/dashboard/insights", { method: "POST" });
-      if (resp.ok) setDicas((await resp.json()).dicas);
-    } finally {
-      setGerandoDicas(false);
-    }
-  }
-
-  const instagramConectado = conexoes.find(
-    (c) => c.plataforma === "instagram" && c.status === "ativo",
-  );
-
-  function conectarInstagram() {
-    const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    const token = localStorage.getItem("token") ?? "";
-    window.location.href = `${base}/integracoes/instagram/iniciar?token=${encodeURIComponent(token)}`;
-  }
-
-  async function desconectarInstagram() {
-    await apiFetch("/integracoes/instagram", { method: "DELETE" });
-    setConexoes((prev) => prev.filter((c) => c.plataforma !== "instagram"));
-  }
-
-  const googleBusinessConectado = conexoes.find(
-    (c) => c.plataforma === "google_business" && c.status === "ativo",
-  );
-
-  function conectarGoogleBusiness() {
-    const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    const token = localStorage.getItem("token") ?? "";
-    window.location.href = `${base}/integracoes/google-business/iniciar?token=${encodeURIComponent(token)}`;
-  }
-
-  async function desconectarGoogleBusiness() {
-    await apiFetch("/integracoes/google-business", { method: "DELETE" });
-    setConexoes((prev) => prev.filter((c) => c.plataforma !== "google_business"));
-  }
-
-  const linkedinConectado = conexoes.find((c) => c.plataforma === "linkedin" && c.status === "ativo");
-
-  function conectarLinkedin() {
-    const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    const token = localStorage.getItem("token") ?? "";
-    window.location.href = `${base}/integracoes/linkedin/iniciar?token=${encodeURIComponent(token)}`;
-  }
-
-  async function desconectarLinkedin() {
-    await apiFetch("/integracoes/linkedin", { method: "DELETE" });
-    setConexoes((prev) => prev.filter((c) => c.plataforma !== "linkedin"));
-  }
-
-  const tiktokConectado = conexoes.find((c) => c.plataforma === "tiktok" && c.status === "ativo");
-
-  function conectarTiktok() {
-    const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    const token = localStorage.getItem("token") ?? "";
-    window.location.href = `${base}/integracoes/tiktok/iniciar?token=${encodeURIComponent(token)}`;
-  }
-
-  async function desconectarTiktok() {
-    await apiFetch("/integracoes/tiktok", { method: "DELETE" });
-    setConexoes((prev) => prev.filter((c) => c.plataforma !== "tiktok"));
-  }
-
-  async function conectarComTokenManual() {
-    setConectando(true);
-    setErroConexao(null);
-    try {
-      const resp = await apiFetch("/integracoes/instagram/token", {
-        method: "POST",
-        body: JSON.stringify({ access_token: tokenManual.trim() }),
-      });
-      if (!resp.ok) {
-        const body = await resp.json().catch(() => null);
-        setErroConexao(body?.detail ?? "Não foi possível conectar com esse token.");
-        return;
-      }
-      const nova = await resp.json();
-      setConexoes((prev) => [...prev.filter((c) => c.plataforma !== "instagram"), nova]);
-      setMostrarCampoToken(false);
-      setTokenManual("");
-    } finally {
-      setConectando(false);
-    }
-  }
+  const [resumo, setResumo] = useState<Resumo | null>(null);
+  const [falhou, setFalhou] = useState(false);
+  const [conexoes, setConexoes] = useState<Conexao[]>([]);
+  const [tiktok, setTiktok] = useState<{ fila: number; rascunhos: number } | null>(null);
+  const [dicas, setDicas] = useState<Dica[] | null>(null);
+  const [analisando, setAnalisando] = useState(false);
+  const [agora] = useState(() => new Date());
 
   useEffect(() => {
-    apiFetch("/dashboard/resumo").then(async (resp) => {
-      if (resp.status === 401) {
-        router.push("/login");
-        return;
-      }
-      setResumo(await resp.json());
-    });
-    apiFetch("/integracoes").then(async (resp) => {
-      if (resp.ok) setConexoes(await resp.json());
-    });
+    apiFetch("/dashboard/resumo")
+      .then(async (r) => {
+        if (r.status === 401) return router.push("/login");
+        if (!r.ok) throw new Error(String(r.status));
+        setResumo(await r.json());
+      })
+      .catch(() => setFalhou(true));
+    apiFetch("/integracoes").then(async (r) => r.ok && setConexoes(await r.json())).catch(() => {});
+    apiFetch("/tiktok")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const t = await r.json();
+        setTiktok({ fila: t.fila?.length ?? 0, rascunhos: t.no_rascunho?.length ?? 0 });
+      })
+      .catch(() => {});
   }, [router]);
+
+  async function analisar() {
+    setAnalisando(true);
+    try {
+      const r = await apiFetch("/dashboard/insights", { method: "POST" });
+      if (r.ok) setDicas((await r.json()).dicas);
+    } finally {
+      setAnalisando(false);
+    }
+  }
+
+  const descricao = "O que sai, o que precisa de você e como está o público";
 
   if (!resumo) {
     return (
-      <AppShell title="Visão geral" description="O desempenho de todo o ecossistema num lugar só">
-        <p className="text-sm text-muted-foreground">Carregando...</p>
+      <AppShell title="Visão geral" description={descricao}>
+        {falhou ? (
+          <p className="m-0 rounded-md bg-erro-soft px-4 py-3 text-sm text-erro">Não foi possível carregar a visão geral agora. Recarregue a página em instantes.</p>
+        ) : (
+          <p className="m-0 flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="size-4 animate-spin" /> Carregando</p>
+        )}
       </AppShell>
     );
   }
 
-  const aprovados = resumo.conteudos_por_status["aprovado"] ?? 0;
-  const totalConteudos = Object.values(resumo.conteudos_por_status).reduce((a, b) => a + b, 0);
-
-  const tiles = [
-    { label: "Pautas pesquisadas", valor: resumo.pautas_total, icone: FileText },
-    { label: "Conteúdos produzidos", valor: totalConteudos, icone: BarChart3, extraValor: aprovados },
-    { label: "Contatos ativos", valor: resumo.contatos_ativos, icone: Users },
-    { label: "E-mails entregues", valor: resumo.emails_enviados, icone: Mail },
+  const st = resumo.conteudos_por_status;
+  const numeros: [number, string][] = [
+    ...(resumo.instagram ? ([[resumo.instagram.seguidores, "seguidores no Instagram"], [resumo.instagram.alcance_7d, "alcance no Instagram em 7 dias"]] as [number, string][]) : []),
+    ...(resumo.google_business ? ([[resumo.google_business.buscas, "buscas no Google em 30 dias"], [resumo.google_business.pedidos_rota, "pedidos de rota em 30 dias"]] as [number, string][]) : []),
+    [st.publicado ?? 0, "conteúdos publicados"],
   ];
+  const totalConteudos = Object.values(st).reduce((a, b) => a + b, 0);
 
   return (
-    <AppShell
-      title="Visão geral"
-      description="O desempenho de todo o ecossistema num lugar só"
-    >
-      <StaggerList className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <Card
-            key={tile.label}
-            className="p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--primary),0_8px_24px_-8px_color-mix(in_srgb,var(--primary)_35%,transparent)]"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">{tile.label}</p>
-              <tile.icone className="h-4 w-4 text-primary" />
+    <AppShell title="Visão geral" description={descricao}>
+      <div className="grid gap-6 lg:gap-8">
+        <FraseDoDia agenda={resumo.proximos_agendamentos} agora={agora} />
+
+        {/* Números do público e da produção */}
+        <div
+          className="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface-raised shadow-[var(--shadow-sm)] md:grid-cols-3 xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+          style={{ "--n": numeros.length } as React.CSSProperties}
+        >
+          {numeros.map(([v, r]) => (
+            <div key={r} className="-ml-px -mt-px grid gap-0.5 border-l border-t border-line px-4 py-4 sm:px-6">
+              <b className="font-display text-[28px] font-semibold leading-8 tracking-[-0.01em] tabular-nums">{numero(v)}</b>
+              <span className="text-xs leading-4 text-ink-muted">{r}</span>
             </div>
-            <p className="mt-2 font-display text-3xl font-semibold tabular-nums">
-              <CountUp valor={tile.valor} />
-            </p>
-            {"extraValor" in tile && tile.extraValor !== undefined && (
-              <p className="mt-1 text-xs text-primary">
-                <CountUp valor={tile.extraValor} /> aprovados
-              </p>
-            )}
-          </Card>
-        ))}
-      </StaggerList>
-
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <Card className="p-5">
-          <h2 className="mb-4 font-display text-base font-semibold">
-            Produção nas últimas 8 semanas
-          </h2>
-          <BarrasSemanais dados={resumo.producao_semanal} />
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="mb-4 flex items-center gap-2 font-display text-base font-semibold">
-            <CalendarClock className="h-4 w-4 text-primary" />
-            Próximas publicações
-          </h2>
-          {resumo.proximos_agendamentos.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nada agendado — aprove conteúdos e eles entram aqui sozinhos.
-            </p>
-          )}
-          <div className="space-y-3">
-            {resumo.proximos_agendamentos.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm">{a.titulo}</p>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {new Date(a.data_agendada + "T00:00:00").toLocaleDateString("pt-BR", {
-                      day: "2-digit",
-                      month: "short",
-                    })}{" "}
-                    às {a.horario}
-                  </p>
-                </div>
-                <Badge variant="secondary" className="capitalize">
-                  {a.canal}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <Card className="mt-8 p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-display text-base font-semibold">
-            <Lightbulb className="h-4 w-4 text-primary" />
-            Dicas para melhorar o desempenho
-          </h2>
-          <button
-            type="button"
-            onClick={analisar}
-            disabled={gerandoDicas}
-            className="flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
-          >
-            {gerandoDicas && <Loader2 className="h-4 w-4 animate-spin" />}
-            {gerandoDicas ? "Analisando..." : dicas ? "Analisar de novo" : "Analisar agora"}
-          </button>
+          ))}
         </div>
-        {!dicas && !gerandoDicas && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            A IA cruza produção, aprovações, edições e e-mail das últimas 4 semanas e
-            devolve o que fazer para melhorar — em ordem de impacto.
-          </p>
-        )}
-        {dicas && (
-          <div className="mt-4 space-y-4">
-            {dicas.map((dica, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.08 }}
-                className="border-l-2 border-primary/60 pl-4"
-              >
-                <p className="text-sm font-medium">{dica.titulo}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{dica.diagnostico}</p>
-                <p className="mt-1 text-xs text-primary">→ {dica.acao}</p>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </Card>
 
-      <h2 className="mb-3 mt-8 font-display text-base font-semibold text-muted-foreground">
-        Conectar fontes de desempenho
-      </h2>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <Camera className="h-5 w-5 text-primary" />
-            <Badge
-              className={
-                instagramConectado ? "font-mono bg-primary/15 text-primary" : "font-mono"
-              }
-              variant={instagramConectado ? undefined : "secondary"}
-            >
-              {instagramConectado ? "Conectado" : "Não conectado"}
-            </Badge>
+        {/* O dia */}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <Painel titulo="Agenda" extra={<Link href="/calendario" className="text-[13px] font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">Calendário completo</Link>}>
+            <Agenda agenda={resumo.proximos_agendamentos} agora={agora} />
+          </Painel>
+          <Painel titulo="Precisa de você">
+            <Pendencias
+              itens={[
+                { n: tiktok?.rascunhos ?? 0, titulo: "vídeos para publicar no app do TikTok", detalhe: "Estão nos rascunhos do TikTok; sem isso não aparecem no perfil", href: "/tiktok", acao: "Abrir TikTok" },
+                { n: st.rascunho ?? 0, titulo: "rascunhos para revisar", detalhe: "Conteúdo pronto esperando aprovação", href: "/criativos?status=rascunho", acao: "Revisar" },
+                { n: st.ajuste ?? 0, titulo: "em ajuste", detalhe: "Voltaram com pedido de mudança", href: "/criativos?status=ajuste", acao: "Ver" },
+                { n: st.para_gravar ?? 0, titulo: "roteiros para a Dra. gravar", detalhe: "Pauta do TikTok", href: "/tiktok", acao: "Ver roteiros" },
+              ]}
+            />
+          </Painel>
+        </div>
+
+        {/* Produção */}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <Painel titulo="Produção" extra={<span className="text-[13px] text-ink-muted">últimas 8 semanas</span>}>
+            <GraficoSemanas dados={resumo.producao_semanal} />
+          </Painel>
+          <Painel titulo="Conteúdos por etapa" extra={<span className="text-[13px] text-ink-muted tabular-nums">{numero(totalConteudos)} conteúdos · {numero(resumo.pautas_total)} pautas</span>}>
+            <Etapas porStatus={st} />
+          </Painel>
+        </div>
+
+        {/* Canais */}
+        <section className="grid gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-[17px] font-semibold leading-6">Canais</h2>
+            <span className="text-[13px] text-ink-muted">{conexoes.filter((c) => c.status === "ativo").length} conectados</span>
           </div>
-          <p className="mt-3 text-sm font-medium">Instagram</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {instagramConectado ? (
-              <>
-                @{instagramConectado.nome_conta}
-                {resumo.instagram && (
-                  <>
-                    {" · "}
-                    <CountUp valor={resumo.instagram.seguidores} /> seguidores
-                  </>
-                )}
-              </>
-            ) : (
-              "Alcance, seguidores, melhores posts"
-            )}
-          </p>
-          {!instagramConectado && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={conectarInstagram}
-                className="text-xs font-medium text-primary hover:underline"
-              >
-                Conectar
-              </button>
-              <button
-                type="button"
-                onClick={() => setMostrarCampoToken((v) => !v)}
-                className="text-xs text-muted-foreground hover:underline"
-              >
-                {mostrarCampoToken ? "Cancelar" : "Colar token"}
-              </button>
-            </div>
+          <Canais resumo={resumo} conexoes={conexoes} setConexoes={setConexoes} tiktok={tiktok} />
+        </section>
+
+        {/* O que melhorar */}
+        <Painel
+          titulo="O que melhorar"
+          extra={
+            <Button size="sm" variant="outline" onClick={analisar} disabled={analisando}>
+              {analisando && <Loader2 className="animate-spin" />}
+              {analisando ? "Analisando" : dicas ? "Analisar de novo" : "Analisar as últimas 4 semanas"}
+            </Button>
+          }
+        >
+          {!dicas && (
+            <p className="m-0 max-w-[70ch] text-sm leading-5 text-ink-muted">
+              Cruza produção, aprovações, edições e e-mail das últimas 4 semanas e devolve o que fazer, em ordem de impacto.
+            </p>
           )}
-          {instagramConectado && (
-            <button
-              type="button"
-              onClick={desconectarInstagram}
-              className="mt-3 text-xs font-medium text-primary hover:underline"
-            >
-              Desconectar
-            </button>
+          {dicas && dicas.length === 0 && <p className="m-0 text-sm text-ink-muted">Nada a apontar nas últimas 4 semanas.</p>}
+          {dicas && dicas.length > 0 && (
+            <ol className="m-0 grid list-none gap-0 p-0">
+              {dicas.map((d, i) => (
+                <li key={i} className={cn("grid grid-cols-[24px_minmax(0,1fr)] gap-3 py-3", i > 0 && "border-t border-line")}>
+                  <span className="font-mono text-[13px] leading-5 text-ink-muted">{i + 1}</span>
+                  <div className="grid gap-1 text-sm leading-5">
+                    <b className="font-medium">{d.titulo}</b>
+                    <span className="text-ink-muted">{d.diagnostico}</span>
+                    <span><span className="text-cobre-texto">O que fazer:</span> {d.acao}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
           )}
-          {mostrarCampoToken && !instagramConectado && (
-            <div className="mt-3 space-y-2">
-              <Input
-                placeholder="Token do usuário do sistema (EAA...)"
-                value={tokenManual}
-                onChange={(e) => setTokenManual(e.target.value)}
-                className="h-8 text-xs"
-              />
-              <button
-                type="button"
-                onClick={conectarComTokenManual}
-                disabled={conectando || !tokenManual.trim()}
-                className="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground disabled:opacity-60"
-              >
-                {conectando && <Loader2 className="h-3 w-3 animate-spin" />}
-                {conectando ? "Conectando..." : "Confirmar"}
-              </button>
-              {erroConexao && <p className="text-xs text-destructive">{erroConexao}</p>}
-            </div>
-          )}
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <MapPin className="h-5 w-5 text-primary" />
-            <Badge
-              className={
-                googleBusinessConectado ? "font-mono bg-primary/15 text-primary" : "font-mono"
-              }
-              variant={googleBusinessConectado ? undefined : "secondary"}
-            >
-              {googleBusinessConectado ? "Conectado" : "Não conectado"}
-            </Badge>
-          </div>
-          <p className="mt-3 text-sm font-medium">Google Meu Negócio</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {googleBusinessConectado ? (
-              resumo.google_business ? (
-                <>
-                  <CountUp valor={resumo.google_business.chamadas} /> ligações ·{" "}
-                  <CountUp valor={resumo.google_business.pedidos_rota} /> rotas (30 dias)
-                </>
-              ) : (
-                googleBusinessConectado.nome_conta
-              )
-            ) : (
-              "Buscas locais, ligações, rotas"
-            )}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {googleBusinessConectado && (
-              <button type="button" onClick={() => router.push("/presenca")} className="text-xs font-medium text-primary hover:underline">
-                Abrir painel
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={conectarGoogleBusiness}
-              className="text-xs font-medium text-primary hover:underline"
-              title="Pede de novo as permissões do Google (Perfil, Analytics e Search Console)"
-            >
-              {googleBusinessConectado ? "Reconectar" : "Conectar"}
-            </button>
-            {googleBusinessConectado && (
-              <button type="button" onClick={desconectarGoogleBusiness} className="text-xs text-muted-foreground hover:underline">
-                Desconectar
-              </button>
-            )}
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <Briefcase className="h-5 w-5 text-primary" />
-            <Badge
-              className={linkedinConectado ? "font-mono bg-primary/15 text-primary" : "font-mono"}
-              variant={linkedinConectado ? undefined : "secondary"}
-            >
-              {linkedinConectado ? "Conectado" : "Não conectado"}
-            </Badge>
-          </div>
-          <p className="mt-3 text-sm font-medium">LinkedIn</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {linkedinConectado ? linkedinConectado.nome_conta : "Posts no perfil da Dra., com aprovação antes de sair"}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {linkedinConectado && (
-              <button type="button" onClick={() => router.push("/linkedin")} className="text-xs font-medium text-primary hover:underline">
-                Abrir fila
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={conectarLinkedin}
-              className="text-xs font-medium text-primary hover:underline"
-              title="A conexão do LinkedIn vale 60 dias; reconectar renova o prazo"
-            >
-              {linkedinConectado ? "Reconectar" : "Conectar"}
-            </button>
-            {linkedinConectado && (
-              <button type="button" onClick={desconectarLinkedin} className="text-xs text-muted-foreground hover:underline">
-                Desconectar
-              </button>
-            )}
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <Clapperboard className="h-5 w-5 text-primary" />
-            <Badge
-              className={tiktokConectado ? "font-mono bg-primary/15 text-primary" : "font-mono"}
-              variant={tiktokConectado ? undefined : "secondary"}
-            >
-              {tiktokConectado ? "Conectado" : "Não conectado"}
-            </Badge>
-          </div>
-          <p className="mt-3 text-sm font-medium">TikTok</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {tiktokConectado ? tiktokConectado.nome_conta : "Agenda própria do TikTok: 5 vídeos por semana"}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {tiktokConectado && (
-              <button type="button" onClick={() => router.push("/tiktok")} className="text-xs font-medium text-primary hover:underline">
-                Abrir
-              </button>
-            )}
-            <button type="button" onClick={conectarTiktok} className="text-xs font-medium text-primary hover:underline">
-              {tiktokConectado ? "Reconectar" : "Conectar"}
-            </button>
-            {tiktokConectado && (
-              <button type="button" onClick={desconectarTiktok} className="text-xs text-muted-foreground hover:underline">
-                Desconectar
-              </button>
-            )}
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            <Badge className="font-mono bg-primary/15 text-primary">Novo</Badge>
-          </div>
-          <p className="mt-3 text-sm font-medium">Google Analytics e Search Console</p>
-          <p className="mt-1 text-xs text-muted-foreground">Acessos do site, blog e LPs, posição no Google e visitas vindas de IAs</p>
-          <button
-            type="button"
-            onClick={() => router.push("/presenca#site")}
-            className="mt-3 text-xs font-medium text-primary hover:underline"
-          >
-            Abrir Google e site
-          </button>
-        </Card>
+        </Painel>
       </div>
     </AppShell>
   );
