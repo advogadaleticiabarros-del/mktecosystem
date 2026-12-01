@@ -1,0 +1,24 @@
+{% extends "_base.html" %}
+{# Frase fosca (templates/frase_impacto.html, 09/10/2026): café aveludado, aspas douradas, moldura fina e assinatura. #}
+{% block classe %}esc{% endblock %}
+{% block css %}
+.fr i{font-style:italic;color:#C9A962}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(ellipse at 60% 28%,#3B3129 0%,#2A231E 55%,#1F1915 100%)"></div>
+<div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.32) 100%)"></div>
+<div class="abs" style="inset:36px;border:1.5px solid rgb(201 169 98/.55);border-radius:18px"></div>
+<div class="abs" style="left:110px;right:110px;top:150px;bottom:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <div class="g" style="font-size:220px;line-height:.6;height:110px;color:#C9A962;opacity:.8;font-weight:600">&ldquo;</div>
+  <div class="g fr" data-h="760" style="font-size:96px;line-height:1.16;font-weight:600;color:#FAF6F0;width:860px">{{ t.frase | enfase }}</div>
+</div>
+<div class="abs" style="left:0;right:0;bottom:110px;display:flex;flex-direction:column;align-items:center;gap:14px">
+  <div style="display:flex;align-items:center;gap:22px">
+    <div style="width:110px;height:1.5px;background:linear-gradient(90deg,transparent,#C9A962)"></div>
+    {{ x.mono(54) }}
+    <span class="aj" style="font:600 23px Inter;letter-spacing:6px;text-transform:uppercase;color:var(--areia);max-width:560px">{{ marca.nome }} · Advocacia</span>
+    <div style="width:110px;height:1.5px;background:linear-gradient(90deg,#C9A962,transparent)"></div>
+  </div>
+  <span style="font:600 22px Inter;letter-spacing:4px;color:#C9A962">{{ marca.registro }}</span>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "_base.html" %}
+{# Mito ou Lei? estático da linha diária (conteudo_planejado.py): afirmação, carimbo do veredito, explicação e lei. #}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{% set mito = (t.veredito or '') | upper | replace('É ', '') != 'LEI' %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+<div class="abs" style="inset:0;background:radial-gradient(70% 45% at 50% 34%,#4a3d32 0,rgb(35 30 26/0) 70%)"></div>
+{{ x.topo('var(--areia)') }}
+<div class="abs" style="left:0;right:0;top:150px;text-align:center"><span class="p" style="display:inline-block;background:var(--marca);color:var(--cafe);font-size:58px;font-style:italic;font-weight:700;padding:4px 30px 10px">Mito ou Lei?</span></div>
+<div class="abs" style="left:90px;right:90px;top:300px;height:440px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff">
+  <div class="p" data-h="440" style="font-size:96px;line-height:1.14;font-weight:400;width:900px;{% if mito %}text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:rgb(232 208 138/.85){% endif %}">“{{ t.afirmacao | enfase }}”</div>
+</div>
+<div class="abs" style="left:0;right:0;top:770px;text-align:center">
+  <span style="display:inline-block;border:6px solid #e8d08a;color:#e8d08a;font:800 92px Inter;letter-spacing:.08em;padding:6px 40px;transform:rotate(-4deg);border-radius:10px">{{ 'MITO' if mito else 'É LEI' }}</span>
+</div>
+<div class="abs" style="left:110px;right:110px;top:960px;height:2px;background:var(--foil)"></div>
+<div class="abs" data-h="250" style="left:110px;right:110px;top:996px;text-align:center;font:300 38px/1.38 Inter;color:#fff">{{ t.explicacao | enfase }}</div>
+{% if t.lei %}<div class="abs aj" style="left:80px;right:80px;top:1280px;text-align:center;font:500 26px Inter;color:#e8d08a">{{ t.lei }}</div>{% endif %}
+{{ x.rodape('var(--areia)') }}
+{% endblock %}

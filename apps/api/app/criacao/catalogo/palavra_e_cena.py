@@ -31,6 +31,36 @@ ESTILOS = [
                  "apoio": "A gravidez não é justo motivo para a rescisão do contrato. CLT, art. 391."},
     ),
     Estilo(
+        id="pdo_perfil", familia="Palavra de Ouro", nome="Palavra de Ouro · Grito (perfil)",
+        descricao="Rosto em preto e branco com luz de cinema, a palavra em ouro subindo na lateral e o texto no alto. "
+                  "Versão A do 'GRITAR não é cobrar.'",
+        tema="escuro", usa_foto=True, foto_dica="rosto de perfil ou gesto forte em fundo escuro; vai em preto e branco",
+        campos=campos(
+            ("chapeu", "Chapéu", 20, "tema em caixa alta. Ex.: 'ASSÉDIO MORAL'"),
+            ("palavra", "Palavra vertical", 8, "UMA palavra. Ex.: 'GRITAR'"),
+            ("frase", "Frase", 20, "*asteriscos* = itálico. Ex.: 'não é *cobrar.*'"),
+            ("apoio", "Apoio", 90, "uma frase"),
+        ),
+        exemplo={"chapeu": "ASSÉDIO MORAL", "palavra": "GRITAR", "frase": "não é *cobrar.*",
+                 "apoio": "Humilhação repetida no trabalho pode ser assédio moral."},
+    ),
+    Estilo(
+        id="pdo_editorial", familia="Palavra de Ouro", nome="Palavra de Ouro · Grito (editorial)",
+        descricao="Versão D, revista pela crítica de direção de arte: tudo alinhado num eixo, ouro só na palavra e no "
+                  "chapéu, rosto menor e assinatura editorial.",
+        tema="escuro", usa_foto=True, foto_dica="rosto de perfil ou gesto forte em fundo escuro; vai em preto e branco",
+        campos=campos(
+            ("chapeu", "Chapéu", 18, "caixa alta. Ex.: 'ASSÉDIO MORAL'"),
+            ("palavra", "Palavra vertical", 8, "UMA palavra. Ex.: 'GRITAR'"),
+            ("frase", "Frase", 18, "*asteriscos* = itálico. Ex.: 'não é *cobrar.*'"),
+            ("apoio", "Apoio", 70, "duas frases curtas. Ex.: 'Cobrar resultados é legítimo. Humilhar, não.'"),
+            ("apoio2", "Segunda linha", 60, "complemento curto", False),
+        ),
+        exemplo={"chapeu": "ASSÉDIO MORAL", "palavra": "GRITAR", "frase": "não é *cobrar.*",
+                 "apoio": "Cobrar resultados é legítimo. Humilhar trabalhadores, não.",
+                 "apoio2": "Abuso repetido pode configurar assédio moral."},
+    ),
+    Estilo(
         id="oc_pergunta", familia="Objeto em Cena", nome="Objeto em Cena · Te disseram",
         descricao="Foto real em cima, pergunta grande em serifa com fita dourada no trecho-chave e resposta embaixo. "
                   "Estilo em teste.",

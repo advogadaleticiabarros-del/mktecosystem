@@ -29,19 +29,17 @@ BASE: list[Estilo] = [
     Estilo(
         id="manchete_papel",
         familia="Manchete",
-        nome="Manchete · papel",
-        descricao="Versão clara da Manchete: frase, faixa dourada em itálico, objeto em destaque e uma linha de apoio "
-                  "com a lei. Clareia a grade.",
+        nome="Manchete · papel (pergunta clara)",
+        descricao="Papel claro, foto do tema dissolvendo à direita, contexto curto e a pergunta grande em itálico café "
+                  "com fio dourado. Clareia a grade.",
         tema="claro",
         usa_foto=True,
-        foto_dica="um objeto que conte a história (documento, carteira de trabalho, relógio, celular), fundo limpo",
+        foto_dica="pessoa ou objeto do tema; fica do lado direito e some no papel",
         campos=(
-            Campo("chamada", "Pergunta ou frase", 46, "a dúvida do público. Ex.: 'Fui demitida durante as férias.'"),
-            Campo("faixa", "Faixa dourada", 22, "resposta curta, sai em itálico na faixa. Ex.: 'Pode isso?'"),
-            Campo("apoio", "Linha de apoio", 110, "explicação em uma frase, com lei e artigo se houver certeza"),
+            Campo("contexto", "Contexto", 70, "a situação em uma frase curta. Ex.: 'Vivo com HIV.'"),
+            Campo("pergunta", "Pergunta", 80, "a dúvida como o público escreve. Ex.: 'Sou obrigada a contar para a empresa?'"),
         ),
-        exemplo={"chamada": "Fui demitida durante as férias.", "faixa": "Pode isso?",
-                 "apoio": "As férias suspendem o aviso. A dispensa só conta depois que elas acabam."},
+        exemplo={"contexto": "Vivo com HIV.", "pergunta": "Sou obrigada a contar para a empresa?"},
     ),
     Estilo(
         id="palavra_de_ouro",
@@ -109,10 +107,12 @@ BASE: list[Estilo] = [
 
 
 def _catalogo() -> dict[str, Estilo]:
-    from app.criacao.catalogo import manchete, palavra_e_cena, papel_e_ouro, referencias
+    from app.criacao.catalogo import carrossel, diario, manchete, palavra_e_cena, papel_e_ouro, referencias, verticais
 
-    ordem = ["Manchete", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena", "Referências"]
-    todos = [*BASE, *manchete.ESTILOS, *papel_e_ouro.ESTILOS, *palavra_e_cena.ESTILOS, *referencias.ESTILOS]
+    ordem = ["Manchete", "Linha diária", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena",
+             "Referências", "Carrossel", "Clássicos", "Story", "Capa de Reels"]
+    todos = [*BASE, *manchete.ESTILOS, *diario.ESTILOS, *papel_e_ouro.ESTILOS, *palavra_e_cena.ESTILOS,
+             *referencias.ESTILOS, *carrossel.ESTILOS, *verticais.ESTILOS]
     todos.sort(key=lambda e: ordem.index(e.familia) if e.familia in ordem else len(ordem))  # estável: mantém a ordem
     return {e.id: e for e in todos}
 

@@ -1,0 +1,132 @@
+{# Carrossel de dados no estilo da Escala 5x2 (escala-5x2/gerar.py, 19/11/2026; estrutura do carrossel do TST):
+   1 capa-manchete · 2 datas em cartões · 3 número gigante sobre foto · 4 destaque sobre foto · 5 comparação em barras
+   · 6 afirmação · 7 "Salve para conferir" · 8 fecho com retrato. Sem "R$" na peça. #}
+{% extends "_carrossel.html" %}
+{% block css_car %}
+.d5{position:absolute;top:0;width:1080px;height:1440px;overflow:hidden}
+.dtopo{position:absolute;left:72px;right:72px;top:58px;display:flex;justify-content:space-between;gap:20px;font:600 22px Inter;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase}
+.drod{position:absolute;left:72px;right:72px;top:1352px;display:flex;justify-content:space-between;font:600 24px Inter}
+.dfonte{position:absolute;left:72px;right:72px;font:italic 400 24px/1.35 Inter}
+.dfx{background:var(--marca);color:#1E1814}
+.dsub{position:relative;display:inline-block}.dsub::after{content:"";position:absolute;left:0;right:0;top:92%;height:.07em;background:var(--fio)}
+.douro{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dvidro{background:rgb(255 255 255/.55);border:1.5px solid rgb(255 255 255/.8);box-shadow:0 18px 40px rgb(30 24 20/.16)}
+.dbar{height:84px;border-radius:12px;display:flex;align-items:center;padding:0 26px;font:800 34px Inter}
+{% endblock %}
+{% block paginas scoped %}{% import "_car.html" as c with context %}
+{% set PAPEL, AREIA, CAFE, FUNDO = '#F7F1E7', '#EFE6D9', '#1E1814', '#231E1A' %}
+{% macro topo(i, cor) %}<div class="dtopo" style="color:{{ cor }}"><span>{{ marca.nome }}</span><span>{{ marca.area }}</span></div>{% endmacro %}
+{% macro rod(n, cor, arraste=True) %}<div class="drod" style="color:{{ cor }}"><span>{{ 'Arraste pro lado ›' if arraste }}</span><span style="letter-spacing:.1em">0{{ n }} / 08</span></div>{% endmacro %}
+{% macro fonte(txt, cor, y=1290, al='left') %}{% if txt %}<div class="dfonte" style="top:{{ y }}px;text-align:{{ al }};color:{{ cor }}">Fonte: {{ txt }}</div>{% endif %}{% endmacro %}
+{% macro fundo_foto(src, pos='center', topo_px=0, esmaece=0) %}{% if src %}<img class="abs" src="{{ src }}" style="left:0;top:{{ topo_px }}px;width:1080px;height:{{ 1440 - topo_px }}px;object-fit:cover;object-position:{{ pos }};{% if esmaece %}-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 {{ esmaece }}px);mask-image:linear-gradient(180deg,transparent 0,#000 {{ esmaece }}px){% endif %}">{% endif %}{% endmacro %}
+
+<div class="d5" style="left:0;background:{{ PAPEL }};color:{{ CAFE }}">
+  {{ fundo_foto(f_capa, foco, 470, 260) }}
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,{{ PAPEL }} 0,{{ PAPEL }} 40%,rgb(247 241 231/0) 52%,rgb(30 24 20/0) 82%,rgb(30 24 20/.55) 100%)"></div>
+  {{ topo(1, CAFE) }}
+  <div class="abs" style="left:64px;right:64px;top:150px">
+    <div class="aj" style="display:flex;align-items:center;gap:22px"><span style="font:400 66px/1 Inter;letter-spacing:-.02em">{{ t.capa_linha }}</span><span class="dfx" style="font:900 70px/1 Inter;letter-spacing:-.03em;padding:8px 20px 12px;border-radius:10px">{{ t.capa_faixa | upper }}</span></div>
+    <div class="aj" style="font:900 214px/1 Inter;letter-spacing:-.055em;margin-top:14px">{{ t.capa_gigante | upper }}</div>
+    <div data-h="160" style="font:500 40px/1.3 Inter;letter-spacing:-.01em;margin-top:26px;max-width:680px">{{ t.capa_apoio | enfase }}</div>
+  </div>
+  {{ rod(1, '#fff') }}
+</div>
+
+<div class="d5" style="left:1080px;background:radial-gradient(90% 70% at 50% 40%,#fbf6ee 0,{{ PAPEL }} 55%,{{ AREIA }} 100%);color:{{ CAFE }}">
+  <div class="abs cg douro" style="right:-40px;top:250px;font-size:520px;font-weight:700;line-height:1;opacity:.22">{{ t.palavra }}</div>
+  {{ topo(2, CAFE) }}
+  <div class="abs" style="left:64px;right:64px;top:230px;text-align:center">
+    <div class="aj" style="font:900 150px/1 Inter;letter-spacing:-.05em">{{ t.datas_titulo | upper }}</div>
+    <div class="cg aj" style="font-size:84px;font-weight:500;line-height:1.1;margin-top:6px">{{ t.datas_sub | enfase }}</div>
+    <div data-h="130" style="font:400 44px/1.3 Inter;margin-top:56px">{{ t.datas_intro | enfase }}</div>
+    <div style="display:flex;gap:28px;margin-top:40px">
+      {% for k in ['1', '2'] %}<div class="dvidro" style="flex:1;border-radius:26px;padding:34px 30px 38px;position:relative;overflow:hidden"><div class="abs" style="left:0;right:0;top:0;height:10px;background:var(--foil)"></div>
+        <div class="aj" style="font:800 58px Inter;letter-spacing:-.02em">{{ t['data' ~ k] }}</div><div data-h="150" style="font:400 36px/1.3 Inter;margin-top:16px">{{ t['data' ~ k ~ '_texto'] | enfase }}</div></div>{% endfor %}
+    </div>
+    {% if t.datas_faixa %}<div style="margin-top:64px"><span class="dfx aj" style="display:inline-block;max-width:950px;font:800 40px Inter;padding:14px 30px;border-radius:12px">{{ t.datas_faixa }}</span></div>{% endif %}
+  </div>
+  {{ fonte(t.datas_fonte, '#6b5a4a', 1268, 'center') }}{{ rod(2, CAFE) }}
+</div>
+
+<div class="d5" style="left:2160px;background:{{ FUNDO }};color:#fff">
+  {{ fundo_foto(f_meio, '50% 70%') }}
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(30 24 20/.92) 0,rgb(30 24 20/.86) 40%,rgb(30 24 20/.35) 52%,rgb(30 24 20/0) 64%,rgb(30 24 20/.7) 100%)"></div>
+  {{ topo(3, AREIA) }}
+  <div class="abs" style="left:64px;right:64px;top:190px">
+    <div data-h="150" style="font:400 62px/1.12 Inter;letter-spacing:-.02em">{{ t.num_pergunta | enfase }}</div>
+    <div class="aj" style="font:900 176px/1.05 Inter;letter-spacing:-.05em;margin-top:22px"><span class="douro">{{ t.num_numero | upper }}</span></div>
+    <div data-h="150" style="font:500 62px/1.1 Inter;letter-spacing:-.025em;margin-top:6px">{{ t.num_texto | enfase }}</div>
+  </div>
+  {{ fonte(t.num_fonte, AREIA, 1222, 'right') }}{{ rod(3, '#fff') }}
+</div>
+
+<div class="d5" style="left:3240px;background:{{ PAPEL }};color:{{ CAFE }}">
+  {{ fundo_foto(f_capa, '38% 40%', 600, 200) }}
+  <div class="abs" style="left:0;right:0;bottom:0;height:260px;background:linear-gradient(180deg,rgb(30 24 20/0),rgb(30 24 20/.7))"></div>
+  {{ topo(4, CAFE) }}
+  <div class="abs" style="left:64px;right:64px;top:170px">
+    <div data-h="130" style="font:400 54px/1.12 Inter;letter-spacing:-.02em;color:#6b5a4a">{{ t.dest_pergunta | enfase }}</div>
+    <div class="aj" style="font:900 190px/1.02 Inter;letter-spacing:-.055em;margin-top:14px">{{ t.dest_palavra | upper }}</div>
+    <div data-h="170" style="font:400 40px/1.3 Inter;margin-top:18px;max-width:900px">{{ t.dest_texto | enfase }}</div>
+  </div>
+  {{ fonte(t.dest_fonte, '#fff', 1290) }}{{ rod(4, '#fff') }}
+</div>
+
+<div class="d5" style="left:4320px;background:radial-gradient(80% 60% at 30% 30%,#3a3029 0,{{ FUNDO }} 60%,#17120f 100%);color:{{ AREIA }}">
+  {{ topo(5, AREIA) }}
+  <div class="abs" style="left:64px;right:64px;top:200px">
+    <div style="display:flex;align-items:center;gap:26px"><div class="douro" data-h="140" style="font:900 64px/1 Inter;letter-spacing:-.03em;width:400px">{{ t.comp_lado1 | upper }}</div><div class="douro" style="font:900 90px/1 Inter">»</div><div class="douro" data-h="140" style="font:900 64px/1 Inter;letter-spacing:-.03em;width:400px">{{ t.comp_lado2 | upper }}</div></div>
+    <div data-h="120" style="font:400 42px/1.3 Inter;margin-top:64px">{{ t.comp_intro | enfase }}</div>
+    <div class="aj" style="font:900 150px/1.05 Inter;letter-spacing:-.05em;color:#fff;margin-top:14px">{{ t.comp_numero | upper }}</div>
+    <div data-h="110" style="font:400 42px/1.3 Inter">{{ t.comp_texto | enfase }}</div>
+    <div style="margin-top:80px;font:500 26px Inter;letter-spacing:.12em;color:#b9a891">{{ t.comp_rotulo | upper }}</div>
+    <div style="margin-top:22px;display:flex;flex-direction:column;gap:20px">
+      <div class="dbar" style="width:42%;background:rgb(239 230 217/.16);color:#fff;border:1.5px solid rgb(239 230 217/.35)">{{ t.comp_barra1 }}</div>
+      <div class="dbar dfx" style="width:100%">{{ t.comp_barra2 }}</div>
+    </div>
+    <div class="cg" data-h="140" style="font-size:54px;font-style:italic;font-weight:500;line-height:1.15;margin-top:60px;color:#fff">{{ t.comp_fecho | enfase }}</div>
+  </div>
+  {{ fonte(t.comp_fonte, '#b9a891', 1268) }}{{ rod(5, AREIA) }}
+</div>
+
+<div class="d5" style="left:5400px;background:{{ PAPEL }};color:{{ CAFE }}">
+  {{ fundo_foto(f_meio, '50% 30%', 700, 200) }}
+  {{ topo(6, CAFE) }}
+  <div class="abs" style="left:64px;right:64px;top:170px">
+    <div class="aj" style="font:900 128px/.96 Inter;letter-spacing:-.05em">{{ t.afirma_linha1 | upper }}</div>
+    <div class="aj" style="font:900 128px/.96 Inter;letter-spacing:-.05em">{{ t.afirma_linha2 | upper }}</div>
+    <div data-h="170" style="font:400 42px/1.28 Inter;margin-top:40px">{{ t.afirma_texto | enfase }}</div>
+    <div data-h="100" style="font:400 32px/1.35 Inter;margin-top:22px;color:#6b5a4a">{{ t.afirma_nota | enfase }}</div>
+  </div>
+  {% if t.afirma_fonte %}<div class="abs" style="left:72px;top:1290px"><span style="font:italic 400 24px Inter;color:#fff;background:rgb(30 24 20/.45);padding:6px 14px;border-radius:8px">Fonte: {{ t.afirma_fonte }}</span></div>{% endif %}
+  {{ rod(6, '#fff') }}
+</div>
+
+<div class="d5" style="left:6480px;background:radial-gradient(90% 70% at 50% 30%,#fbf6ee 0,{{ PAPEL }} 60%,{{ AREIA }} 100%);color:{{ CAFE }}">
+  {{ topo(7, CAFE) }}
+  <div class="abs" style="right:64px;top:150px;display:flex;align-items:center;gap:12px;background:{{ FUNDO }};color:{{ AREIA }};font:700 23px Inter;letter-spacing:.14em;padding:12px 20px;border-radius:8px"><b style="display:inline-block;width:18px;height:24px;background:var(--foil);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)"></b>SALVE PARA CONFERIR</div>
+  <div class="abs" style="left:64px;right:64px;top:300px">
+    <div class="aj" style="font:700 26px Inter;letter-spacing:.16em;color:#8F7032">{{ t.guarde_chapeu | upper }}</div>
+    <div class="cg" style="font-size:112px;font-weight:600;line-height:1;margin-top:18px">{{ t.guarde_titulo }}<br><i class="dsub">{{ t.guarde_italico }}</i></div>
+    <div data-h="170" style="font:400 40px/1.38 Inter;margin-top:40px">{{ t.guarde_texto | enfase }}</div>
+    <div style="margin-top:34px">{% for k in ['1', '2', '3'] %}{% if t['check' ~ k] %}<div style="display:flex;align-items:center;gap:22px;font:500 42px Inter;padding:32px 0;border-bottom:1.5px solid rgb(30 24 20/.12)"><span style="flex:none;width:40px;height:40px;border-radius:8px;border:3px solid #8F7032"></span>{{ t['check' ~ k] }}</div>{% endif %}{% endfor %}</div>
+    {% if t.guarde_lei %}<div class="dfx" style="display:inline-block;margin-top:56px;font:700 24px Inter;letter-spacing:.08em;padding:10px 18px;border-radius:6px">{{ t.guarde_lei | upper }}</div>{% endif %}
+  </div>
+  {{ rod(7, CAFE) }}
+</div>
+
+<div class="d5" style="left:7560px;background:{{ PAPEL }};color:{{ CAFE }}">
+  {% if f_fim %}<img class="abs" src="{{ f_fim }}" style="left:400px;top:0;width:1080px;height:1440px;object-fit:cover;object-position:50% 20%">{% endif %}
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,{{ PAPEL }} 0,{{ PAPEL }} 40%,rgb(247 241 231/.85) 48%,rgb(247 241 231/0) 62%)"></div>
+  {{ topo(8, CAFE) }}
+  <div class="abs" style="left:64px;top:300px;width:520px">
+    <div class="cg" data-h="420" style="font-size:96px;font-weight:600;line-height:1.0">{{ t.fecho_titulo | enfase }}</div>
+    <div style="font:500 34px/1.35 Inter;margin-top:44px">Salve e {{ t.fecho_acao }}</div>
+    <div style="font:400 30px/1.4 Inter;margin-top:24px;color:#6b5a4a">Cada caso tem detalhes. Procure uma advogada de confiança.</div>
+    <div style="margin-top:56px;width:120px;height:3px;background:var(--foil)"></div>
+    <div class="cg" style="font-size:44px;font-weight:600;margin-top:22px">{{ marca.nome }}</div>
+    <div style="font:500 24px Inter;letter-spacing:.12em;margin-top:6px">ADVOGADA{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+  </div>
+  {{ rod(8, CAFE, False) }}
+</div>
+{% endblock %}

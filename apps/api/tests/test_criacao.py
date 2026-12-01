@@ -79,7 +79,7 @@ def test_todos_os_estilos_tem_modelo_e_exemplo_que_cabe():
 def test_catalogo_tem_todos_os_lotes_aprovados():
     familias = {e.familia for e in cat.ESTILOS.values()}
     assert {"Manchete", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena", "Referências"} <= familias
-    assert sum(e.familia == "Manchete" for e in cat.ESTILOS.values()) == 14  # 13 layouts + versão papel
+    assert sum(e.familia == "Manchete" for e in cat.ESTILOS.values()) == 15  # 12 layouts escolhidos + papel + 2 sem foto
     assert sum(e.familia == "Referências" for e in cat.ESTILOS.values()) == 14
     assert "familia" in cat.obter("ref_checklist").resumo()
 
@@ -108,7 +108,7 @@ def test_marca_do_cliente_tira_titulo_e_usa_oab():
     tenant = Tenant(nome="Advogada Letícia Barros", slug="l", nicho="juridico")
     cfg = TenantConfig(voz={"oab": "OAB/ES 39.948"}, identidade_visual={})
     assert marca_do_cliente(tenant, cfg, "Trabalhista") == {"nome": "Letícia Barros", "registro": "OAB/ES 39.948",
-                                                              "area": "Trabalhista"}
+                                                              "area": "Trabalhista", "retrato": ""}
 
 
 @pytest.mark.anyio

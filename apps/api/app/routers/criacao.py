@@ -79,7 +79,8 @@ def marca_do_cliente(tenant: Tenant | None, cfg: TenantConfig | None, area: str 
     propria = ((cfg.identidade_visual if cfg else None) or {}).get("marca") or {}
     nome = propria.get("nome") or re.sub(r"^(Advogad[oa]|Dra?\.)\s+", "", tenant.nome if tenant else "")
     registro = propria.get("registro") or ((cfg.voz if cfg else None) or {}).get("oab", "")
-    return {"nome": nome, "registro": registro, "area": area or propria.get("area", "")}
+    return {"nome": nome, "registro": registro, "area": area or propria.get("area", ""),
+            "retrato": propria.get("retrato", "")}  # fecho do carrossel: retrato real da profissional
 
 
 async def _peca(db: AsyncSession, piece_id: uuid.UUID, tenant_id: uuid.UUID) -> ContentPiece:
@@ -88,6 +89,12 @@ async def _peca(db: AsyncSession, piece_id: uuid.UUID, tenant_id: uuid.UUID) -> 
     if peca is None or (peca.corpo or {}).get("origem") != "criacao":
         raise HTTPException(status_code=404, detail="Peça da Criação não encontrada")
     return peca
+
+
+def _extras(corpo: dict) -> list[str]:
+    """Fotos do miolo do carrossel: as duas primeiras opções que não são a foto da capa."""
+    capa = (corpo.get("foto") or {}).get("url")
+    return [f["url"] for f in corpo.get("fotos_opcoes") or [] if f.get("url") and f.get("url") != capa][:2]
 
 
 def _saida(peca: ContentPiece, fotos: list[dict] | None = None) -> dict:
@@ -139,17 +146,17 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     textos = {c.nome: payload.textos.get(c.nome, "") for c in estilo.campos}
     textos.update({"legenda": payload.legenda, "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt})
     foto = {"url": payload.foto_url, "autor": payload.foto_autor, "pagina": payload.foto_pagina} if payload.foto_url else None
-    imagem = await estudio.desenhar(estilo.id, textos, marca, payload.foto_url, payload.foco)
+    arte = await estudio.desenhar_peca(estilo.id, textos, marca, payload.foto_url, payload.foco)
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos",
                   area=(payload.area or "Direito")[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
                   relevante_para_conteudo=True, status="em_producao")
     db.add(pauta)
     await db.flush()
-    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo="estatico", status="rascunho", versao=1,
+    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo=estilo.tipo_peca, status="rascunho", versao=1,
                         corpo={
                             "origem": "criacao", "autor": payload.autor, "estilo": estilo.id, "textos": textos,
                             "marca": marca, "foto": foto, "foco": payload.foco, "fotos_opcoes": [foto] if foto else [],
-                            "imagem": imagem, "legenda": payload.legenda,
+                            **arte, "legenda": payload.legenda,
                             "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt,
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
                             "pesquisa": {"tema": payload.tema, "fontes": payload.fontes},
@@ -182,17 +189,18 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
                                     await memorias_de_edicao(db, user.tenant_id), marca["nome"])
     fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
     foto = fotos[0] if fotos else None
-    imagem = await estudio.desenhar(estilo.id, textos, marca, foto["url"] if foto else None)
+    arte = await estudio.desenhar_peca(estilo.id, textos, marca, foto["url"] if foto else None,
+                                       extras=[f["url"] for f in fotos[1:3]])
 
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
                   origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="em_producao",
                   conteudo_bruto=pesquisa.get("resumo") or None)
     db.add(pauta)
     await db.flush()
-    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo="estatico", status="rascunho", versao=1,
+    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo=estilo.tipo_peca, status="rascunho", versao=1,
                         corpo={
                             "origem": "criacao", "estilo": estilo.id, "textos": textos, "marca": marca,
-                            "foto": foto, "foco": "50% 40%", "fotos_opcoes": fotos, "imagem": imagem,
+                            "foto": foto, "foco": "50% 40%", "fotos_opcoes": fotos, **arte,
                             "legenda": textos.get("legenda", ""), "primeiro_comentario":
                                 textos.get("primeiro_comentario", ""), "alt": textos.get("alt", ""),
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
@@ -212,7 +220,7 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
     corpo = dict(peca.corpo or {})
     estilo_id = payload.estilo or corpo["estilo"]
     try:
-        cat.obter(estilo_id)
+        estilo = cat.obter(estilo_id)
     except ValueError as erro:
         raise HTTPException(status_code=422, detail=str(erro)) from erro
     textos = {**corpo.get("textos", {}), **(payload.textos or {})}
@@ -221,14 +229,17 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
         corpo["foto"] = next((f for f in opcoes if f.get("url") == payload.foto_url), {"url": payload.foto_url})
     foco = payload.foco or corpo.get("foco", "50% 40%")
     foto = corpo.get("foto") or {}
+    corpo.pop("imagens", None)  # trocar de carrossel para post único não deixa páginas velhas
     corpo.update({
         "estilo": estilo_id, "textos": textos, "foco": foco,
-        "imagem": await estudio.desenhar(estilo_id, textos, corpo.get("marca") or {}, foto.get("url"), foco),
+        **await estudio.desenhar_peca(estilo_id, textos, corpo.get("marca") or {}, foto.get("url"), foco,
+                                      extras=_extras(corpo)),
         "legenda": textos.get("legenda", corpo.get("legenda", "")),
         "primeiro_comentario": textos.get("primeiro_comentario", corpo.get("primeiro_comentario", "")),
         "avisos": conferir(estilo_id, textos),
     })
     peca.corpo = corpo
+    peca.tipo = estilo.tipo_peca
     peca.versao = (peca.versao or 1) + 1
     await db.commit()
     await db.refresh(peca)
@@ -250,7 +261,8 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     corpo.update({
         "textos": textos, "legenda": textos.get("legenda", ""), "alt": textos.get("alt", ""),
         "primeiro_comentario": textos.get("primeiro_comentario", ""),
-        "imagem": await estudio.desenhar(corpo["estilo"], textos, marca, foto.get("url"), corpo.get("foco", "50% 40%")),
+        **await estudio.desenhar_peca(corpo["estilo"], textos, marca, foto.get("url"), corpo.get("foco", "50% 40%"),
+                                      extras=_extras(corpo)),
         "avisos": conferir(corpo["estilo"], textos),
     })
     peca.corpo = corpo

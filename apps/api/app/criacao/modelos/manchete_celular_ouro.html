@@ -1,0 +1,17 @@
+{% extends "_base.html" %}
+{# Manchete 11 sem foto (flagrante_estaticos.py, peça 30): celular dourado sobre café, título dentro da tela. #}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(70% 55% at 50% 48%,#5c4d40 0,#3a3028 55%,var(--fundo) 100%)"></div>
+{{ x.pilula('var(--areia)') }}
+<div class="abs" style="left:282px;top:220px;width:516px;height:1010px;border-radius:66px;background:var(--foil);box-shadow:0 30px 60px rgb(0 0 0/.55)"></div>
+<div class="abs" style="left:300px;top:238px;width:480px;height:974px;border-radius:52px;background:#14100d"></div>
+<div class="abs" style="left:318px;top:256px;width:444px;height:938px;border-radius:40px;background:var(--papel);color:var(--cafe);padding:110px 34px 0;text-align:center">
+  <div style="position:absolute;left:172px;top:20px;width:100px;height:28px;border-radius:14px;background:#14100d"></div>
+  <div class="aj" style="font:500 24px Inter;letter-spacing:.06em">{{ t.cabeca | upper }}</div>
+  <div class="p" data-h="240" style="font-size:52px;line-height:1.14;font-weight:500;margin-top:40px">{{ t.linha | enfase }}</div>
+  <div class="p aj" style="display:inline-block;max-width:400px;background:var(--marca);font-size:64px;line-height:1.3;font-style:italic;font-weight:700;padding:0 18px;margin-top:14px">{{ t.palavra | enfase }}</div>
+  <div data-h="240" style="font:400 29px/1.38 Inter;margin-top:34px">{{ t.apoio | enfase }}</div>
+  <div style="display:inline-flex;align-items:center;gap:10px;font:500 25px Inter;margin-top:34px">{{ x.balao() }}leia a legenda</div>
+</div>
+{% endblock %}

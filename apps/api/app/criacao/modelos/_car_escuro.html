@@ -1,0 +1,65 @@
+{# Carrosséis escuros de outubro: v3 (carrossel_v3.py, consumidor: foto no alto de cada página) e "capa com foto"
+   (capa_v2.py + templates/carrossel_slide.html, família: capa com foto e miolo café liso). Variante: v3 ou lisa. #}
+{% extends "_carrossel.html" %}
+{% block css_car %}
+.ve{background:linear-gradient(180deg,#2E2620 0%,#231E1A 60%,#1C1714 100%);color:#FAF6F0}
+.vtag{display:inline-block;background:#C9A962;color:#231E1A;font:700 18px Inter;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;border-radius:4px}
+.vlogo{position:absolute;left:72px;top:64px;z-index:8;display:flex;align-items:center;gap:12px;font:600 22px 'EB Garamond',serif;color:#FAF6F0;line-height:1.05}
+.vlogo small{display:block;font:500 14px Inter;letter-spacing:3px;text-transform:uppercase;color:#C9A962}
+.vtopo{position:absolute;right:72px;top:72px;z-index:8;display:flex;gap:16px;align-items:center;font:600 20px Inter;color:#E8DED1;letter-spacing:2px}
+.vnum{font-family:'EB Garamond',serif;font-weight:700;font-size:110px;line-height:1;color:#C9A962}
+.vtit{font-family:'EB Garamond',serif;font-weight:600;font-size:64px;line-height:1.08;margin-top:14px;color:#FAF6F0}
+.vtit i{font-style:italic;color:#C9A962}
+.vtx{font:400 31px/1.45 Inter;margin-top:24px;color:#E8DED1;max-width:900px}
+.vtx i{font-style:normal;font-weight:700;color:#E6CF94}
+.vlei{display:inline-block;margin-top:24px;font:700 20px Inter;color:#C9A962;letter-spacing:1px}
+.vpil{position:absolute;left:72px;bottom:86px;z-index:8;background:#C9A962;color:#231E1A;font:700 20px Inter;padding:10px 20px;border-radius:999px}
+.vass{position:absolute;right:72px;bottom:80px;z-index:8;text-align:right;font:600 18px Inter;color:#E8DED1;line-height:1.4}
+{% endblock %}
+{% block paginas scoped %}{% import "_car.html" as c with context %}<!--{% block variante %}v3{% endblock %}-->
+{% set v = self.variante() | trim %}
+{% set fotos_pg = [f_capa, f_meio, f_fim if not marca.retrato else f_meio] %}
+{% macro logo() %}<div class="vlogo">{{ x.mono(46) }}<div>{{ marca.nome }}<small>Advocacia</small></div></div>{% endmacro %}
+{% macro ass() %}<div class="vass">{{ marca.nome }}<br>{{ marca.registro }}</div>{% endmacro %}
+
+<div class="s ve" style="left:0">
+  {% if v == 'v3' %}{{ c.img(f_capa, "left:0;top:0;width:1080px;height:960px;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)", foco) }}
+  {% else %}{{ c.img(f_capa, "inset:0;width:1080px;height:1440px;filter:brightness(.8)", foco) }}<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(28,23,20,.75) 0%,rgba(28,23,20,.2) 35%,rgba(28,23,20,.2) 60%,rgba(28,23,20,.9) 100%)"></div>{% endif %}
+  {{ logo() }}<div class="vtopo">{% if t.capa_chapeu %}<span class="vtag">{{ t.capa_chapeu }}</span>{% endif %}</div>
+  <div class="abs" style="left:72px;right:72px;{{ 'bottom:210px' if v == 'v3' else 'top:240px' }};z-index:6;text-align:{{ 'center' if v == 'v3' else 'left' }}">
+    <div class="cg" style="font-style:italic;font-size:50px;color:#E8DED1">{{ t.capa_sub | enfase }}</div>
+    <div class="cg aj" style="font-size:{{ 120 if v == 'v3' else 150 }}px;font-weight:700;line-height:1.02;margin-top:6px"><span class="co-ouro">{{ t.capa_titulo | enfase }}</span></div>
+    <div data-h="130" style="font:500 32px/1.4 Inter;color:#FAF6F0;margin-top:14px">{{ t.capa_apoio | enfase }}</div>
+    {% if t.capa_lei %}<div style="margin-top:16px"><span class="vtag" style="font-size:24px;padding:8px 16px">{{ t.capa_lei }}</span></div>{% endif %}
+  </div>
+  <div class="vpil">Arraste pro lado ›</div>{{ ass() }}
+</div>
+
+{% for n in range(1, 6) %}
+<div class="s ve" style="left:{{ n * 1080 }}px">
+  {% if v == 'v3' %}{{ c.img(fotos_pg[n % 2], "left:0;top:0;width:1080px;height:820px;filter:brightness(.85) saturate(.9);-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent);mask-image:linear-gradient(180deg,#000 50%,transparent)", ['30%', '50%', '70%', '40%', '60%'][n - 1] ~ ' 40%') }}{% endif %}
+  {{ logo() }}<div class="vtopo">{{ '%02d' % (n + 1) }} / 07</div>
+  <div class="abs" style="left:72px;right:72px;{{ 'top:760px' if v == 'v3' else 'top:520px' }};z-index:6">
+    <div class="vnum">{{ '%02d' % n }}</div>
+    <div class="vtit" data-h="220">{{ t['i' ~ n ~ '_titulo'] | enfase }}</div>
+    <div class="vtx" data-h="200">{{ t['i' ~ n ~ '_texto'] | enfase }}</div>
+    {% if n == 5 %}<div style="margin-top:20px">{% for k in ['1', '2', '3'] %}{% if t['check' ~ k] %}<div style="font:400 30px/1.7 Inter;color:#FAF6F0"><span style="display:inline-block;width:24px;height:24px;border:2.5px solid #C9A962;border-radius:4px;margin-right:14px;vertical-align:-3px"></span>{{ t['check' ~ k] }}</div>{% endif %}{% endfor %}</div>{% endif %}
+    {% if t['i' ~ n ~ '_lei'] %}<div class="vlei">{{ t['i' ~ n ~ '_lei'] }}</div>{% endif %}
+  </div>
+  <div class="vpil">Arraste pro lado ›</div>{{ ass() }}
+</div>
+{% endfor %}
+
+<div class="s ve" style="left:6480px">
+  {{ c.img(f_fim, "inset:0;width:1080px;height:1440px", "50% 20%") }}
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(28,23,20,.4) 0%,rgba(28,23,20,0) 30%,rgba(28,23,20,.85) 62%,#1C1714 82%)"></div>
+  {{ logo() }}<div class="vtopo">07 / 07</div>
+  <div class="abs" style="left:72px;right:72px;bottom:190px;z-index:6">
+    <div class="vtit" data-h="260" style="font-size:66px">{{ t.fecho_titulo | enfase }}</div>
+    <div class="cg" style="font-style:italic;font-size:42px;color:#E8DED1;margin-top:14px">{{ t.fecho_sub }}</div>
+    <div style="font:400 28px/1.45 Inter;color:#C9A962;margin-top:18px">Salve este post e {{ t.fecho_acao }}</div>
+    <div style="margin-top:30px"><span class="btn" style="font-size:24px;padding:14px 28px">Procure uma advogada</span></div>
+  </div>
+  {{ ass() }}
+</div>
+{% endblock %}

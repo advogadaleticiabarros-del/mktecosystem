@@ -1,0 +1,55 @@
+{# Base dos carrosséis: a arte é uma faixa de N páginas de 1080×1440 lado a lado (o Desenhista corta).
+   Conteúdo comum a todos os desenhos (formato do carrossel v5, aprovado em 09/10/2026):
+   capa_* · i1..i5 (_titulo, _texto, _lei) · check1..3 · fecho_* · palavra.
+   O CSS junta o mundo do v4/v5 (fosco, papel, números em bronze) e o do V2 (ouro metálico com brilho). #}
+{% extends "_base.html" %}
+{% block classe %}{% endblock %}
+{% block css %}
+.s{position:absolute;top:0;width:1080px;height:1440px;overflow:hidden}
+.claro{background:#F0E8DB;color:#231E1A}
+.escuro{background:radial-gradient(ellipse at 65% 25%,#3B3129 0%,#2A231E 55%,#211B17 100%);color:#E8DED1}
+.escuro::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);z-index:0;pointer-events:none}
+.ccab{position:absolute;top:78px;left:84px;right:84px;display:flex;justify-content:space-between;gap:20px;font:600 22px Inter;letter-spacing:5px;text-transform:uppercase;z-index:6;white-space:nowrap}
+.claro .ccab{color:#3D2B1Fcc}.escuro .ccab,.foto .ccab{color:#E8DED1cc}
+.ccab::after{content:'';position:absolute;left:0;right:0;top:42px;height:1px;background:#C9A96299}
+.crod{position:absolute;bottom:80px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:center;font:600 22px Inter;z-index:6}
+.claro .crod{color:#3D2B1F}.escuro .crod,.foto .crod{color:#E8DED1}
+.crod .pgn{letter-spacing:3px}
+.cg{font-family:'EB Garamond',serif}
+.fant{position:absolute;font-family:'EB Garamond',serif;font-weight:600;line-height:.8;z-index:1;white-space:nowrap}
+.claro .fant{color:#3D2B1F;opacity:.07}.escuro .fant{color:#C9A962;opacity:.12}
+.bloco{position:absolute;left:84px;z-index:5}
+.num{font-family:'EB Garamond',serif;font-weight:700;font-size:120px;line-height:1;color:#C9A962}
+.claro .num{color:#8F7032}
+.tit{font-family:'EB Garamond',serif;font-weight:600;font-size:84px;line-height:1.02;margin-top:10px}
+.tit i{font-style:italic}
+.claro .tit i{color:#3D2B1F;border-bottom:4px solid #C9A962}
+.escuro .tit i,.foto .tit i{color:#C9A962}
+.ctxt{font:400 35px/1.45 Inter;margin-top:34px;max-width:640px}
+.claro .ctxt{color:#3D2B1F}.escuro .ctxt{color:#E8DED1}
+.ctxt i{font-style:normal;font-weight:600;background:linear-gradient(transparent 55%,#C9A96266 55%)}
+.escuro .ctxt i{background:linear-gradient(transparent 55%,#C9A96255 55%);color:#FAF6F0}
+.selo{display:inline-block;margin-top:30px;font:700 24px Inter;letter-spacing:1px;padding:10px 18px;border-radius:4px}
+.claro .selo{background:#231E1A;color:#E8DED1}.escuro .selo,.foto .selo{background:#C9A962;color:#231E1A}
+.arco{position:absolute;border:3px solid #C9A962;border-radius:50%;z-index:3;opacity:.85}
+.papelc{position:absolute;background:#FAF6F0;color:#231E1A;padding:64px 60px;box-shadow:0 30px 60px rgba(0,0,0,.35);z-index:5}
+.btn{display:inline-block;background:#C9A962;color:#231E1A;font:800 27px Inter;padding:18px 34px;border-radius:999px}
+.guarde{position:absolute;right:84px;top:150px;z-index:6;display:flex;align-items:center;gap:12px;background:#231E1A;color:#E8DED1;font:700 23px Inter;letter-spacing:2px;text-transform:uppercase;padding:12px 20px;border-radius:6px}
+.guarde b{display:inline-block;width:18px;height:24px;background:#C9A962;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.check{margin-top:26px;font:400 32px/1.75 Inter}
+.check span{display:inline-block;width:26px;height:26px;border:2.5px solid #8F7032;border-radius:4px;margin-right:16px;vertical-align:-3px}
+.escuro .check span{border-color:#C9A962}
+.co-ouro{background:linear-gradient(100deg,#8E6E2E 0%,#D9BC74 18%,#FFF1C7 32%,#E2C77F 44%,#B8943F 58%,#F4E2AE 74%,#9C7B3A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(58,40,14,.55)) drop-shadow(0 14px 34px rgba(0,0,0,.45))}
+.co-lei{display:inline-block;margin-left:10px;font:700 22px Inter;letter-spacing:1px;padding:6px 12px;border-radius:4px;background:#C9A962;color:#231E1A;vertical-align:middle}
+.met{background:linear-gradient(100deg,#d9b866 0%,#fff3c8 30%,#e8c978 55%,#fff0bd 80%,#d4b064 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,210,120,.55))}
+.fosco{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.12;mix-blend-mode:overlay;background:url("{{ grao_escuro }}")}
+{% block css_car %}{% endblock %}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{% set fotos = ([foto] if foto else []) + extras %}
+{% set f_capa = fotos[0] if fotos else '' %}
+{% set f_meio = fotos[1] if fotos | length > 1 else f_capa %}
+{% set f_fim = marca.retrato or (fotos[2] if fotos | length > 2 else f_meio) %}
+{% block paginas scoped %}{% endblock %}
+<div class="fosco"></div>
+{% endblock %}

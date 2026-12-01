@@ -1,0 +1,47 @@
+{% extends "_base.html" %}
+{# Capa Moldura Viva dos Reels Mito ou Lei (capas_mito_foto.py, 10/11/2026), 1080×1920: papel, título "Mito ou Lei?",
+   foto numa moldura dourada, a frase que circula e os botões MITO ou LEI. Sem recorte automático: a foto fica na janela
+   e passa um pouco por cima da moldura no alto (o efeito de "sair" do quadro). #}
+{% block css %}
+.c{background:linear-gradient(168deg,#FBF7F0 0%,#EFE6D9 48%,#E2D3BB 100%)!important}
+.fxr{position:absolute;left:0;right:0;height:12px;background:var(--foil);box-shadow:0 0 18px rgb(240 210 130/.5);z-index:5}
+.cabr,.rodr{position:absolute;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:600 22px Inter;letter-spacing:.16em;text-transform:uppercase}
+.cabr{top:286px;color:#8A6420}
+.rodr{top:1590px;color:#5a4a3c;text-transform:none;letter-spacing:.04em;font-weight:500}
+.rodr .as{display:flex;align-items:center;gap:14px}
+.ver{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--cafe)}
+.ver b{width:44px;height:44px;border-radius:50%;background:var(--foil);display:grid;place-items:center}
+.ver b::after{content:"";border-left:13px solid var(--cafe);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+#tt{position:absolute;left:96px;top:340px;font:italic 500 124px/1 'EB Garamond',serif;color:var(--cafe);white-space:nowrap}
+#tt .ouro{background:linear-gradient(112deg,#7a5418 0%,#b88a32 22%,#e8cf86 38%,#a8792a 55%,#7a5418 72%,#c9a14e 88%,#8a6420 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 5px rgb(138 100 32/.35))}
+#fio{position:absolute;left:130px;top:590px;width:820px;height:600px;border:3px solid transparent;border-image:var(--foil) 1}
+#janela{position:absolute;left:150px;top:610px;width:780px;height:560px;overflow:hidden;box-shadow:0 30px 60px rgb(60 40 20/.25)}
+#sai{position:absolute;left:150px;top:520px;width:780px;height:650px;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 34% 42% at 50% 46%,#000 70%,transparent 72%);mask-image:radial-gradient(ellipse 34% 42% at 50% 46%,#000 70%,transparent 72%);filter:drop-shadow(0 14px 14px rgb(60 40 20/.3))}
+.txt{position:absolute;left:96px;right:96px;top:1228px}
+.txt .af{font:italic 400 58px/1.12 'EB Garamond',serif;color:var(--cafe);text-wrap:balance}
+.ops{position:absolute;left:96px;display:flex;gap:22px;align-items:center}
+.ops div{width:220px;text-align:center;font:800 36px Inter;letter-spacing:.12em;padding:12px 0;border-radius:14px}
+.ops .mi{color:var(--cafe);border:4px solid var(--cafe)}
+.ops .le{color:var(--cafe);background:var(--marca);box-shadow:0 8px 20px rgb(138 100 32/.3)}
+.ops span{font:italic 500 44px 'EB Garamond',serif;color:#8A6420}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(ellipse 55% 30% at 85% 22%,rgb(233 205 130/.34),transparent 70%)"></div>
+<div class="fxr" style="top:240px"></div><div class="fxr" style="top:1668px"></div>
+<div class="cabr"><span>{{ marca.nome }}</span><span>{{ t.chapeu or 'Ouvi por aí' }}</span></div>
+<div id="tt">Mito ou <span class="ouro">Lei?</span></div>
+<div id="fio"></div>
+<div id="janela">{% if foto %}<img src="{{ foto }}" style="width:780px;height:650px;margin-top:-90px;object-fit:cover;object-position:{{ foco }};display:block">{% endif %}</div>
+{% if foto %}<div id="sai"><img src="{{ foto }}" style="width:780px;height:650px;object-fit:cover;object-position:{{ foco }};display:block"></div>{% endif %}
+<div class="txt"><div class="af">“{{ t.afirmacao }}”</div></div>
+<div class="ops"><div class="mi">MITO</div><span>ou</span><div class="le">LEI</div></div>
+<div class="rodr"><span class="as">{{ x.mono(42) }}{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</span><span class="ver"><b></b>Assista</span></div>
+<script>
+window.depois = function () {
+  // a frase vai até 3 linhas; os botões vêm logo abaixo e nunca passam do rodapé
+  var t = document.querySelector('.txt'), m = t.querySelector(".af"), ops = document.querySelector('.ops'), s = 58;
+  while (t.offsetTop + t.offsetHeight > 1460 && s > 40) { s -= 2; m.style.fontSize = s + 'px'; }
+  ops.style.top = Math.min(t.offsetTop + t.offsetHeight + 30, 1490) + 'px';
+};
+</script>
+{% endblock %}

@@ -1,12 +1,15 @@
 {% extends "_base.html" %}
-{% block css %}.c{background:var(--papel-claro)}{% endblock %}
-{% block corpo %}
-<div class="topo"><span>{{ marca.nome }}</span><span>{{ marca.registro }}</span></div>
-<div class="abs" style="left:90px;right:90px;top:150px;text-align:center">
-  <div class="p" data-h="330" style="font-size:92px;line-height:1.08;font-weight:500;letter-spacing:-.01em;max-height:340px;overflow:hidden">{{ t.chamada | enfase }}</div>
-  <div style="margin-top:18px"><span class="p aj" style="display:inline-block;max-width:880px;background:var(--marca);font-size:84px;font-style:italic;font-weight:500;padding:0 30px 8px;transform:rotate(-2deg)">{{ t.faixa | enfase }}</span></div>
+{# Pergunta clara (conteudo_planejado.py, 11/11/2026): papel, foto do tema dissolvendo à direita, pergunta em café. #}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:linear-gradient(170deg,#fff 0,var(--papel-claro) 50%,var(--areia) 100%)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:520px;top:-40px;width:600px;height:1520px;object-fit:cover;object-position:{{ foco }};-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(90deg,rgb(239 230 217/.98) 0,rgb(239 230 217/.92) 52%,rgb(239 230 217/0) 76%)"></div>
+{{ x.topo('var(--cafe)') }}
+<div class="abs" style="left:72px;top:300px;width:560px;height:900px;display:flex;flex-direction:column;justify-content:center;color:var(--cafe)">
+  <div class="aj" style="font:600 24px Inter;letter-spacing:.16em;color:#8A6420">{{ marca.area | upper }}</div>
+  <div data-h="210" style="font:400 42px/1.3 Inter;margin-top:28px;color:#4a3f35">{{ t.contexto | enfase }}</div>
+  <div class="p" data-h="560" style="font-size:100px;line-height:1.06;font-style:italic;font-weight:500;margin-top:24px">{{ t.pergunta | enfase }}</div>
+  <div style="margin-top:40px;width:140px;height:6px;background:var(--foil)"></div>
 </div>
-{% if foto %}<div class="abs" style="left:150px;top:690px;width:780px;height:470px;box-shadow:0 2px 3px rgb(30 24 20/.18),0 24px 60px rgb(30 24 20/.22)"><img src="{{ foto }}" style="width:100%;height:100%;object-fit:cover;object-position:{{ foco }};display:block"></div>{% endif %}
-<div class="abs" data-h="140" style="left:120px;right:120px;top:1196px;text-align:center;font:400 32px/1.4 Inter;max-height:150px;overflow:hidden">{{ t.apoio | enfase }}</div>
-<div class="abs" style="left:0;right:0;bottom:64px;text-align:center;font:600 22px Inter;letter-spacing:.12em">LEIA A LEGENDA</div>
+{{ x.rodape('var(--cafe)') }}
 {% endblock %}

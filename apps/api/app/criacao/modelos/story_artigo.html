@@ -1,0 +1,29 @@
+{% extends "_base.html" %}
+{# Story de artigo e de série (producao_out.py, out/2026), 1080×1920: foto em tela cheia, moldura fina com cantos dourados,
+   chapéu, número ou palavra grande em ouro, subtítulo em itálico, apoio com a lei e a chamada para o link. #}
+{% block classe %}esc{% endblock %}
+{% block css %}
+.c{background:#1A1511!important}
+.ouro{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgb(0 0 0/.35))}
+.canto{position:absolute;width:60px;height:60px;z-index:13}
+{% endblock %}
+{% block corpo %}
+{{ '' }}{% if foto %}<img class="abs" src="{{ foto }}" style="inset:0;width:1080px;height:1920px;object-fit:cover;object-position:{{ foco }};filter:sepia(.18) saturate(.9) contrast(1.08) brightness(.86)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(20,15,12,.85) 0%,rgba(20,15,12,.6) 14%,rgba(20,15,12,0) 26%,rgba(20,15,12,0) 38%,rgba(20,15,12,.85) 58%,rgba(20,15,12,.97) 100%)"></div>
+<div class="abs" style="inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 92% 12%,rgba(255,214,140,.42),transparent 40%),radial-gradient(ellipse at 0% 88%,rgba(201,169,98,.25),transparent 45%)"></div>
+<div class="abs" style="top:208px;bottom:208px;left:38px;right:38px;border:1.5px solid rgba(233,211,152,.55);border-radius:6px;z-index:12"></div>
+<div class="canto" style="top:200px;left:30px;border-top:3px solid #E9D398;border-left:3px solid #E9D398"></div>
+<div class="canto" style="top:200px;right:30px;border-top:3px solid #E9D398;border-right:3px solid #E9D398"></div>
+<div class="canto" style="bottom:200px;left:30px;border-bottom:3px solid #E9D398;border-left:3px solid #E9D398"></div>
+<div class="canto" style="bottom:200px;right:30px;border-bottom:3px solid #E9D398;border-right:3px solid #E9D398"></div>
+<div class="abs" style="top:262px;left:84px;right:84px;display:flex;justify-content:space-between;gap:20px;z-index:20;font:700 22px Inter;letter-spacing:5px;text-transform:uppercase;color:#F4EADB">
+  <span class="aj">{{ marca.nome }} · Advocacia</span><span class="aj" style="color:#E9D398">{{ marca.area }}</span></div>
+<div class="abs" style="left:84px;right:84px;bottom:520px;z-index:20">
+  <div class="aj" style="font:800 26px Inter;letter-spacing:5px;text-transform:uppercase;color:#E9D398">{{ t.chapeu }}</div>
+  <div class="g aj" style="font-size:170px;font-weight:800;line-height:1.02;margin-top:18px"><span class="ouro">{{ t.grande }}</span></div>
+  <div class="g" data-h="140" style="font-style:italic;font-size:60px;font-weight:500;color:#FAF6F0;margin-top:16px;line-height:1.08;text-wrap:balance">{{ t.subtitulo | enfase }}</div>
+  <div style="width:96px;height:2px;background:#E9D398;margin:30px 0 22px"></div>
+  <div data-h="200" style="font:400 34px/1.45 Inter;color:#FAF6F0;text-wrap:pretty">{{ t.apoio | enfase }}{% if t.lei %} <span style="font-size:24px;color:#E9D398;font-weight:600">{{ t.lei }}</span>{% endif %}</div>
+</div>
+<div class="abs aj" style="left:60px;right:60px;bottom:420px;text-align:center;z-index:20;font:800 30px Inter;letter-spacing:4px;text-transform:uppercase;color:#E9D398">{{ t.chamada or 'Leia o artigo no link' }} &#8595;</div>
+{% endblock %}

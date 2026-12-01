@@ -1,0 +1,19 @@
+{% extends "_base.html" %}
+{# Cartão "Me faça uma pergunta" (pergunta_v3.py, 09/10/2026): papel dourado, selo, cartão com a pergunta e foto embaixo. #}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 18%,#FDF9F0 0%,#F4EBD7 48%,#E8DABD 100%)"></div>
+<div class="abs" style="inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 62%)"></div>
+<div class="abs" style="inset:40px;border:1.5px solid rgba(184,148,63,.55);border-radius:22px;z-index:6"></div>
+<div class="abs" style="left:0;right:0;top:78px;text-align:center;z-index:5">{{ x.mono(118) }}</div>
+<div class="abs" style="left:120px;right:120px;top:236px;border-radius:24px;overflow:hidden;background:#FFFCF6;z-index:4;border:1.5px solid rgba(184,148,63,.65);box-shadow:0 2px 6px rgba(90,70,30,.10),0 26px 52px rgba(90,70,30,.20)">
+  <div class="aj" style="background:linear-gradient(180deg,#EBDBAE 0%,#D4BC7D 45%,#C9A962 100%);border-bottom:1px solid rgba(168,134,63,.55);text-align:center;padding:20px 32px;font:700 30px 'Playfair Display',serif;color:#3B2E1D">{{ t.rotulo | enfase }}</div>
+  <div style="padding:40px 66px 30px;text-align:center">
+    <div style="width:140px;height:2px;margin:0 auto 30px;background:linear-gradient(90deg,transparent,#C9A962,transparent)"></div>
+    <p class="p" data-h="280" style="font-weight:700;color:#3B2E1D;font-size:52px;line-height:1.22">{{ t.pergunta | enfase }}</p>
+    <div style="margin:30px auto 0;display:flex;align-items:center;justify-content:center;gap:14px;padding-top:22px;border-top:1px solid rgba(184,148,63,.35)">
+      {{ x.mono(52) }}<div style="text-align:left"><div style="font:700 23px Inter;color:#2E241A">{{ marca.nome }}</div><div style="font:500 20px Inter;color:#6B5B3E">{{ marca.area or marca.registro }}</div></div>
+    </div>
+  </div>
+</div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:200px;right:200px;width:680px;top:780px;height:600px;object-fit:cover;object-position:{{ foco }};z-index:3;border-radius:22px 22px 0 0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%);filter:contrast(.95) saturate(.92)">{% endif %}
+{% endblock %}

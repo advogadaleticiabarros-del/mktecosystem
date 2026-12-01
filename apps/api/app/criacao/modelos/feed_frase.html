@@ -1,0 +1,13 @@
+{% extends "_base.html" %}
+{# Frase da linha diária (conteudo_planejado.py): papel pontilhado, frase em serifa e o fecho em faixa dourada. #}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:linear-gradient(170deg,#fff 0,var(--papel-claro) 45%,var(--areia) 100%)"></div>
+<div class="abs" style="inset:0;background-image:radial-gradient(rgb(30 24 20/.08) 1.4px,transparent 1.5px);background-size:30px 30px"></div>
+{{ x.topo('var(--cafe)') }}
+<div class="abs" style="left:80px;right:80px;top:180px;height:1080px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <div class="aj" style="font:600 24px Inter;letter-spacing:.16em;color:#8A6420;max-width:900px">{{ marca.area | upper }}</div>
+  <div class="p" data-h="520" style="font-size:104px;line-height:1.12;font-weight:400;margin-top:40px;width:920px">{{ t.frase | enfase }}</div>
+  <div class="p" data-h="360" style="display:inline-block;max-width:920px;background:var(--marca);font-size:92px;line-height:1.2;font-style:italic;font-weight:700;padding:8px 34px 16px;margin-top:34px;transform:rotate(-1deg)">{{ t.fecho | enfase }}</div>
+</div>
+{{ x.rodape('var(--cafe)') }}
+{% endblock %}

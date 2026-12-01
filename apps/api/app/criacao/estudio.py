@@ -122,13 +122,31 @@ class Estudio:
         return [{"url": f.url, "autor": f.autor, "pagina": f.pagina, "descricao": f.descricao,
                  "fonte": f.fonte, "licenca": f.licenca} for f in achadas]
 
-    async def desenhar(self, estilo_id: str, textos: dict, marca: dict, foto_url: str | None = None,
-                       foco: str = "50% 40%") -> str:
-        """Desenha e devolve a URL pública. Cada desenho é um arquivo novo (material pronto nunca some)."""
+    async def desenhar_peca(self, estilo_id: str, textos: dict, marca: dict, foto_url: str | None = None,
+                            foco: str = "50% 40%", extras: list[str] | tuple = ()) -> dict:
+        """Desenha e devolve o que a peça guarda: `imagem` (a primeira) e, no carrossel, `imagens` (todas).
+        Cada desenho é um arquivo novo (material pronto nunca some)."""
+        estilo = cat.obter(estilo_id)
         self._pasta.mkdir(parents=True, exist_ok=True)
         nome = f"criacao-{estilo_id}-{uuid.uuid4().hex[:12]}.jpg"
-        await self._desenhista.desenhar(montar_html(estilo_id, textos, marca, foto_url, foco), self._pasta / nome)
-        return f"{self._base_url}/{nome}"
+        html = montar_html(estilo_id, textos, marca, foto_url, foco, extras)
+        if estilo.formato == "feed" and estilo.paginas == 1 and estilo.acabamento:
+            await self._desenhista.desenhar(html, self._pasta / nome)
+            caminhos = [self._pasta / nome]
+        else:
+            largura, altura = estilo.tamanho
+            caminhos = await self._desenhista.desenhar(html, self._pasta / nome, largura, altura, estilo.paginas,
+                                                       estilo.acabamento)
+        urls = [f"{self._base_url}/{Path(c).name}" for c in caminhos]
+        saida = {"imagem": urls[0]}
+        if estilo.paginas > 1:
+            saida["imagens"] = urls
+        return saida
+
+    async def desenhar(self, estilo_id: str, textos: dict, marca: dict, foto_url: str | None = None,
+                       foco: str = "50% 40%") -> str:
+        """Atalho para peça de uma imagem: devolve a URL pública."""
+        return (await self.desenhar_peca(estilo_id, textos, marca, foto_url, foco))["imagem"]
 
 
 def conferir(estilo_id: str, textos: dict) -> list[dict]:

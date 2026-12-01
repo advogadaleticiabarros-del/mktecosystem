@@ -72,19 +72,6 @@ ESTILOS = [
                  "pilula": "Entenda a regra e como reagir", "referencia": "Lei 10.962/2004, art. 5º"},
     ),
     Estilo(
-        id="manchete_etiqueta", familia=F, nome="Manchete 07 · Etiqueta",
-        descricao="Etiqueta redonda dourada presa ao objeto e frase com itálico no fim. Para a frase de uma placa ou aviso.",
-        tema="escuro", usa_foto=True, foto_dica=OBJETO,
-        campos=campos(
-            ("etiqueta", "Etiqueta", 30, "o que a placa diz. Ex.: 'Não nos responsabilizamos'"),
-            ("titulo", "Título", 28, "a situação. Ex.: 'Furto no estacionamento?'"),
-            ("linha", "Linha", 26, "começo da resposta. Ex.: 'A placa não apaga a'"),
-            ("fecho", "Fecho", 20, "palavra final em itálico dourado. Ex.: 'responsabilidade!'"),
-        ),
-        exemplo={"etiqueta": "Não nos responsabilizamos", "titulo": "Furto no estacionamento?",
-                 "linha": "A placa não apaga a", "fecho": "responsabilidade!"},
-    ),
-    Estilo(
         id="manchete_voce_sabia", familia=F, nome="Manchete 08 · Você sabia?",
         descricao="'Você sabia?' em faixa, frase com sublinhado dourado, foto grande e fita curva com a palavra-tema. "
                   "Para uma proibição ou regra pouco conhecida.",
@@ -161,5 +148,35 @@ ESTILOS = [
         ),
         exemplo={"titulo": "Doar sangue", "linha": "*dá* folga no trabalho?",
                  "apoio": "Dá: a lei prevê um dia de falta justificada a cada 12 meses."},
+    ),
+    Estilo(
+        id="manchete_celular_ouro", familia=F, nome="Manchete · Celular dourado (sem foto)",
+        descricao="Celular desenhado em ouro sobre café, com a mensagem e o título dentro da tela. Não precisa de foto.",
+        tema="escuro", usa_foto=False, foto_dica="",
+        campos=campos(
+            ("cabeca", "Topo da tela", 22, "quem manda, em caixa alta. Ex.: 'MENSAGEM DO PAI'"),
+            ("linha", "Mensagem", 50, "a frase recebida, com aspas. Ex.: '“Vou levar no Natal e no'"),
+            ("palavra", "Palavra na faixa", 14, "fim da mensagem, em itálico. Ex.: 'Ano-Novo”'"),
+            ("apoio", "Apoio", 120, "a resposta em uma ou duas frases"),
+        ),
+        exemplo={"cabeca": "MENSAGEM DO PAI", "linha": "“Vou levar no Natal e no", "palavra": "Ano-Novo”",
+                 "apoio": "Pode, sem combinar? Depende do acordo de convivência. O que está nele vale para os dois."},
+    ),
+    Estilo(
+        id="manchete_dias", familia=F, nome="Manchete · Dias de calendário",
+        descricao="Título, faixa dourada e uma fileira de dias em cartões de papel, com os dias marcados em ouro. "
+                  "Para prazos, folgas e jornadas. Não precisa de foto.",
+        tema="claro", usa_foto=False, foto_dica="",
+        campos=campos(
+            ("titulo", "Título", 16, "em itálico. Ex.: '14 dias'"),
+            ("linha", "Linha", 30, "complemento; *asteriscos* = itálico. Ex.: 'seguidos, *sem folga?*'"),
+            ("faixa", "Faixa dourada", 24, "Ex.: 'Quando é a folga?'"),
+            ("dias", "Quantos dias", 2, "número de 1 a 14. Ex.: '14'"),
+            ("marcados", "Dias em ouro", 20, "'todos', um intervalo '6-7' ou lista '1,2,6'"),
+            ("apoio", "Apoio", 110, "a resposta com a regra"),
+        ),
+        exemplo={"titulo": "14 dias", "linha": "seguidos, *sem folga?*", "faixa": "Quando é a folga?", "dias": "14",
+                 "marcados": "todos",
+                 "apoio": "Todo trabalhador tem direito a 24 horas seguidas de descanso por semana."},
     ),
 ]

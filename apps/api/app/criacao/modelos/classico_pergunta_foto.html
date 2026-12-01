@@ -1,0 +1,22 @@
+{% extends "_base.html" %}
+{# Pergunta v6 (pergunta_v6.py): foto em tela cheia, cartão de vidro escuro com faixa dourada e chamada para a legenda. #}
+{% block classe %}esc{% endblock %}
+{% block css %}.q i{font-style:italic;color:#E2C77F}{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:#1E1814"></div>
+{{ x.foto_bg(None, "filter:sepia(.22) saturate(.82) contrast(1.06)") }}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(30,24,20,.92) 0%,rgba(30,24,20,.55) 16%,rgba(30,24,20,.25) 34%,rgba(30,24,20,.25) 66%,rgba(30,24,20,.55) 84%,rgba(30,24,20,.92) 100%)"></div>
+<div class="abs" style="inset:0;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 18% 8%,rgba(233,211,152,.55),transparent 45%)"></div>
+<div class="abs" style="top:84px;left:84px;right:84px;display:flex;justify-content:space-between;font:600 22px/1.35 Inter;letter-spacing:5px;text-transform:uppercase;color:#E8DED1">
+  <div>{{ marca.nome }}<br>Advocacia</div><div style="text-align:right;color:#C9A962">{{ marca.registro }}</div></div>
+<div class="abs vidro" style="left:100px;right:100px;top:50%;transform:translateY(-50%);border-radius:26px;overflow:hidden;background:rgba(36,29,24,.58);border:1.5px solid rgba(201,169,98,.62)">
+  <div class="aj" style="background:linear-gradient(180deg,#EBDBAE 0%,#D4BC7D 45%,#C9A962 100%);text-align:center;padding:16px 20px;font:700 23px Inter;letter-spacing:4px;text-transform:uppercase;color:#3B2E1D">{{ t.rotulo }}</div>
+  <div style="padding:44px 64px 40px;text-align:center">
+    <p class="g q" data-h="360" style="font-weight:600;font-size:64px;line-height:1.14;color:#FAF6F0">{{ t.pergunta | enfase }}</p>
+    <div style="margin-top:34px;padding-top:24px;border-top:1px solid rgba(201,169,98,.35);display:flex;align-items:center;justify-content:center;gap:14px">
+      {{ x.mono(54) }}<div style="text-align:left"><div style="font:700 23px Inter;color:#FAF6F0">{{ marca.nome }}</div><div style="font:500 22px Inter;color:#C9A962">{{ marca.area or 'Advocacia' }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="abs" style="left:50%;bottom:92px;transform:translateX(-50%);white-space:nowrap;font:600 22px Inter;letter-spacing:3px;text-transform:uppercase;color:#FAF6F0;padding:14px 30px;border-radius:999px;border:1.5px solid rgba(201,169,98,.8);background:rgba(30,24,20,.55)">A resposta está na <b style="color:#C9A962">legenda</b></div>
+{% endblock %}

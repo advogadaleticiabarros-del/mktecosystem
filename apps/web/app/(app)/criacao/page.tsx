@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
-type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; usa_foto: boolean; campos: Campo[] };
+type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; formato?: string; paginas?: number; tipo_peca?: string; usa_foto: boolean; campos: Campo[] };
 type Fonte = { titulo: string; url: string; trecho: string; oficial?: boolean; data?: string };
 type Pesquisa = {
   tema: string; resumo: string; base_legal: { lei: string; o_que_diz: string }[]; pontos: string[];
@@ -25,7 +25,7 @@ type Aviso = { nivel: string; motivo: string };
 type Peca = {
   id: string; status: string;
   corpo: {
-    estilo: string; textos: Record<string, string>; imagem: string; legenda: string; primeiro_comentario: string;
+    estilo: string; textos: Record<string, string>; imagem: string; imagens?: string[]; legenda: string; primeiro_comentario: string;
     foto?: Foto | null; foco?: string; avisos: Aviso[]; pesquisa?: Pesquisa;
   };
   fotos: Foto[];
@@ -276,9 +276,19 @@ export default function CriacaoPage() {
         <div className="space-y-4">
           {peca ? (
             <Card className="p-5 hover:translate-y-0">
-              <div className="mx-auto max-w-[480px]">
-                <img src={peca.corpo.imagem} alt={peca.corpo.textos.alt ?? "Arte gerada"} className="w-full rounded-md border border-border" />
-              </div>
+              {(peca.corpo.imagens?.length ?? 0) > 1 ? (
+                <div>
+                  <div className="flex snap-x gap-2 overflow-x-auto pb-2">{peca.corpo.imagens!.map((src, i) => (
+                    <a key={src} href={src} target="_blank" rel="noreferrer" className="w-[70%] flex-none snap-start sm:w-[46%]">
+                      <img src={src} alt={`Página ${i + 1}`} className="w-full rounded-md border border-border" loading="lazy" />
+                    </a>))}</div>
+                  <p className="text-xs text-muted-foreground">Carrossel de {peca.corpo.imagens!.length} páginas. Arraste para ver todas; toque numa página para abrir grande.</p>
+                </div>
+              ) : (
+                <div className={cn("mx-auto", estilo?.formato === "vertical" ? "max-w-[300px]" : "max-w-[480px]")}>
+                  <img src={peca.corpo.imagem} alt={peca.corpo.textos.alt ?? "Arte gerada"} className="w-full rounded-md border border-border" />
+                </div>
+              )}
               {peca.corpo.avisos.length > 0 && (
                 <ul className="mt-3 space-y-1 text-sm">{peca.corpo.avisos.map((a) => (
                   <li key={a.motivo} className={a.nivel === "bloqueia" ? "text-destructive" : "text-amber-600"}>{a.nivel === "bloqueia" ? "Bloqueia: " : "Atenção: "}{a.motivo}</li>))}</ul>
@@ -301,7 +311,13 @@ export default function CriacaoPage() {
                 </div>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                {aprovada ? (
+                {estilo?.tipo_peca === "capa_reels" ? (
+                  <>
+                    <a href={peca.corpo.imagem} target="_blank" rel="noreferrer" download
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Baixar a capa</a>
+                    <span className="text-xs text-muted-foreground">A capa não vai sozinha para o feed: use como capa do Reels na hora de publicar o vídeo.</span>
+                  </>
+                ) : aprovada ? (
                   <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça entrou na grade do Instagram (veja no Calendário).</p>
                 ) : (
                   <>

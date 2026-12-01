@@ -1,0 +1,129 @@
+{# Carrossel contínuo, 5 variações (carrossel-referencias/gerar_v3.py, 09/11/2026). Panorama 7 × 1080 × 1440:
+   A Ouro em diagonal · B Revista · C Fio condutor · D Cartões · E Objetos e arco. Capa = foto do assunto; fecho =
+   retrato real. Os objetos recortados da opção E viram fotos em moldura redonda (sem recorte automático). #}
+{% extends "_carrossel.html" %}
+{% block css_car %}
+.cb{position:absolute;z-index:10;display:flex;flex-direction:column;gap:26px}
+.cn{font-family:'EB Garamond',serif;font-size:44px;font-weight:600}
+.ct{font-family:'EB Garamond',serif;line-height:1.04;font-weight:500}
+.cx{font:400 34px/1.45 Inter}.cx i{font-style:normal;font-weight:700}
+.esc{color:#E8DED1}.esc .cx i{color:#E6CF94}
+.esc .ct i,.esc .cn,.cour{background:linear-gradient(100deg,#d9b866 0%,#fff3c8 30%,#e8c978 55%,#fff0bd 80%,#d4b064 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,210,120,.55))}
+.esc .ct i{font-style:italic}
+.cla{color:#231E1A}.cla .cn{color:#8F7032}
+.cla .ct i{font-style:italic;background:linear-gradient(100deg,#7d5f24 0%,#c9a962 18%,#fff3c8 34%,#e2c172 48%,#9c7a34 64%,#f2dc9a 82%,#a8843c 100%) no-repeat left bottom/100% 7px;padding-bottom:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cselo{display:inline-block;font:700 22px Inter;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(100deg,#7d5f24 0%,#c9a962 18%,#fff3c8 34%,#e2c172 48%,#9c7a34 64%,#f2dc9a 82%,#a8843c 100%);color:#231E1A;padding:10px 18px;border-radius:4px;box-shadow:0 0 22px rgba(255,214,130,.75),0 0 6px rgba(255,236,180,.9)}
+.cla .cselo.inv{background:#231E1A;color:#E6CF94;box-shadow:0 0 0 2px #e2c172,0 0 22px rgba(255,214,130,.75)}
+.ck{display:flex;gap:22px;align-items:flex-start;font:400 32px/1.35 Inter}
+.ck b{flex:none;width:32px;height:32px;border:3px solid #f2dc9a;border-radius:5px;margin-top:5px;box-shadow:0 0 22px rgba(255,214,130,.75)}
+.cla .ck b{border-color:#8F7032}
+.ccab2{position:absolute;top:56px;z-index:40;display:flex;justify-content:space-between;gap:20px;font:600 22px Inter;letter-spacing:3px;text-transform:uppercase;white-space:nowrap}
+.cfaixa{position:absolute;left:0;width:7560px;height:24px;z-index:60;background:linear-gradient(180deg,#7d5f24 0%,#d9b866 22%,#fff8dc 46%,#fffbe8 52%,#e8c978 70%,#8a6a2a 100%);box-shadow:0 0 30px 8px rgba(255,214,130,.85),0 0 70px 14px rgba(255,200,100,.35)}
+{% endblock %}
+{% block paginas scoped %}<!--{% block variante %}A{% endblock %}-->
+{% set v = self.variante() | trim %}
+{% set GLOW = "0 0 22px rgba(255,214,130,.75),0 0 6px rgba(255,236,180,.9)" %}
+{% set METAL = "linear-gradient(100deg,#7d5f24 0%,#c9a962 18%,#fff3c8 34%,#e2c172 48%,#9c7a34 64%,#f2dc9a 82%,#a8843c 100%)" %}
+{% set W, H = 1080, 1440 %}
+{% set palavra = (t.palavra or '') | trim %}
+{% macro bloco(xx, y, w, n, esc, tam=84, centro=False, check=False, inv=False) -%}
+<div class="cb {{ 'esc' if esc else 'cla' }}" style="left:{{ xx }}px;top:{{ y }}px;width:{{ w }}px;{{ 'text-align:center;align-items:center;' if centro }}">
+  <div class="cn">{{ '%02d' % n }}</div>
+  <div class="ct" data-h="{{ (tam * 3.3) | int }}" style="font-size:{{ tam }}px">{{ t['i' ~ n ~ '_titulo'] | enfase }}</div>
+  <div class="cx" data-h="230">{{ t['i' ~ n ~ '_texto'] | enfase }}</div>
+  {% if check %}{% for k in ['1', '2', '3'] %}{% if t['check' ~ k] %}<div class="ck"><b></b>{{ t['check' ~ k] }}</div>{% endif %}{% endfor %}{% endif %}
+  {% if t['i' ~ n ~ '_lei'] %}<div><span class="cselo{{ ' inv' if inv }}">{{ t['i' ~ n ~ '_lei'] }}</span></div>{% endif %}
+</div>
+{%- endmacro %}
+{% macro cabs(esc) -%}
+{% for e in esc %}<div class="ccab2" style="left:{{ loop.index0 * W + 80 }}px;width:{{ W - 160 }}px;color:{{ '#E8DED1' if e else '#231E1A' }}"><span>{{ marca.nome }} · Advocacia</span><span>{{ marca.area }}</span></div>{% endfor %}
+{%- endmacro %}
+{% macro fundo(i, cor) %}<div class="abs" style="left:{{ i * W }}px;top:0;width:{{ W }}px;height:{{ H }}px;background:{{ cor }}"></div>{% endmacro %}
+{% macro foto(src, xx, y, w, h, pos="center", raio=0, extra="", z=2) -%}
+{% if src %}<div class="abs" style="left:{{ xx }}px;top:{{ y }}px;width:{{ w }}px;height:{{ h }}px;border-radius:{{ raio }}px;overflow:hidden;z-index:{{ z }};{{ extra }}"><img src="{{ src }}" style="width:100%;height:100%;object-fit:cover;object-position:{{ pos }}"></div>{% endif %}
+{%- endmacro %}
+{% macro capa(larg=1080, baixo=150) -%}
+{{ foto(f_capa, 0, 0, larg, H, foco, extra=("-webkit-mask-image:linear-gradient(90deg,#000 " ~ ((W / larg * 100) | int - 8) ~ "%,transparent);mask-image:linear-gradient(90deg,#000 " ~ ((W / larg * 100) | int - 8) ~ "%,transparent);") if larg > W else "") }}
+<div class="abs" style="left:0;top:0;width:{{ W }}px;height:{{ H }}px;z-index:3;background:linear-gradient(180deg,rgba(35,30,26,.55) 0%,rgba(35,30,26,0) 28%,rgba(35,30,26,.25) 48%,#231E1A 80%)"></div>
+<div class="cb esc" style="left:80px;width:920px;bottom:{{ baixo }}px;gap:16px">
+  <div class="cour aj" style="font:600 30px Inter;letter-spacing:4px;text-transform:uppercase">{{ t.capa_chapeu }}</div>
+  <div class="ct aj" style="font-size:150px;line-height:1.02"><i>{{ t.capa_titulo }}</i></div>
+  <div class="ct" data-h="150" style="font-size:64px;line-height:1.1">{{ t.capa_sub | enfase }}</div>
+  <div class="cx" data-h="150" style="margin-top:12px">{{ t.capa_apoio | enfase }}</div>
+  {% if t.capa_lei %}<div style="margin-top:12px"><span class="cselo">{{ t.capa_lei }}</span></div>{% endif %}
+</div>
+{%- endmacro %}
+{% macro fecho(esq=80, baixo=150) -%}
+{{ foto(f_fim, 6 * W, 0, W, H, "center 25%") }}
+<div class="abs" style="left:{{ 6 * W }}px;top:0;width:{{ W }}px;height:{{ H }}px;z-index:3;background:linear-gradient(180deg,rgba(35,30,26,.5) 0%,rgba(35,30,26,0) 24%,rgba(35,30,26,.2) 44%,#231E1A 76%)"></div>
+<div class="cb esc" style="left:{{ 6 * W + esq }}px;width:{{ W - esq - 80 }}px;bottom:{{ baixo }}px;gap:20px">
+  <div class="ct" data-h="320" style="font-size:96px">{{ t.fecho_titulo | enfase }}</div>
+  <div class="ct" style="font-size:54px"><i>{{ t.fecho_sub }}</i></div>
+  <div class="cx">Salve e <i>{{ t.fecho_acao }}</i> Na dúvida, procure uma advogada.</div>
+  <div style="padding-top:22px;border-top:2px solid #e2c172;font:600 24px Inter;letter-spacing:2px;text-transform:uppercase"><span class="cour">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</span></div>
+</div>
+{%- endmacro %}
+{% macro vertical(xx) -%}
+{% set tam = 250 if palavra | length <= 6 else (200 if palavra | length <= 8 else 160) %}
+<div class="cg abs" style="z-index:15;left:{{ xx - 125 }}px;top:{{ H // 2 - 125 }}px;width:250px;height:250px;display:flex;align-items:center;justify-content:center;transform:rotate(90deg);font-size:{{ tam }}px;font-weight:600;letter-spacing:10px;white-space:nowrap"><span class="cour">{{ palavra | upper }}</span></div>
+{%- endmacro %}
+{% set DEFS = '<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7a34"/><stop offset=".25" stop-color="#fff3c8"/><stop offset=".45" stop-color="#d9b866"/><stop offset=".65" stop-color="#fff0bd"/><stop offset=".85" stop-color="#c9a962"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient><linearGradient id="mc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9be7e"/><stop offset=".45" stop-color="#f7e6b5"/><stop offset="1" stop-color="#cfae66"/></linearGradient></defs>' %}
+<div class="abs" style="left:0;top:0;width:7560px;height:1440px;background:#231E1A"></div>
+
+{% if v == 'A' %}
+<svg class="abs" style="left:0;top:0;z-index:1" width="7560" height="1440">{{ DEFS | safe }}
+<polygon points="2160,0 3100,0 3400,1440 1960,1440" fill="url(#mc)"/><polygon points="4320,0 5260,0 5560,1440 4120,1440" fill="url(#mc)"/>
+<line x1="3100" y1="0" x2="3400" y2="1440" stroke="url(#m)" stroke-width="8"/><line x1="5260" y1="0" x2="5560" y2="1440" stroke="url(#m)" stroke-width="8"/></svg>
+{{ capa(1360) }}
+{{ bloco(1380, 280, 600, 1, True, 78) }}{{ bloco(2270, 260, 760, 2, False, 92, inv=True) }}{{ bloco(3440, 260, 760, 3, True, 84) }}
+{{ foto(f_meio, 3990, 1000, 660, 380, "center 35%", 24, "box-shadow:0 24px 50px rgba(0,0,0,.35)," ~ GLOW ~ ";border:4px solid #f2dc9a", 12) }}
+{{ bloco(4440, 240, 760, 4, False, 84, inv=True) }}{{ bloco(5600, 220, 660, 5, True, 80, check=True) }}
+{{ vertical(6480) }}{{ fecho(200) }}{{ cabs([True, True, False, True, False, True, True]) }}
+
+{% elif v == 'B' %}
+{% for c in ['#231E1A', '#231E1A', '#F7F1E7', '#F7F1E7', '#F7F1E7', '#231E1A', '#231E1A'] %}{{ fundo(loop.index0, c) }}{% endfor %}
+{% for i, cor in [(1, 'rgba(201,169,98,.14)'), (2, 'rgba(35,30,26,.07)')] %}<div class="abs" style="left:{{ i * W }}px;top:0;width:{{ W }}px;height:{{ H }}px;overflow:hidden;z-index:2"><div class="cg abs" style="left:{{ 1180 - i * W }}px;top:1010px;font-size:380px;font-style:italic;line-height:1;color:{{ cor }};white-space:nowrap">{{ palavra | lower }}</div></div>{% endfor %}
+{{ capa() }}
+{{ bloco(1170, 280, 860, 1, True, 92) }}{{ bloco(2270, 260, 860, 2, False, 96) }}
+{{ foto(f_meio, 3800, 0, 920, H, "center 35%", z=4) }}
+<div class="abs" style="z-index:5;left:3800px;top:0;width:10px;height:1440px;background:linear-gradient(180deg,#9c7a34,#fff3c8 25%,#d9b866 50%,#fff0bd 75%,#9c7a34);box-shadow:{{ GLOW }}"></div>
+{{ bloco(3320, 300, 440, 3, False, 66) }}{{ bloco(4770, 300, 560, 4, False, 66) }}{{ bloco(5490, 220, 880, 5, True, 84, check=True) }}
+<div class="abs" style="z-index:11;left:1160px;top:1372px;width:5240px;height:3px;background:{{ METAL }};box-shadow:{{ GLOW }}"></div>
+{% for i in range(2, 6) %}<div class="abs" style="z-index:11;left:{{ i * W - 9 }}px;top:1364px;width:18px;height:18px;background:{{ METAL }};box-shadow:{{ GLOW }};transform:rotate(45deg)"></div>{% endfor %}
+{{ fecho() }}{{ cabs([True, True, False, False, False, True, True]) }}
+
+{% elif v == 'C' %}
+{% for c in ['#231E1A', '#F7F1E7', '#231E1A', '#F7F1E7', '#231E1A', '#F7F1E7', '#231E1A'] %}{{ fundo(loop.index0, c) }}{% endfor %}
+{{ capa(baixo=190) }}
+{{ bloco(1170, 240, 860, 1, False, 90) }}{{ bloco(2270, 240, 860, 2, True, 96) }}{{ bloco(3350, 240, 860, 3, False, 90) }}
+{{ bloco(4430, 240, 860, 4, True, 86) }}{{ bloco(5510, 200, 860, 5, False, 80, check=True) }}
+{% for xx, src in [(2160, f_meio), (4320, f_capa)] %}{{ foto(src, xx - 280, 900, 560, 340, "center 35%", 20, "border:4px solid #f2dc9a;box-shadow:0 20px 40px rgba(0,0,0,.3)," ~ GLOW, 12) }}{% endfor %}
+<div class="abs" style="z-index:30;left:80px;top:1338px;width:7400px;height:4px;background:{{ METAL }};box-shadow:{{ GLOW }}"></div>
+{% for i in range(1, 6) %}<div class="abs cg" style="z-index:31;left:{{ i * W + 514 }}px;top:1313px;width:52px;height:52px;border-radius:50%;background:{{ METAL }};box-shadow:{{ GLOW }};color:#231E1A;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ i }}</div>{% endfor %}
+{{ fecho(baixo=190) }}{{ cabs([True, False, True, False, True, False, True]) }}
+
+{% elif v == 'D' %}
+<div class="abs" style="left:0;top:0;width:7560px;height:1440px;background:radial-gradient(ellipse at 50% 30%,#3A2F27,#231E1A 70%)"></div>
+<svg class="abs" style="left:0;top:0;z-index:1;filter:drop-shadow(0 0 10px rgba(255,214,130,.7))" width="7560" height="1440">{{ DEFS | safe }}<path d="M0 1150 C 1200 900, 2200 1400, 3600 1100 S 6200 900, 7560 1200" fill="none" stroke="url(#m)" stroke-opacity=".9" stroke-width="4"/><path d="M0 1190 C 1200 940, 2200 1440, 3600 1140 S 6200 940, 7560 1240" fill="none" stroke="url(#m)" stroke-opacity=".5" stroke-width="2"/></svg>
+{{ capa() }}
+<div class="abs" style="z-index:5;left:1150px;top:190px;width:1150px;height:800px;border-radius:36px;background:#F7F1E7;box-shadow:0 30px 60px rgba(0,0,0,.4)"></div>
+{{ bloco(1230, 300, 820, 1, False, 90) }}
+{{ foto(f_meio, 2400, 170, 760, 560, "center 35%", 36, "box-shadow:0 30px 60px rgba(0,0,0,.4)", 6) }}
+{% if palavra %}<div class="abs" style="z-index:7;left:2430px;top:650px;background:{{ METAL }};box-shadow:{{ GLOW }};color:#231E1A;font:700 24px Inter;letter-spacing:2px;text-transform:uppercase;padding:12px 20px;border-radius:6px">{{ palavra }}</div>{% endif %}
+{{ bloco(2400, 790, 760, 2, True, 76) }}{{ bloco(3350, 280, 760, 3, True, 88) }}
+<div class="abs" style="z-index:5;left:4180px;top:190px;width:1140px;height:800px;border-radius:36px;background:#F7F1E7;box-shadow:0 30px 60px rgba(0,0,0,.4)"></div>
+{{ bloco(4400, 300, 840, 4, False, 88) }}{{ bloco(5510, 220, 860, 5, True, 84, check=True) }}
+{{ fecho() }}{{ cabs([True, False, True, False, False, True, True]) }}
+
+{% else %}
+{% for c in ['#231E1A', '#F7F1E7', '#F7F1E7', '#231E1A', '#F7F1E7', '#F7F1E7', '#231E1A'] %}{{ fundo(loop.index0, c) }}{% endfor %}
+{% for i in [1, 2, 4, 5] %}<div class="abs" style="left:{{ i * W }}px;top:0;width:{{ W }}px;height:{{ H }}px;overflow:hidden;z-index:2"><div class="cg abs" style="right:30px;top:110px;font-size:520px;line-height:1;font-weight:600;color:rgba(143,112,50,.10)">0{{ i }}</div></div>{% endfor %}
+<svg class="abs" style="left:0;top:0;z-index:4" width="7560" height="1440">{{ DEFS | safe }}{% for d, w in [(0, 4), (46, 2)] %}<circle cx="3780" cy="{{ 3000 + d }}" r="{{ 2000 + d }}" fill="none" stroke="url(#m)" stroke-width="{{ w + 2 }}"/>{% endfor %}</svg>
+{{ capa() }}
+{{ bloco(1170, 300, 860, 1, False, 92) }}{{ bloco(2420, 300, 720, 2, False, 92) }}{{ bloco(3350, 280, 860, 3, True, 92) }}
+{{ bloco(4430, 280, 860, 4, False, 88) }}{{ bloco(5660, 220, 720, 5, False, 80, check=True) }}
+{% for xx, src in [(1960, f_meio), (5170, f_capa)] %}{{ foto(src, xx, 1010, 380, 380, "center 40%", 190, "border:4px solid #f2dc9a;box-shadow:0 20px 24px rgba(35,30,26,.35)," ~ GLOW, 13) }}{% endfor %}
+{{ fecho() }}{{ cabs([True, False, False, True, False, False, True]) }}
+{% endif %}
+<div class="cfaixa" style="top:0"></div><div class="cfaixa" style="bottom:0"></div>
+{% endblock %}

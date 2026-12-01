@@ -1,0 +1,13 @@
+{% extends "_base.html" %}
+{# Palavra de Ouro · Grito A (palavra-de-ouro/gerar.py): rosto P&B em luz de cinema, palavra vertical em ouro, texto no alto. #}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+{% if foto %}<img class="abs pb" src="{{ foto }}" style="left:250px;top:430px;width:860px;height:960px;object-fit:cover;object-position:{{ foco }};filter:grayscale(1) sepia(.14) contrast(1.08) brightness(.9);-webkit-mask-image:radial-gradient(ellipse 60% 56% at 60% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 60% 56% at 60% 50%,#000 72%,transparent 100%)">{% endif %}
+<div class="abs g" style="left:84px;top:1352px;width:1260px;font-size:318px;line-height:1;white-space:nowrap;transform-origin:0 0;transform:rotate(-90deg);letter-spacing:.015em"><span class="f aj" style="max-width:1260px">{{ t.palavra | upper }}</span></div>
+<div class="abs" style="left:440px;right:96px;top:96px">
+  <div class="aj" style="font:600 24px Inter;letter-spacing:.12em">{{ t.chapeu | upper }}</div>
+  <div class="g aj" style="font-size:112px;line-height:1.02;margin-top:28px">{{ t.frase | enfase }}</div>
+  <div class="corpo" data-h="130" style="font-size:32px;margin-top:22px">{{ t.apoio | enfase }}</div>
+</div>
+<div class="abs peq" style="right:96px;bottom:96px;text-align:right">{{ marca.nome }}<br>{{ marca.registro }}</div>
+{% endblock %}

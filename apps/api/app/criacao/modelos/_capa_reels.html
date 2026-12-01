@@ -1,0 +1,60 @@
+{# Capas do Reels Flagrante (motion-diario/capas.py, 09/11/2026), 1080×1920. O Instagram mostra na grade o recorte
+   central 1080×1440, então faixas, tema, fala e pergunta ficam entre y=240 e y=1680. Cada capa só escolhe a variante. #}
+{% extends "_base.html" %}
+{% block classe %}{% endblock %}
+{% block css %}
+{% set v = self.variante() | trim %}
+{% set E = {
+  'clara':    {'fundo': '#EFE6D9', 'cor': '#1E1814', 'tema': '#8A6420', 'b1': '#2B2520', 'b2': '#EFE6D9', 'luz': 'none', 'topo': ''},
+  'cafe':     {'fundo': '#231E1A', 'cor': '#EFE6D9', 'tema': '#C9A962', 'b1': '#EFE6D9', 'b2': '#1E1814', 'luz': 'none', 'topo': ''},
+  'textura':  {'fundo': '#231E1A', 'cor': '#EFE6D9', 'tema': '#C9A962', 'b1': '#EFE6D9', 'b2': '#1E1814', 'topo': '',
+               'luz': 'radial-gradient(ellipse 70% 45% at 75% 30%,rgb(201 169 98/.28),transparent 70%),radial-gradient(ellipse 60% 40% at 15% 85%,rgb(201 169 98/.16),transparent 70%)'},
+  'cena':     {'fundo': '#231E1A', 'cor': '#EFE6D9', 'tema': '#C9A962', 'b1': '#EFE6D9', 'b2': '#1E1814', 'topo': '',
+               'luz': 'linear-gradient(#231E1A 0 19%,rgb(35 30 26/.55) 30%,rgb(35 30 26/.2) 50%,rgb(35 30 26/.55) 70%,#231E1A 84%)'},
+  'dividida': {'fundo': '#EFE6D9', 'cor': '#1E1814', 'tema': '#C9A962', 'b1': '#EFE6D9', 'b2': '#1E1814', 'luz': 'none', 'topo': '#231E1A'},
+}[v] %}
+.c{background:{{ E.fundo }}!important;color:{{ E.cor }}}
+{% if v == 'textura' %}.c::before{mix-blend-mode:overlay!important;opacity:.5!important;background:url("{{ grao_escuro }}")!important}{% endif %}
+{% if v in ['cafe', 'cena'] %}.c::before{mix-blend-mode:screen!important;opacity:.04!important;background:url("{{ grao_escuro }}")!important}{% endif %}
+#topo{position:absolute;left:0;right:0;top:0;height:0;background:{{ E.topo or 'transparent' }}}
+#luz{position:absolute;inset:0;background:{{ E.luz }}}
+.fxr{position:absolute;left:0;right:0;height:14px;background:var(--foil);z-index:2}
+.cabr,.rodr{position:absolute;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:500 24px Inter}
+.cabr{top:290px;letter-spacing:.12em;text-transform:uppercase;color:{{ '#EFE6D9' if E.topo else E.cor }}}
+.rodr{bottom:290px}
+.rodr .as{display:flex;align-items:center;gap:14px}
+.ver{display:flex;align-items:center;gap:14px;font:600 22px Inter;letter-spacing:.14em;text-transform:uppercase}
+.ver b{width:46px;height:46px;border-radius:50%;background:var(--foil);display:grid;place-items:center}
+.ver b::after{content:"";border-left:15px solid #1E1814;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.temar{position:absolute;left:96px;right:96px;font:600 30px Inter;letter-spacing:.14em;text-transform:uppercase;color:{{ E.tema }}}
+.temar::after{content:"";display:block;width:120px;height:3px;background:var(--foil);margin-top:22px}
+.fala{position:absolute;left:96px;max-width:888px;text-wrap:balance;background:{{ E.b1 }};color:{{ E.b2 }};border-radius:30px 30px 30px 8px;padding:32px 40px;font:400 52px/1.25 Inter;box-shadow:0 18px 40px rgb(0 0 0/.22)}
+.perg{position:absolute;left:70px;right:70px}
+.perg span{display:inline;padding:4px 26px 14px;font:italic 400 150px/1.18 'EB Garamond',serif;color:#1E1814;background:var(--marca);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}{% set v = self.variante() | trim %}<!--{% block variante %}textura{% endblock %}-->
+{% if v == 'cena' and foto %}<img class="abs" src="{{ foto }}" style="left:-60px;top:-60px;width:1200px;height:2040px;object-fit:cover;object-position:{{ foco }};filter:blur(14px) brightness(.55) saturate(.7)">{% endif %}
+<div id="luz"></div><div id="topo"></div>
+<div class="fxr" style="top:240px"></div><div class="fxr" style="top:1666px"></div>
+<div class="cabr"><span>{{ marca.nome }}</span><span>{{ marca.area }}</span></div>
+<div class="temar">{{ t.tema }}</div>
+{% if t.fala %}<div class="fala">“{{ t.fala }}”</div>{% endif %}
+<div class="perg"><span>{{ t.pergunta }}</span></div>
+<div class="rodr"><span class="as">{{ x.mono(44) }}{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</span><span class="ver"><b></b>Assista</span></div>
+<script>
+window.depois = function () {
+  // a pergunta encolhe até caber entre as margens (o marca-texto avança 26 px de cada lado)
+  var sp = document.querySelector('.perg span'), lim = 1080 - 2 * 70 + 1, s;
+  var cabe = function () { return Array.prototype.every.call(sp.getClientRects(), function (q) { return q.width <= lim; }); };
+  for (s = 150; s >= 104; s -= 4) { sp.style.fontSize = s + 'px'; if (sp.getClientRects().length === 1 && cabe()) break; }
+  if (s < 104) { document.querySelector('.perg').style.textWrap = 'balance';
+    for (s = 150; s > 84; s -= 4) { sp.style.fontSize = s + 'px'; if (sp.getClientRects().length <= 2 && cabe()) break; } }
+  // tema, fala e pergunta formam um bloco centrado entre o cabeçalho e o rodapé da área da grade
+  var tm = document.querySelector('.temar'), p = document.querySelector('.perg'), f = document.querySelector('.fala');
+  var alt = tm.offsetHeight + 56 + (f ? f.offsetHeight + 96 : 0) + p.offsetHeight, topo = 360 + (1180 - alt) / 2;
+  tm.style.top = topo + 'px'; var y = topo + tm.offsetHeight + 56;
+  if (f) { f.style.top = y + 'px'; y += f.offsetHeight + 96; } p.style.top = y + 'px';
+  {% if v == 'dividida' %}document.getElementById('topo').style.height = (f ? y - 48 : topo + tm.offsetHeight + 28) + 'px';{% endif %}
+};
+</script>
+{% endblock %}

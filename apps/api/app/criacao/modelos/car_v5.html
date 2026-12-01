@@ -1,0 +1,36 @@
+{# Carrossel editorial v5 (carrossel_v5.py, 09/10/2026): capa Ouro editorial, itens em papel e café alternados com
+   número-fantasma, página 5 com foto e papel inclinado, checklist "Salve para conferir", fecho com retrato real. #}
+{% extends "_carrossel.html" %}
+{% block paginas scoped %}{% import "_car.html" as c with context %}
+{{ c.capa_ouro(0) }}
+{% for n in [1, 2, 3] %}{% set esc = (n == 2) %}
+<div class="s {{ 'escuro' if esc else 'claro' }}" style="left:{{ n * 1080 }}px">
+  {{ c.cab() }}
+  {% if esc %}<div class="abs" style="right:-220px;top:360px;opacity:.08">{{ x.mono(900) }}</div>{% else %}<div class="fant" style="right:20px;top:150px;font-size:560px">0{{ n }}</div>{% endif %}
+  <div class="bloco" style="top:300px">{{ c.item(n) }}</div>
+  {{ c.rod(n + 1) }}
+</div>
+{% endfor %}
+<div class="s foto" style="left:4320px;background:#231E1A">
+  {{ c.img(f_meio, "inset:0;width:1080px;height:1440px;filter:contrast(.88) brightness(1.04) saturate(.85) sepia(.12)") }}
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(35,30,26,.55),rgba(35,30,26,.35) 40%,rgba(35,30,26,.75))"></div>
+  {{ c.cab() }}
+  <div class="papelc claro" style="left:120px;top:380px;width:780px;transform:rotate(-3deg)">
+    <div class="num">04</div>
+    <div class="tit" data-h="260" style="font-size:72px">{{ t.i4_titulo | enfase }}</div>
+    <div class="ctxt" data-h="230" style="font-size:32px;margin-top:26px">{{ t.i4_texto | enfase }}</div>
+    {% if t.i4_lei %}<div class="selo">{{ t.i4_lei }}</div>{% endif %}
+  </div>
+  {{ c.rod(5) }}
+</div>
+<div class="s claro" style="left:5400px">
+  {{ c.cab() }}
+  <div class="guarde"><b></b>Salve para conferir</div>
+  <div class="fant" style="right:20px;top:250px;font-size:560px">05</div>
+  <div class="bloco" style="top:290px">{{ c.item(5, 700, 260) }}{{ c.checklist() }}</div>
+  {{ c.rod(6) }}
+</div>
+{{ c.fecho_retrato(6480) }}
+<div class="arco" style="left:1700px;top:900px;width:1150px;height:1150px"></div>
+<div class="arco" style="left:4950px;top:-620px;width:1000px;height:1000px"></div>
+{% endblock %}

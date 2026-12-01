@@ -6,8 +6,9 @@
 --foil:linear-gradient(112deg,#a57a2c 0%,#dcbc6a 14%,#f9efc2 27%,#d2aa54 41%,#a67c2e 56%,#ebd590 70%,#fcf4cc 80%,#bb923f 100%);
 --marca:linear-gradient(112deg,#c9a14e 0%,#e8d08a 18%,#f9efc2 34%,#d8b566 52%,#c9a14e 68%,#f1dfa2 84%,#cfa85a 100%);
 --fio:linear-gradient(90deg,#9a7026 0%,#c9a14e 18%,#e2c77c 32%,#b98f3c 48%,#9a7026 62%,#d8b768 78%,#ecd591 88%,#a67c2e 100%)}
-.c{width:1080px;height:1440px;position:relative;overflow:hidden;background:var(--papel);color:var(--cafe);
+.c{width:{{ W * N }}px;height:{{ H }}px;position:relative;overflow:hidden;background:var(--papel);color:var(--cafe);
 font-family:Inter,sans-serif;font-variant-numeric:lining-nums;font-kerning:normal;isolation:isolate}
+.pg{position:absolute;top:0;width:{{ W }}px;height:{{ H }}px;overflow:hidden}
 .c.esc{background:var(--fundo);color:var(--papel)}
 .c::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("{{ grao_claro }}");mix-blend-mode:multiply;opacity:.085}
 .c.esc::before{background:url("{{ grao_escuro }}");mix-blend-mode:screen;opacity:.03}
@@ -34,6 +35,7 @@ font-family:Inter,sans-serif;font-variant-numeric:lining-nums;font-kerning:norma
 .pil{display:inline-block;font:500 24px Inter;padding:6px 20px;border:1.5px solid currentColor;border-radius:30px;white-space:nowrap}
 .rodape{position:absolute;left:0;right:0;bottom:62px;text-align:center;font:500 24px Inter;letter-spacing:.08em}
 .c1{display:block;white-space:nowrap}
+.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--foil);color:var(--cafe);font-family:'EB Garamond',serif;font-weight:600;vertical-align:middle;flex:none}
 {% block css %}{% endblock %}
 </style></head><body>
 <div class="c {% block classe %}{% endblock %}">{% block corpo %}{% endblock %}</div>
@@ -43,5 +45,5 @@ function caber(){document.querySelectorAll('.aj,[data-h]').forEach(function(el){
   var t=parseFloat(getComputedStyle(el).fontSize),h=parseFloat(el.dataset.h||0),n=0;
   while(n++<80&&(el.scrollWidth>el.clientWidth+1||(h&&el.scrollHeight>h))){t*=.97;el.style.fontSize=t+'px'}})}
 var imgs=Array.from(document.images).map(function(i){return i.complete?Promise.resolve():new Promise(function(r){i.onload=i.onerror=r})});
-Promise.all([document.fonts.ready].concat(imgs)).then(function(){caber();document.body.dataset.ok=1});
+Promise.all([document.fonts.ready].concat(imgs)).then(function(){caber();if(window.depois)window.depois();document.body.dataset.ok=1});
 </script></body></html>

@@ -1468,6 +1468,36 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   carrossel, Reels (Flagrante, Mito ou Lei, Domingo) e os cartões antigos (frase, pergunta, mito, jornal) que já têm
   fluxo próprio. Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
   (`identidade_visual.marca` ou nome do tenant sem "Advogada", e `voz.oab`): já serve para outros clientes.
+- **Acervo oficial na Criação (01/12/2026):** a Jessica marcou num Artifact ("Acervo de estilos do feed",
+  https://claude.ai/artifact/CNakWacZ7oWrw5jjrFNg6y) os estilos oficiais e pediu "todos os estilos no órbit ... com
+  excelência". A Criação passou a 74 estilos em 11 famílias. Cada modelo foi portado do gerador original de
+  `producao/estilos/` ou de `_saida_producao_1510/` e conferido lado a lado:
+  - Manchete 15: saiu a 07 Etiqueta, que não foi escolhida; entraram celular dourado e dias de calendário, e
+    `manchete_papel` virou a pergunta clara;
+  - Linha diária 3: pergunta, frase e Mito ou Lei;
+  - Papel e Ouro 12;
+  - Palavra de Ouro 5, com o Grito A e o Grito D;
+  - Verbete 1;
+  - Objeto em Cena 3;
+  - Referências 14;
+  - Clássicos 3: frase fosca e cartões de pergunta;
+  - Carrossel 11: V2 oficial, v5, v4, v3, capa com foto, contínuo A a E e dados (Escala 5x2);
+  - Story 1;
+  - Capa de Reels 6: Textura, Clara, Café, Dividida, Cena e Moldura Viva.
+
+  O núcleo ganhou outros formatos. `Estilo.formato` = "vertical" (1080×1920), `paginas` (o carrossel é uma faixa de N
+  páginas, que o `DesenhistaPlaywright` corta), `tipo_peca` (estatico, carrossel, story ou capa_reels; a rota grava esse
+  tipo e, no carrossel, `corpo.imagens`) e `acabamento` (faixas douradas da borda; o V2, os contínuos, o Story e as capas
+  têm faixas próprias). `Estudio.desenhar_peca` devolve `imagem` e `imagens`. As fotos do miolo vêm das outras opções da
+  peça (`extras`), e o fecho usa `identidade_visual.marca.retrato` do cliente (sem ele, uma das fotos).
+
+  Todos os carrosséis usam o mesmo conteúdo (formato v5: `capa_*`, `i1..i5_*`, `check1..3`, `fecho_*`, `palavra`); só a
+  Escala 5x2 tem campos próprios (8 páginas de dados). Equivalências: o "v2 de outubro", o "V2 modelo" e o "contínuo V2"
+  são o mesmo gerador (`car_v2`), e o v9/v10 eleitoral é o v5. Na tela, o carrossel aparece com as páginas lado a lado,
+  e a capa de Reels tem "Baixar a capa" em vez de aprovar, porque não vai sozinha ao feed.
+
+  Fora daqui: os vídeos Reels Flagrante e Mito ou Lei (motor de vídeo, próxima etapa) e o Domingo com a Dra.
+  (gravação). Testes: `tests/test_criacao_formatos.py`.
 - **Pesquisa funda (01/12/2026, Jessica: "esta vindo muito generico, muito mesmo"):** `app/criacao/pesquisa.py`
   (`Pesquisadora(ia, web, noticias)`, usada por `Estudio.pesquisar`). Antes era uma busca só no Tavily ("tema + lei") e,
   com o plano estourado (432), a IA resumia de memória. Agora: 3 buscas focadas no Tavily (lei só em sites

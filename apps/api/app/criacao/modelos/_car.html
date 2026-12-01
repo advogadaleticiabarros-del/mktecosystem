@@ -1,0 +1,56 @@
+{# Pedaços das páginas de carrossel. Importe com: {% import "_car.html" as c with context %} #}
+{% macro cab(cor="") -%}
+<div class="ccab"{% if cor %} style="color:{{ cor }}"{% endif %}><span>{{ marca.nome }} · Advocacia</span><span>{{ marca.area }}</span></div>
+{%- endmacro %}
+{% macro rod(n, total=7) -%}
+<div class="crod"><span>Arraste pro lado ›</span><span class="pgn">{{ '%02d' % n }} / {{ '%02d' % total }}</span></div>
+{%- endmacro %}
+{% macro rod_fim() -%}
+<div class="crod"><span>{{ marca.nome }}</span><span class="pgn">{{ marca.registro }}</span></div>
+{%- endmacro %}
+{% macro item(n, largura=640, alto=330) -%}
+<div class="num">{{ '%02d' % n }}</div>
+<div class="tit" data-h="{{ alto }}" style="width:{{ largura + 200 }}px">{{ t['i' ~ n ~ '_titulo'] | enfase }}</div>
+<div class="ctxt" data-h="260" style="max-width:{{ largura }}px">{{ t['i' ~ n ~ '_texto'] | enfase }}</div>
+{% if t['i' ~ n ~ '_lei'] %}<div class="selo">{{ t['i' ~ n ~ '_lei'] }}</div>{% endif %}
+{%- endmacro %}
+{% macro checklist() -%}
+<div class="check">{% for k in ['1', '2', '3'] %}{% if t['check' ~ k] %}<span></span>{{ t['check' ~ k] }}<br>{% endif %}{% endfor %}</div>
+{%- endmacro %}
+{% macro img(src, estilo="", pos="center 30%", extra="") -%}
+{% if src %}<img src="{{ src }}" style="position:absolute;object-fit:cover;object-position:{{ pos }};{{ estilo }}" {{ extra }}>{% endif %}
+{%- endmacro %}
+{% macro capa_ouro(esq=0) -%}
+{# Capa "Ouro editorial" (capa_fecho.capa_ouro, aprovada em 09/10/2026): foto em tela cheia com tratamento de cinema,
+   título em ouro metalizado embaixo à esquerda, moldura fina com cantoneiras, luz dourada e grão. #}
+<div class="s escuro" style="left:{{ esq }}px">
+  {{ img(f_capa, "inset:0;width:1080px;height:1440px;z-index:1;filter:sepia(.18) saturate(.85) contrast(1.05) brightness(.92)", foco) }}
+  <div class="abs" style="inset:0;z-index:2;background:linear-gradient(180deg,rgba(20,15,12,.7) 0%,rgba(20,15,12,0) 22%,rgba(20,15,12,0) 42%,rgba(20,15,12,.85) 66%,rgba(20,15,12,.97) 100%)"></div>
+  <div class="abs" style="inset:0;z-index:3;mix-blend-mode:screen;background:radial-gradient(ellipse at 92% 12%,rgba(255,214,140,.38),transparent 40%)"></div>
+  <div class="abs" style="top:40px;bottom:40px;left:40px;right:40px;border:1.5px solid rgba(233,211,152,.5);z-index:4"></div>
+  {{ cab() }}
+  <div class="abs" style="left:84px;right:84px;bottom:190px;z-index:5">
+    <div class="aj" style="font:700 26px Inter;letter-spacing:5px;text-transform:uppercase;color:#E9D398">{{ t.capa_chapeu }}</div>
+    <div class="cg aj" style="font-size:150px;font-weight:700;line-height:1.02;margin-top:14px"><span class="co-ouro">{{ t.capa_titulo | enfase }}</span></div>
+    <div class="cg" data-h="140" style="font-style:italic;font-size:58px;color:#FAF6F0;line-height:1.1;margin-top:10px">{{ t.capa_sub | enfase }}</div>
+    <div style="width:110px;height:2px;background:#C9A962;margin:30px 0 22px"></div>
+    <div data-h="150" style="font:400 32px/1.45 Inter;color:#FAF6F0;max-width:860px">{{ t.capa_apoio | enfase }}{% if t.capa_lei %}<span class="co-lei">{{ t.capa_lei }}</span>{% endif %}</div>
+  </div>
+  {{ rod(1) }}
+</div>
+{%- endmacro %}
+{% macro fecho_retrato(esq=6480) -%}
+{# Fecho com o retrato real da profissional (capa_fecho.fecho): foto inteira, véu escuro embaixo, título, botão. #}
+<div class="s escuro" style="left:{{ esq }}px">
+  {{ img(f_fim, "inset:0;width:1080px;height:1440px;z-index:1;filter:saturate(.92) contrast(1.03)", "50% 15%") }}
+  <div class="abs" style="inset:0;z-index:2;background:linear-gradient(180deg,rgba(30,24,20,.55) 0%,rgba(30,24,20,0) 16%,rgba(30,24,20,0) 40%,rgba(30,24,20,.82) 60%,rgba(30,24,20,.97) 76%)"></div>
+  {{ cab() }}
+  <div class="abs" style="left:84px;right:84px;bottom:170px;z-index:5">
+    <div class="tit" data-h="260" style="font-size:78px;margin:0;color:#FAF6F0">{{ t.fecho_titulo | enfase }}</div>
+    <div class="cg" style="font-style:italic;font-size:44px;color:#E8DED1;margin-top:18px;line-height:1.15">{{ t.fecho_sub | enfase }}</div>
+    <div style="font:400 30px/1.45 Inter;color:#E8DED1;margin-top:26px"><span style="font-weight:600;background:linear-gradient(transparent 55%,#C9A96255 55%)">Salve este post</span> e {{ t.fecho_acao | enfase }}</div>
+    <div style="margin-top:34px"><span class="btn">Procure uma advogada</span></div>
+  </div>
+  {{ rod_fim() }}
+</div>
+{%- endmacro %}

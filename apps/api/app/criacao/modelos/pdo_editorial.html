@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{# Palavra de Ouro · Grito D (crítica de direção de arte de 05/11): tudo no eixo x=320, ouro só na palavra, assinatura editorial. #}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+{% if foto %}<div class="abs" style="left:300px;top:310px;width:740px;height:952px;overflow:hidden;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)"><img class="pb" src="{{ foto }}" style="width:740px;height:952px;object-fit:cover;object-position:{{ foco }};display:block;-webkit-mask-image:radial-gradient(ellipse 54% 50% at 58% 54%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 54% 50% at 58% 54%,#000 58%,transparent 100%)"></div>{% endif %}
+<div class="abs g" style="left:9px;top:1348px;width:1260px;font-size:270px;line-height:1;white-space:nowrap;transform-origin:0 0;transform:rotate(-90deg);letter-spacing:.015em"><span class="f aj" style="max-width:1260px">{{ t.palavra | upper }}</span></div>
+<div class="abs" style="left:320px;right:96px;top:96px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span class="aj f" style="font:600 32px Inter;letter-spacing:.12em">{{ t.chapeu | upper }}</span><span class="aj" style="font:500 24px Inter">{{ marca.area }}</span></div>
+  <div class="g aj" style="font-size:132px;line-height:1.02;margin-top:18px">{{ t.frase | enfase }}</div>
+  <div class="corpo" data-h="96" style="font-size:32px;margin-top:18px">{{ t.apoio | enfase }}</div>
+  {% if t.apoio2 %}<div data-h="72" style="font:400 26px/1.35 Inter;margin-top:14px">{{ t.apoio2 | enfase }}</div>{% endif %}
+</div>
+<div class="abs" style="left:320px;right:96px;bottom:96px;padding-top:16px;font:500 24px/1.35 Inter;border-top:2px solid;border-image:var(--fio) 1"><span style="font-weight:600;letter-spacing:.12em">{{ marca.nome | upper }}</span><br>Advocacia{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+{% endblock %}
