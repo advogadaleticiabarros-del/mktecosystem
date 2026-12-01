@@ -30,10 +30,14 @@ export function LinhaAlcance({
   serie,
   media,
   pico,
+  unidade = "contas",
+  rotulo = "Contas alcançadas por dia",
 }: {
   serie: { data: string; valor: number }[];
   media: number;
   pico: { data: string; valor: number } | null;
+  unidade?: string;
+  rotulo?: string;
 }) {
   const [ref, largura] = useLargura<HTMLDivElement>();
   const [foco, setFoco] = useState<number | null>(null);
@@ -60,11 +64,11 @@ export function LinhaAlcance({
   return (
     <div ref={ref} className="relative w-full">
       {largura > 0 && (
-        <svg width={largura} height={altura} role="img" aria-label="Contas alcançadas por dia">
+        <svg width={largura} height={altura} role="img" aria-label={rotulo}>
           <defs>
             <linearGradient id="grad-alcance" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--cobre)" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="var(--cobre)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {ticksY.map((t) => (
@@ -83,7 +87,7 @@ export function LinhaAlcance({
             ) : null,
           )}
           <path d={area} fill="url(#grad-alcance)" />
-          <path d={caminho} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" />
+          <path d={caminho} fill="none" stroke="var(--cobre)" strokeWidth={2} strokeLinejoin="round" />
           <line
             x1={m.esq}
             x2={m.esq + w}
@@ -94,11 +98,11 @@ export function LinhaAlcance({
             strokeOpacity={0.7}
           />
           <text x={m.esq + w} y={y(media) - 6} textAnchor="end" className="fill-muted-foreground text-[11px]">
-            média {numero(media)}/dia
+            média {numero(Math.round(media * 10) / 10)}/dia
           </text>
           {iPico >= 0 && pico && (
             <g>
-              <circle cx={x(iPico)} cy={y(pico.valor)} r={5} fill="var(--primary)" stroke="var(--card)" strokeWidth={2} />
+              <circle cx={x(iPico)} cy={y(pico.valor)} r={5} fill="var(--cobre)" stroke="var(--card)" strokeWidth={2} />
               <text
                 x={x(iPico)}
                 y={y(pico.valor) - 10}
@@ -112,7 +116,7 @@ export function LinhaAlcance({
           {atual && foco !== null && (
             <g pointerEvents="none">
               <line x1={x(foco)} x2={x(foco)} y1={m.topo} y2={m.topo + h} stroke="var(--foreground)" strokeOpacity={0.25} />
-              <circle cx={x(foco)} cy={y(atual.valor)} r={4} fill="var(--primary)" stroke="var(--card)" strokeWidth={2} />
+              <circle cx={x(foco)} cy={y(atual.valor)} r={4} fill="var(--cobre)" stroke="var(--card)" strokeWidth={2} />
             </g>
           )}
           <rect
@@ -128,11 +132,11 @@ export function LinhaAlcance({
       )}
       {atual && foco !== null && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 rounded-lg border bg-popover px-3 py-2 text-xs shadow-lg"
+          className="pointer-events-none absolute -translate-x-1/2 rounded-md border border-line bg-surface-raised px-3 py-2 text-xs shadow-[var(--shadow-md)]"
           style={{ left: Math.min(Math.max(x(foco), 70), largura - 70), top: 0 }}
         >
           <div className="font-mono text-muted-foreground">{dataCurta(atual.data)}</div>
-          <div className="font-semibold">{numero(atual.valor)} contas</div>
+          <div className="font-semibold">{numero(atual.valor)} {unidade}</div>
         </div>
       )}
     </div>
@@ -153,13 +157,13 @@ export function BarrasHorizontais({ itens, sufixo = "" }: { itens: ItemBarra[]; 
           <span className="truncate text-sm" title={item.rotulo}>
             {item.rotulo}
           </span>
-          <span className="h-3 rounded-full bg-muted">
+          <span className="h-3 rounded-full bg-surface-sunken">
             <span
-              className="block h-3 rounded-full transition-[filter] group-hover:brightness-110"
+              className="block h-3 rounded-full"
               style={{
                 width: `${Math.max((item.valor / max) * 100, 2)}%`,
-                background: item.cor ?? (item.destaque ? "var(--primary)" : "var(--muted-foreground)"),
-                opacity: item.cor || item.destaque ? 1 : 0.45,
+                background: item.cor ?? (item.destaque ? "var(--cobre)" : "var(--line-strong)"),
+                opacity: 1,
               }}
             />
           </span>
@@ -244,7 +248,7 @@ export function Colunas({
       )}
       {foco !== null && itens[foco] && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 rounded-lg border bg-popover px-3 py-2 text-xs shadow-lg"
+          className="pointer-events-none absolute -translate-x-1/2 rounded-md border border-line bg-surface-raised px-3 py-2 text-xs shadow-[var(--shadow-md)]"
           style={{ left: Math.min(Math.max(foco * banda + banda / 2, 90), largura - 90), top: -8 }}
         >
           {itens[foco].detalhe}

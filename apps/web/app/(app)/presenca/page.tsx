@@ -6,9 +6,10 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { AbaBuscas, AbaMelhorias, AbaResumo, AbaSite } from "./_components/abas-leitura";
 import { AbaAvaliacoes, AbaPerfil, AbaPosts } from "./_components/abas-gestao";
+import { Aviso } from "./_components/comuns";
 import { lerErro, type Aba, type Recomendacao, type RespostaPainel } from "./_components/tipos";
 
 const ABAS: { chave: Aba; rotulo: string }[] = [
@@ -20,6 +21,17 @@ const ABAS: { chave: Aba; rotulo: string }[] = [
   { chave: "buscas", rotulo: "Buscas" },
   { chave: "site", rotulo: "Site e IAs" },
 ];
+
+function atualizadoEm(iso: string) {
+  const d = new Date(iso);
+  const hoje = new Date();
+  const ontem = new Date(hoje);
+  ontem.setDate(hoje.getDate() - 1);
+  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === hoje.toDateString()) return `hoje às ${hora}`;
+  if (d.toDateString() === ontem.toDateString()) return `ontem às ${hora}`;
+  return `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${hora}`;
+}
 
 export default function PresencaPage() {
   const router = useRouter();
@@ -65,69 +77,79 @@ export default function PresencaPage() {
 
   const painel = dados?.painel;
   const pendentes = dados?.recomendacoes.filter((r) => r.status === "pendente").length ?? 0;
+  const semResposta = painel?.avaliacoes?.sem_resposta ?? 0;
 
   return (
     <AppShell
       title="Google e site"
-      description="Perfil da Empresa, avaliações, posts, busca orgânica, site e IAs num lugar só."
+      description="Perfil da Empresa, avaliações, posts, busca orgânica, site e IAs"
       headerActions={
-        <div className="flex items-center gap-3">
-          {dados?.coletado_em && (
-            <span className="hidden text-xs text-muted-foreground md:inline">
-              Atualizado {new Date(dados.coletado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
-            </span>
-          )}
+        <div className="flex flex-wrap items-center gap-3">
+          {dados?.coletado_em && <span className="text-[13px] text-ink-muted">Atualizado {atualizadoEm(dados.coletado_em)}</span>}
           <Button size="sm" variant="outline" onClick={atualizar} disabled={atualizando}>
-            {atualizando ? <Loader2 className="animate-spin" /> : <RefreshCw />} {atualizando ? "Buscando no Google..." : "Atualizar agora"}
+            {atualizando ? <Loader2 className="animate-spin" /> : <RefreshCw />} {atualizando ? "Buscando no Google" : "Atualizar agora"}
           </Button>
         </div>
       }
     >
-      {erro && <Card className="mb-4 p-4 text-sm text-destructive hover:translate-y-0">{erro}</Card>}
+      <div className="grid gap-6">
+        {erro && <Aviso tom="erro">{erro}</Aviso>}
 
-      {!dados && <p className="text-sm text-muted-foreground">Carregando...</p>}
+        {!dados && (
+          <p className="m-0 flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="size-4 animate-spin" /> Carregando</p>
+        )}
 
-      {dados && !painel && (
-        <Card className="p-8 text-center hover:translate-y-0">
-          <p className="font-medium">Ainda não há dados do Google.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Clique em &ldquo;Atualizar agora&rdquo;. A primeira busca leva cerca de 1 minuto. Depois disso o Orbit atualiza sozinho todo dia de madrugada.</p>
-          <Button className="mt-4" onClick={atualizar} disabled={atualizando}>
-            {atualizando ? <Loader2 className="animate-spin" /> : <RefreshCw />} Atualizar agora
-          </Button>
-        </Card>
-      )}
+        {dados && !painel && (
+          <div className="grid justify-items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
+            <b className="font-display text-[17px] font-semibold">Ainda não há dados do Google</b>
+            <p className="m-0 max-w-[60ch] text-sm text-ink-muted">
+              A primeira busca leva cerca de 1 minuto. Depois disso o Orbit atualiza sozinho toda madrugada.
+            </p>
+            <Button onClick={atualizar} disabled={atualizando}>
+              {atualizando ? <Loader2 className="animate-spin" /> : <RefreshCw />} Buscar dados no Google
+            </Button>
+          </div>
+        )}
 
-      {painel && (
-        <>
-          <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
-            {ABAS.map((a) => (
-              <button
-                key={a.chave}
-                type="button"
-                onClick={() => irPara(a.chave)}
-                className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${
-                  aba === a.chave ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {a.rotulo}
-                {a.chave === "melhorias" && pendentes > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">{pendentes}</span>
-                )}
-                {a.chave === "avaliacoes" && (painel.avaliacoes?.sem_resposta ?? 0) > 0 && (
-                  <span className="ml-1.5 rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-white">{painel.avaliacoes!.sem_resposta}</span>
-                )}
-              </button>
-            ))}
-          </nav>
-          {aba === "resumo" && <AbaResumo painel={painel} irPara={irPara} />}
-          {aba === "melhorias" && <AbaMelhorias recomendacoes={dados!.recomendacoes} marcar={marcar} irPara={irPara} />}
-          {aba === "perfil" && <AbaPerfil painel={painel} recarregar={carregar} />}
-          {aba === "avaliacoes" && <AbaAvaliacoes painel={painel} recarregar={carregar} />}
-          {aba === "posts" && <AbaPosts painel={painel} recarregar={carregar} />}
-          {aba === "buscas" && <AbaBuscas painel={painel} />}
-          {aba === "site" && <AbaSite painel={painel} />}
-        </>
-      )}
+        {painel && (
+          <>
+            <nav aria-label="Partes do Google e site" className="-mx-4 overflow-x-auto px-4 lg:-mx-8 lg:px-8">
+              <div role="tablist" className="flex min-w-max gap-6 border-b border-line">
+                {ABAS.map((a) => {
+                  const contagem = a.chave === "melhorias" ? pendentes : a.chave === "avaliacoes" ? semResposta : 0;
+                  return (
+                    <button
+                      key={a.chave}
+                      type="button"
+                      role="tab"
+                      aria-selected={aba === a.chave}
+                      onClick={() => irPara(a.chave)}
+                      className={cn(
+                        "-mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors",
+                        aba === a.chave ? "border-ink text-ink" : "border-transparent text-ink-muted hover:text-ink",
+                      )}
+                    >
+                      {a.rotulo}
+                      {contagem > 0 && (
+                        <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-atencao-soft px-1.5 font-mono text-[11px] text-atencao" aria-label={`${contagem} pendentes`}>
+                          {contagem}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+            {aba === "resumo" && <AbaResumo painel={painel} irPara={irPara} pendentes={pendentes} />}
+            {aba === "melhorias" && <AbaMelhorias recomendacoes={dados!.recomendacoes} marcar={marcar} irPara={irPara} />}
+            {aba === "perfil" && <AbaPerfil painel={painel} recarregar={carregar} />}
+            {aba === "avaliacoes" && <AbaAvaliacoes painel={painel} recarregar={carregar} />}
+            {aba === "posts" && <AbaPosts painel={painel} recarregar={carregar} />}
+            {aba === "buscas" && <AbaBuscas painel={painel} />}
+            {aba === "site" && <AbaSite painel={painel} />}
+          </>
+        )}
+      </div>
     </AppShell>
   );
 }

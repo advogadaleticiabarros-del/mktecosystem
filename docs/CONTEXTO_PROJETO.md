@@ -1581,10 +1581,21 @@ cada vez**.
   - "O que melhorar", com o mesmo `/dashboard/insights`.
   - Código em `app/(app)/visao-geral/_components/`. Saíram `components/motion/` (CountUp, StaggerList), que só ela
     usava.
+- **Google e site (`/presenca`) refeita (01/12/2026)**, nas 7 abas, sem mudar o que fazem:
+  - números em faixa (`Faixa`/`Kpi` em `presenca/_components/comuns.tsx`), com a comparação escrita
+    ("+183% vs. 28 dias antes");
+  - avisos e regras da OAB no padrão do caderno (`Aviso`, `ListaOab`), etiquetas de status com palavra;
+  - "Sugerir com IA" virou "Sugerir texto", e as estrelinhas e a varinha mágica saíram;
+  - apagar um post pede confirmação na própria tela (era `confirm()`);
+  - a fila de posts mostra primeiro o que vai sair, e os publicados ficam recolhidos;
+  - as tabelas longas abrem com 25 linhas e "Ver mais" (`Tabela inicial={25}`).
+  - Os gráficos compartilhados com Crescimento (`crescimento/_components/graficos.tsx`) passaram a usar cobre e ganharam
+    `unidade`/`rotulo` (a dica dizia "contas" para tudo).
+  - O LinkedIn importa `Secao`, `TextoComOab` e `ListaOab` daqui, então já herdou o visual novo.
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
-  Caderno, Google e site, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
+  Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
   `editorial.css` próprio).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.
