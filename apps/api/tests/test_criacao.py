@@ -268,3 +268,24 @@ async def test_rota_recusa_estilo_desconhecido(client, logado, tmp_path):
                                                             tmp_path, "https://api/media")
     r = await client.post("/criacao/rascunho", headers=logado, json={"tema": "Tema qualquer", "estilo": "nenhum"})
     assert r.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_previa_do_estilo_usa_o_exemplo_e_fica_guardada(client, logado, tmp_path):
+    """Prévia do modelo antes de gerar (pedido de 01/12/2026): desenha o exemplo uma vez e reaproveita."""
+    desenhista = DesenhistaFalso()
+    app.dependency_overrides[get_estudio] = lambda: Estudio(IAFalsa([]), None, FotosFalsas(), desenhista,
+                                                            tmp_path, "https://api/media")
+
+    r = await client.get("/criacao/estilos/manchete_faixa/previa", headers=logado)
+    assert r.status_code == 200, r.text
+    imagem = r.json()["imagem"]
+    assert imagem.startswith("https://api/media/previa-manchete_faixa-")
+    assert len(desenhista.htmls) == 1 and "obrigatório?" in desenhista.htmls[0]  # texto do exemplo
+    assert "data:image/jpeg;base64," in desenhista.htmls[0]  # foto de exemplo fixa, não a busca no banco
+
+    r = await client.get("/criacao/estilos/manchete_faixa/previa", headers=logado)
+    assert r.json()["imagem"] == imagem and len(desenhista.htmls) == 1  # não desenha de novo
+
+    r = await client.get("/criacao/estilos/nenhum/previa", headers=logado)
+    assert r.status_code == 404

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Loader2, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { BotaoBaixar, Programar } from "./programar";
+import { Miniatura, PreviaAberta } from "./previa";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
 type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; formato?: string; paginas?: number; tipo_peca?: string; usa_foto: boolean; campos: Campo[] };
@@ -94,6 +95,7 @@ export default function CriacaoPage() {
   // Pauta vinda do Planejamento (/criacao?pauta=<id>): a peça fica ligada a ela
   const [assunto, setAssunto] = useState<Assunto | null>(null);
   const [formatos, setFormatos] = useState<Formatos>({});
+  const [vendo, setVendo] = useState<Estilo | null>(null); // prévia aberta do modelo, antes de escolher
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
@@ -169,6 +171,7 @@ export default function CriacaoPage() {
     return !!ok;
   }
 
+  const fecharPrevia = useCallback(() => setVendo(null), []);
   const estilo = estilos.find((e) => e.id === (peca?.corpo.estilo ?? estiloId));
   const bloqueios = (peca?.corpo.avisos ?? []).filter((a) => a.nivel === "bloqueia");
   const Carregando = ({ de }: { de: string }) => (ocupado === de ? <Loader2 className="h-4 w-4 animate-spin" /> : null);
@@ -269,6 +272,7 @@ export default function CriacaoPage() {
                 </div>
               </div>
             )}
+            <p className="mb-2 text-xs text-muted-foreground">Toque na miniatura para ver o modelo grande antes de escolher. Nenhuma imagem é gerada até você usar o modelo.</p>
             <div className="space-y-2">
               {familias(estilos).map(([familia, lista]) => {
                 const atual = peca?.corpo.estilo ?? estiloId;
@@ -277,24 +281,31 @@ export default function CriacaoPage() {
                     <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">
                       {familia} <span className="text-xs font-normal text-muted-foreground">· {lista.length} {lista.length === 1 ? "layout" : "layouts"}</span>
                     </summary>
-                    <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
+                    <div className="grid gap-2 p-2 pt-0 2xl:grid-cols-2">
                       {lista.map((e) => (
-                        <button key={e.id} type="button" onClick={() => (peca ? redesenhar({ estilo: e.id }) : setEstiloId(e.id))}
-                          disabled={!!ocupado}
-                          className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
-                            atual === e.id ? "border-primary bg-primary/5" : "border-border")}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium">{e.nome}</span>
-                            <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-ink text-surface" : "bg-surface-sunken text-ink")}>{e.tema}</span>
-                          </div>
-                          <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
-                        </button>
+                        <div key={e.id} className={cn("flex gap-3 rounded-lg border p-2 transition-colors hover:bg-muted",
+                          atual === e.id ? "border-primary bg-primary/5" : "border-border")}>
+                          <Miniatura id={e.id} vertical={e.formato === "vertical"} onAbrir={() => setVendo(e)} />
+                          <button type="button" onClick={() => (peca ? setVendo(e) : setEstiloId(e.id))}
+                            disabled={!!ocupado} className="min-w-0 flex-1 py-1 text-left">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-medium">{e.nome}</span>
+                              <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-ink text-surface" : "bg-surface-sunken text-ink")}>{e.tema}</span>
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
+                          </button>
+                        </div>
                       ))}
                     </div>
                   </details>
                 );
               })}
             </div>
+            {vendo && (
+              <PreviaAberta estilo={vendo} atual={(peca?.corpo.estilo ?? estiloId) === vendo.id} ocupado={!!ocupado}
+                onFechar={fecharPrevia}
+                onUsar={() => { const id = vendo.id; setVendo(null); if (peca) redesenhar({ estilo: id }); else setEstiloId(id); }} />
+            )}
             {!peca && (
               <Button className="mt-3" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}>
                 {ocupado === "gerar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles />} Gerar peça

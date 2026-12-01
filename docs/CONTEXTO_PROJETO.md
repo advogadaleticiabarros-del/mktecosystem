@@ -1652,3 +1652,13 @@ cada vez**.
   - Junto foram para o git as rotas `/criacao/assuntos` e `/criacao/pesquisar` guardando a pesquisa como pauta
     (estavam prontas e testadas, sem commit).
   - Pendente, se ela quiser: produzir em lote todos os formatos sugeridos (pesa na cota grátis do Gemini).
+- **Prévia do modelo na Criação (01/12/2026, pedido: "ver uma prévia do modelo... para não fazer imagens à toa"):**
+  - `GET /criacao/estilos/{id}/previa` → `Estudio.previa()`: desenha o `exemplo` do estilo uma vez, com a marca do
+    cliente e fotos de exemplo **fixas** (`app/assets/previa-foto-1..3.jpg`, Pexels), e guarda em
+    `media/previa-<id>-<assinatura>.jpg`. A assinatura muda sozinha quando mudam o modelo, `_*.html`, as fotos, o
+    exemplo ou a marca. No máximo 2 desenhos ao mesmo tempo (semáforo).
+  - Não usar o banco de fotos na prévia: a busca genérica "woman working office" trouxe uma estátua nua.
+  - Tela: miniatura em cada cartão (`apps/web/app/(app)/criacao/previa.tsx`, carrega só quando a família está aberta)
+    e prévia grande com "Usar este modelo" (carrossel com setas). Com peça já gerada, tocar no cartão abre a prévia
+    em vez de redesenhar direto.
+  - O aviso React #418 na Criação já existia antes (não é desta mudança).

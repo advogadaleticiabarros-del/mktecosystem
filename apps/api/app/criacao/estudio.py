@@ -6,17 +6,22 @@ Interface (o painel e, depois, o MCP usam a mesma):
     textos   = await estudio.escrever(tema, area, estilo_id, pesquisa, voz, licoes)
     fotos    = await estudio.buscar_fotos(textos["busca_foto"])
     url      = await estudio.desenhar(estilo_id, textos, marca, foto_url, nome)
+    previa   = await estudio.previa(estilo_id, marca)   # o modelo com o texto de exemplo, desenhado uma vez
 
 Tudo que vem de fora (IA, busca na web, banco de fotos, navegador) entra pelo construtor,
 para testar sem rede. Nada aqui grava no banco: quem guarda a peça é a rota.
 """
+import asyncio
+import base64
+import hashlib
 import json
 import uuid
+from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
 
 from app.criacao import estilos as cat
-from app.criacao.arte import Desenhista, montar_html
+from app.criacao.arte import AQUI, Desenhista, caminhos_das_paginas, montar_html
 from app.criacao.pesquisa import Pesquisadora
 from app.services.conformidade_oab import verificar_texto_oab
 
@@ -69,6 +74,29 @@ Devolva JSON com exatamente estas chaves:
 "alt": str (texto alternativo da imagem, até 200 caracteres),
 "busca_foto": str (2 a 4 palavras em INGLÊS para o banco de fotos: {foto_dica})
 {licoes}"""
+
+
+_PREVIAS = asyncio.Semaphore(2)
+
+
+@lru_cache(maxsize=1)
+def _fotos_da_previa() -> list[str]:
+    """Fotos de exemplo fixas (Pexels, já conferidas), embutidas no HTML. Não usa o banco de fotos: a busca
+    genérica pode trazer imagem imprópria. A peça de verdade usa a foto do tema."""
+    pasta = AQUI.parent / "assets"
+    return [f"data:image/jpeg;base64,{base64.b64encode((pasta / f'previa-foto-{i}.jpg').read_bytes()).decode()}"
+            for i in (1, 2, 3)]
+
+
+def _assinatura(estilo, marca: dict) -> str:
+    """Muda quando muda o desenho do modelo (ou as partes comuns), as fotos de exemplo, o exemplo ou a marca."""
+    h = hashlib.sha1()
+    pasta = AQUI / "modelos"
+    fotos = sorted((AQUI.parent / "assets").glob("previa-foto-*.jpg")) if estilo.usa_foto else []
+    for arquivo in [pasta / f"{estilo.id}.html", *sorted(pasta.glob("_*.html")), *fotos]:
+        h.update(arquivo.read_bytes())
+    h.update(json.dumps([estilo.exemplo, marca], ensure_ascii=False, sort_keys=True).encode())
+    return h.hexdigest()[:10]
 
 
 class Estudio:
@@ -127,16 +155,35 @@ class Estudio:
         """Desenha e devolve o que a peça guarda: `imagem` (a primeira) e, no carrossel, `imagens` (todas).
         Cada desenho é um arquivo novo (material pronto nunca some)."""
         estilo = cat.obter(estilo_id)
-        self._pasta.mkdir(parents=True, exist_ok=True)
         nome = f"criacao-{estilo_id}-{uuid.uuid4().hex[:12]}.jpg"
         html = montar_html(estilo_id, textos, marca, foto_url, foco, extras)
+        return self._urls(estilo, await self._fotografar(estilo, html, nome))
+
+    async def previa(self, estilo_id: str, marca: dict) -> dict:
+        """O modelo preenchido com o texto de exemplo, para escolher o estilo antes de gerar (pedido de 01/12/2026).
+        Desenha uma vez e guarda: o nome do arquivo muda sozinho quando o desenho do modelo, o exemplo ou a marca mudam."""
+        estilo = cat.obter(estilo_id)
+        nome = f"previa-{estilo.id}-{_assinatura(estilo, marca)}.jpg"
+        prontas = caminhos_das_paginas(self._pasta / nome, estilo.paginas)
+        if all(c.exists() for c in prontas):
+            return self._urls(estilo, prontas)
+        async with _PREVIAS:  # o painel pede várias de uma vez; o navegador é pesado
+            if not all(c.exists() for c in prontas):
+                fotos = _fotos_da_previa() if estilo.usa_foto else []
+                html = montar_html(estilo.id, estilo.exemplo, marca, fotos[0] if fotos else None, extras=fotos[1:])
+                prontas = await self._fotografar(estilo, html, nome)
+        return self._urls(estilo, prontas)
+
+    async def _fotografar(self, estilo, html: str, nome: str) -> list[Path]:
+        self._pasta.mkdir(parents=True, exist_ok=True)
         if estilo.formato == "feed" and estilo.paginas == 1 and estilo.acabamento:
             await self._desenhista.desenhar(html, self._pasta / nome)
-            caminhos = [self._pasta / nome]
-        else:
-            largura, altura = estilo.tamanho
-            caminhos = await self._desenhista.desenhar(html, self._pasta / nome, largura, altura, estilo.paginas,
-                                                       estilo.acabamento)
+            return [self._pasta / nome]
+        largura, altura = estilo.tamanho
+        return await self._desenhista.desenhar(html, self._pasta / nome, largura, altura, estilo.paginas,
+                                               estilo.acabamento)
+
+    def _urls(self, estilo, caminhos) -> dict:
         urls = [f"{self._base_url}/{Path(c).name}" for c in caminhos]
         saida = {"imagem": urls[0]}
         if estilo.paginas > 1:

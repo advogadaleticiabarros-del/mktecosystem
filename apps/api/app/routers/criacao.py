@@ -108,6 +108,15 @@ async def listar_estilos(_user: Usuario) -> list[dict]:
     return [e.resumo() for e in cat.ESTILOS.values()]
 
 
+@router.get("/estilos/{estilo_id}/previa")
+async def previa_do_estilo(estilo_id: str, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    """O modelo com o texto e a foto de exemplo, para ver antes de gerar a peça."""
+    if estilo_id not in cat.ESTILOS:
+        raise HTTPException(status_code=404, detail="Estilo não encontrado")
+    tenant, cfg = await _config(db, user.tenant_id)
+    return await estudio.previa(estilo_id, marca_do_cliente(tenant, cfg))
+
+
 @router.get("/guia")
 async def guia(db: Banco, user: Usuario) -> dict:
     """Tudo que quem escreve de fora (o Claude, pelo MCP) precisa: marca, voz, regras e estilos."""
