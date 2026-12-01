@@ -16,5 +16,5 @@
 - Testes: 1 novo na API (`test_criacao_formatos.py`), 1 novo no MCP. 424 + 9 passando.
 
 ## Pendências
-- Deploy da API na VPS (aguarda o ok da Jessica). O MCP vale depois de reabrir o Claude.
+- Publicado na VPS em 01/12/2026 com o ok da Jessica ("pode publicar"): backup `/root/orbit-backups/orbit-antes-carrossel-mcp-20261201.dump`, API reconstruída, /health 200. O MCP vale depois de reabrir o Claude.
 - Retrato real da Dra. (`identidade_visual.marca.retrato`) para o fecho dos carrosséis.
