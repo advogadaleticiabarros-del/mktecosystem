@@ -1652,7 +1652,7 @@ cada vez**.
   - Junto foram para o git as rotas `/criacao/assuntos` e `/criacao/pesquisar` guardando a pesquisa como pauta
     (estavam prontas e testadas, sem commit).
   - Pendente, se ela quiser: produzir em lote todos os formatos sugeridos (pesa na cota grátis do Gemini).
-- **Prévia do modelo na Criação (01/12/2026, pedido: "ver uma prévia do modelo... para não fazer imagens à toa"):**
+- **Prévia do modelo na Criação (01/12/2026, no ar na VPS desde `6fe11bf`, 74 prévias já desenhadas; pedido: "ver uma prévia do modelo... para não fazer imagens à toa"):**
   - `GET /criacao/estilos/{id}/previa` → `Estudio.previa()`: desenha o `exemplo` do estilo uma vez, com a marca do
     cliente e fotos de exemplo **fixas** (`app/assets/previa-foto-1..3.jpg`, Pexels), e guarda em
     `media/previa-<id>-<assinatura>.jpg`. A assinatura muda sozinha quando mudam o modelo, `_*.html`, as fotos, o

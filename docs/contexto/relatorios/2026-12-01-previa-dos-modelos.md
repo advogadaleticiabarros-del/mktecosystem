@@ -18,7 +18,11 @@
 - Prévias reais desenhadas no computador (Manchete 04, 05, Caderno, Carrossel V2 com 7 páginas, capa de Reels): ok.
 - `tsc` e `npm run build` passaram. Fotos da tela com Playwright (API simulada): miniaturas, janela no computador e no
   celular, setas do carrossel.
-- **Não verificado:** na VPS (não publicado ainda) e o botão "Usar este modelo" com peça já gerada (redesenha).
+- Publicado com o ok da Jessica ("publique"): push `6fe11bf`, `docker compose up -d --build api`, build do painel e
+  cópia para `/var/www/orbit-web` (cópia anterior em `/root/backup-orbit-web-20261201-previa`).
+- Na VPS, as 74 prévias foram desenhadas de uma vez (169 s, nenhuma falha). `/criacao/` respondeu 200, a imagem da
+  prévia 200 e a rota da prévia 401 sem login (existe e pede login).
+- **Não verificado:** o botão "Usar este modelo" com peça já gerada (redesenha) e a tela logada em produção.
 
 ## Decisões e porquês
 - Prévia desenhada pelo próprio Orbit com o `exemplo` de cada estilo, guardada para sempre: sempre igual ao modelo
@@ -27,8 +31,7 @@
 - Com peça já gerada, tocar no cartão abre a prévia em vez de redesenhar direto (era o que gerava imagem à toa).
 
 ## Pendente
-- Publicar na VPS (API + painel) com o ok da Jessica.
-- Opcional: desenhar todas as ~75 prévias logo após o deploy, para a primeira abertura já ser instantânea.
+- Modelo novo ou alterado: a prévia é desenhada na primeira abertura (alguns segundos). Nada a fazer.
 
 ## Próxima sessão
-- Se publicado, abrir /criacao, abrir uma família e conferir as miniaturas. Skill: `contexto-orbit`.
+- Abrir /criacao, abrir uma família e conferir as miniaturas. Skill: `contexto-orbit`.
