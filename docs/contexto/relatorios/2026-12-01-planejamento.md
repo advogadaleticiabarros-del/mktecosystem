@@ -27,5 +27,8 @@
   Criação com a pauta (`/criacao?pauta=<id>`), e passou a mostrar "N peças · N aprovadas", com link para a Aprovação.
   A reescrita foi feita sobre a versão anterior; depois do commit, isso foi trazido para `comum.tsx` e `page.tsx`.
 
+## Publicado
+- Com o ok da Jessica ("pode"): push `a6f8a75` e rebuild do painel na VPS. `/planejamento/` respondeu 200.
+
 ## Pendente
-- Publicar o Planejamento: esperando o ok da Jessica. Perfil e Buscas já estão no ar.
+- As próximas telas do redesenho.

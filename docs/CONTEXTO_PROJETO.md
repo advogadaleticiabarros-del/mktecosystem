@@ -1633,7 +1633,7 @@ cada vez**.
   - Código em `planejamento/_components/` (`comum.tsx`, `vista-painel.tsx`, `vista-quadro.tsx`). A API não mudou.
   - Em 01/12 eram 496 pautas novas acumuladas, 193 delas de referências importadas, com a primeira frase da notícia
     como título.
-- **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site e Editorial (até `bb1e3aa`).
+- **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site (com Perfil e Buscas novos), Editorial e Planejamento (até `a6f8a75`).
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Criação, Aprovação, Calendário, Estúdio de criativos,
