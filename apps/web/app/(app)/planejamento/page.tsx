@@ -84,7 +84,7 @@ export default function PlanejamentoPage() {
       if (p.status === "sugerida" || p.status === "guardada") {
         await apiFetch(`/pautas/${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "aprovada" }) });
       }
-      router.push(`/aprovacao?pautaId=${p.id}`);
+      router.push(`/criacao?pauta=${p.id}`);
     },
   };
 

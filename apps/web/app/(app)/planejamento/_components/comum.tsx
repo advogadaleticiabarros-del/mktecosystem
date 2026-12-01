@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -217,6 +218,20 @@ export function Detalhe({ pauta, acoes }: { pauta: Pauta; acoes: Acoes }) {
       setOcupado(null);
     }
   };
+  // Quantas peças já saíram desta pauta (vem do commit 8f3c361: pauta vira peça na Criação)
+  const [pecas, setPecas] = useState<{ status: string }[] | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    setPecas(null);
+    apiFetch(`/content?pauta_id=${pauta.id}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((l: { status: string }[]) => vivo && setPecas(l))
+      .catch(() => vivo && setPecas([]));
+    return () => {
+      vivo = false;
+    };
+  }, [pauta.id]);
+  const aprovadas = pecas?.filter((p) => p.status === "aprovado" || p.status === "publicado").length ?? 0;
   const blocos = [
     ["Pergunta", formatos.pergunta],
     ["Frase", formatos.frase],
@@ -296,8 +311,18 @@ export function Detalhe({ pauta, acoes }: { pauta: Pauta; acoes: Acoes }) {
       <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-sunken/60 px-4 py-3 sm:px-6">
         <Button disabled={!!ocupado} onClick={() => rodar("gerar", () => acoes.gerar(pauta))}>
           {ocupado === "gerar" && <Loader2 className="animate-spin" />}
-          {pauta.status === "em_producao" ? "Revisar conteúdo" : "Aprovar e revisar"}
+          {pecas?.length ? "Produzir outra peça" : "Produzir conteúdo"}
         </Button>
+        {!!pecas?.length && (
+          <Link
+            href={`/aprovacao?pautaId=${pauta.id}`}
+            className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors hover:bg-surface-sunken"
+          >
+            {pecas.length} {pecas.length === 1 ? "peça" : "peças"}
+            {aprovadas > 0 && <span className="text-ink-muted">· {aprovadas} {aprovadas > 1 ? "aprovadas" : "aprovada"}</span>}
+            <ArrowRight className="size-4" />
+          </Link>
+        )}
         {pauta.status !== "guardada" && pauta.status !== "em_producao" && (
           <Button variant="outline" disabled={!!ocupado} onClick={() => rodar("guardar", () => acoes.mudarStatus(pauta, "guardada"))}>Guardar para depois</Button>
         )}

@@ -37,8 +37,10 @@
 - O ganho estimado usa a taxa média de clique por posição (estimativa de mercado), e a tela avisa que é estimativa.
 - Atributos desligados saíram: "requires appointments" aparecia como se fosse verdade.
 
+## Publicado
+- Foi ao ar junto com a publicação de outra sessão (`8f3c361`, 01/12 às 16h04): a API foi reconstruída e o painel copiado. A VPS tem `consultas_anteriores` no código, e o JS do painel tem a prévia do Google.
+
 ## Pendente
-- Publicar: precisa da API (container) e do painel. Esperando o ok da Jessica.
 - Depois, rodar "Atualizar agora" na aba Google e site para trazer as 1000 buscas.
 - Próximo pedido: 3 versões do Planejamento.
 

@@ -22,5 +22,10 @@
 - **Não verificado:** os botões que gravam (aprovar, guardar, descartar, criar, apurar), para não mexer nas pautas
   reais.
 
+## Cuidado: outra sessão mexeu na mesma tela
+- `8f3c361` (outra sessão, já publicado) trocou "Aprovar e revisar" por **"Produzir conteúdo"**, que leva para a
+  Criação com a pauta (`/criacao?pauta=<id>`), e passou a mostrar "N peças · N aprovadas", com link para a Aprovação.
+  A reescrita foi feita sobre a versão anterior; depois do commit, isso foi trazido para `comum.tsx` e `page.tsx`.
+
 ## Pendente
-- Publicar, junto com Perfil e Buscas (que inclui a mudança na API): esperando o ok da Jessica.
+- Publicar o Planejamento: esperando o ok da Jessica. Perfil e Buscas já estão no ar.
