@@ -29,5 +29,9 @@ programar, para que eu escolha as datas". Dia ocupado: ela escolheu "você decid
 - **Testes:** 7 novos em `tests/test_producao.py`. No total, 431 passando.
 
 ## Pendências
-- Deploy (aguarda o ok). No deploy, gravar `canais.grade_semanal` no tenant da Dra. em produção.
+- Publicado em 01/12/2026 com o ok da Jessica ("pode subir"): backup
+  `/root/orbit-backups/orbit-antes-editorial-20261201.dump`, API e painel reconstruídos, `canais.grade_semanal`
+  gravado no tenant da Dra. O editorial real foi conferido (02 a 04/12 com previsto, posts e miniaturas).
+- Na quinta, a frase das 19h é `post` e conta como post do feed: escolher quinta pede decidir entre substituir e
+  publicar junto.
 - A agenda está cheia até 29/03/2027. Na prática, quase toda escolha cai em "dia ocupado".
