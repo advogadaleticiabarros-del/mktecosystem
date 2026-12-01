@@ -40,8 +40,11 @@ class Api:
         if req.url.path == "/criacao/montar":
             if corpo["estilo"] == "x":
                 return httpx.Response(422, json={"detail": "estilo desconhecido: x"})
-            return httpx.Response(201, json={"id": "p1", "status": "rascunho", "corpo": {
+            paginas = [f"https://api/media/c-0{i}.jpg" for i in range(1, 8)] if corpo["estilo"] == "car_v5" else []
+            return httpx.Response(201, json={"id": "p1", "status": "rascunho", "tipo": "carrossel" if paginas else
+                                             "estatico", "corpo": {
                 "estilo": corpo["estilo"], "textos": corpo["textos"], "imagem": "https://api/media/a.jpg",
+                **({"imagens": paginas} if paginas else {}),
                 "avisos": [{"nivel": "atencao", "motivo": "Termo: longo"}]}})
         if req.url.path == "/criacao":
             return httpx.Response(200, json=[{"id": "p1", "status": "rascunho", "corpo": {
@@ -105,6 +108,21 @@ async def test_ajustar_junta_legenda_nos_textos(monkeypatch):
     await servidor.orbit_ajustar_peca("p1", foco="50% 15%", legenda="Nova")
     enviado = next(p[2] for p in api.pedidos if p[1] == "/criacao/p1/redesenhar")
     assert enviado == {"textos": {"legenda": "Nova"}, "foco": "50% 15%"}
+
+
+@pytest.mark.anyio
+async def test_carrossel_manda_fotos_do_miolo_e_mostra_todas_as_paginas(monkeypatch):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    saida = await servidor.orbit_criar_peca(tema="Férias", estilo="car_v5", textos={"capa_titulo": "Férias"},
+                                            legenda="L", primeiro_comentario="C", alt="A",
+                                            foto_url="https://f/capa.jpg", fotos_miolo=["https://f/m1.jpg"])
+    enviado = next(p[2] for p in api.pedidos if p[1] == "/criacao/montar")
+    assert enviado["fotos_extras"] == ["https://f/m1.jpg"]
+    assert "7 páginas" in saida[0] and "c-07.jpg" in saida[0]
+    prancha = PIL.open(io.BytesIO(saida[1].data))
+    assert prancha.width > prancha.height  # as 7 páginas lado a lado numa imagem só
+    assert sum(p[1].endswith(".jpg") for p in api.pedidos) == 7
 
 
 def test_credenciais_do_arquivo_e_ambiente(tmp_path, monkeypatch):

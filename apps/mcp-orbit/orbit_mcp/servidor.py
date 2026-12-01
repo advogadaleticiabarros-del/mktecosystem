@@ -20,7 +20,7 @@ Fluxo de uma peça para o Instagram:
 3. Escreva os campos do estilo dentro dos limites; *asteriscos* = itálico. Escreva também legenda (600 a 1200
    caracteres, até 5 hashtags no fim), primeiro comentário ("📚 Base legal: ..." + "💬 pergunta") e texto alternativo.
 4. orbit_buscar_fotos: escolha a foto pelo número na prancha (objeto, mãos, cena; sem marca de terceiros).
-5. orbit_criar_peca: o Orbit desenha e devolve a arte. Olhe a arte: corte, quebra de linha, foto. Use
+5. orbit_criar_peca: o Orbit desenha e devolve a arte (carrossel: todas as páginas; mande fotos_miolo). Olhe a arte: corte, quebra de linha, foto. Use
    orbit_ajustar_peca para corrigir (cada ajuste gera arte nova; a anterior fica guardada).
 6. Mostre a arte e os textos à usuária. orbit_aprovar_peca SÓ quando ela pedir com todas as letras: aprovar agenda a
    publicação automática no Instagram.
@@ -51,22 +51,48 @@ def _jpg(dados: bytes, largura: int = 540) -> Image:
 def _resumo(peca: dict) -> str:
     c = peca.get("corpo", {})
     avisos = c.get("avisos") or []
+    paginas = c.get("imagens") or []
     linhas = [f"Peça {peca['id']} · estilo {c.get('estilo')} · status {peca.get('status')}",
-              f"Arte: {c.get('imagem')}",
+              f"Carrossel com {len(paginas)} páginas: " + " ".join(paginas) if paginas else f"Arte: {c.get('imagem')}",
               "Textos da arte: " + json.dumps({k: v for k, v in (c.get("textos") or {}).items()
                                                if k not in ("legenda", "primeiro_comentario", "alt")}, ensure_ascii=False)]
     linhas.append("Avisos: " + ("; ".join(f"[{a['nivel']}] {a['motivo']}" for a in avisos) if avisos else "nenhum"))
     return "\n".join(linhas)
 
 
+def _prancha(paginas: list[bytes], largura: int = 270, colunas: int = 4) -> Image:
+    """Todas as páginas do carrossel numa imagem só, numeradas, para conferir a sequência de uma vez."""
+    from PIL import ImageDraw
+
+    miniaturas = []
+    for dados in paginas:
+        im = PIL.open(io.BytesIO(dados)).convert("RGB")
+        im.thumbnail((largura, largura * 2))
+        miniaturas.append(im)
+    colunas = min(colunas, len(miniaturas))
+    alto = max(im.height for im in miniaturas)
+    prancha = PIL.new("RGB", (colunas * (largura + 8), ((len(miniaturas) + colunas - 1) // colunas) * (alto + 8)), "white")
+    desenho = ImageDraw.Draw(prancha)
+    for i, im in enumerate(miniaturas):
+        x, y = (i % colunas) * (largura + 8), (i // colunas) * (alto + 8)
+        prancha.paste(im, (x, y))
+        desenho.rectangle((x, y, x + 26, y + 22), fill="black")
+        desenho.text((x + 8, y + 5), str(i + 1), fill="white")
+    saida = io.BytesIO()
+    prancha.save(saida, "JPEG", quality=80)
+    return Image(data=saida.getvalue(), format="jpeg")
+
+
 async def _com_arte(peca: dict) -> list:
     saida: list = [_resumo(peca)]
-    url = (peca.get("corpo") or {}).get("imagem")
-    if url:
-        try:
-            saida.append(_jpg(await cliente().baixar(url)))
-        except Exception as erro:  # a peça foi criada; só a prévia falhou
-            saida.append(f"(Não consegui baixar a prévia: {erro}. Abra o link da arte.)")
+    corpo = peca.get("corpo") or {}
+    try:
+        if corpo.get("imagens"):
+            saida.append(_prancha([await cliente().baixar(u) for u in corpo["imagens"]]))
+        elif corpo.get("imagem"):
+            saida.append(_jpg(await cliente().baixar(corpo["imagem"])))
+    except Exception as erro:  # a peça foi criada; só a prévia falhou
+        saida.append(f"(Não consegui baixar a prévia: {erro}. Abra o link da arte.)")
     return saida
 
 
@@ -131,16 +157,19 @@ async def orbit_buscar_fotos(consulta: str, quantidade: int = 8) -> list:
 async def orbit_criar_peca(tema: str, estilo: str, textos: dict[str, str], legenda: str, primeiro_comentario: str,
                            alt: str, area: str = "Direito Trabalhista", foto_url: str | None = None,
                            foto_autor: str = "", foto_pagina: str = "", foco: str = "50% 40%",
-                           fontes: list[dict] | None = None) -> list:
+                           fontes: list[dict] | None = None, fotos_miolo: list[str] | None = None) -> list:
     """Cria a peça no Orbit com o texto que você escreveu: o Orbit desenha a arte no estilo, confere OAB e limites e
     guarda como rascunho (aparece em Criação no painel). `textos` = campos do estilo (veja orbit_guia).
     `foco` = enquadramento da foto, ex.: "50% 15%" (topo), "50% 40%" (centro), "50% 80%" (base).
-    `fontes` = [{"titulo", "url"}] usadas na pesquisa. Devolve o resumo e a arte para você conferir."""
+    `fontes` = [{"titulo", "url"}] usadas na pesquisa.
+    Carrossel (estilos com tipo_peca "carrossel" no guia): `foto_url` é a capa e `fotos_miolo` (1 ou 2 URLs de
+    orbit_buscar_fotos, diferentes da capa) vão nas páginas de dentro; o fecho usa o retrato da profissional.
+    Devolve o resumo e a arte (no carrossel, todas as páginas numeradas) para você conferir."""
     try:
         peca = await cliente().montar({
             "tema": tema, "area": area, "estilo": estilo, "textos": textos, "legenda": legenda,
             "primeiro_comentario": primeiro_comentario, "alt": alt, "foto_url": foto_url, "foto_autor": foto_autor,
-            "foto_pagina": foto_pagina, "foco": foco, "fontes": fontes or []})
+            "foto_pagina": foto_pagina, "foco": foco, "fontes": fontes or [], "fotos_extras": fotos_miolo or []})
     except Exception as e:
         return [_erro(e)]
     return await _com_arte(peca)

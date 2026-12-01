@@ -57,3 +57,37 @@ async def test_capa_de_reels_sai_vertical_e_sem_moldura(tmp_path):
     arte = await estudio.desenhar_peca("capa_textura", cat.obter("capa_textura").exemplo, MARCA)
     assert "imagens" not in arte
     assert (d.chamadas[0]["largura"], d.chamadas[0]["altura"], d.chamadas[0]["acabamento"]) == (1080, 1920, False)
+
+
+@pytest.mark.anyio
+async def test_carrossel_montado_de_fora_usa_as_fotos_do_miolo_e_guarda_para_os_ajustes(client, db_session, tmp_path):
+    """O Claude (MCP) escolhe a foto da capa e as do miolo; o ajuste seguinte redesenha com as mesmas."""
+    from app.core.security import create_access_token, hash_password
+    from app.main import app
+    from app.models.tenant import Tenant, TenantConfig
+    from app.models.user import User
+    from app.routers.criacao import get_estudio
+
+    tenant = Tenant(nome="Advogada Letícia Barros", slug="leticia-barros", nicho="juridico")
+    db_session.add(tenant)
+    await db_session.flush()
+    db_session.add(TenantConfig(tenant_id=tenant.id, voz={"oab": "OAB/ES 39.948"}, identidade_visual={},
+                                ctas={}, regras_compliance={}, canais={}))
+    user = User(tenant_id=tenant.id, email="l@example.com", nome="L", hashed_password=hash_password("s"), role="owner")
+    db_session.add(user)
+    await db_session.commit()
+    logado = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+    d = DesenhistaQueAnota()
+    app.dependency_overrides[get_estudio] = lambda: Estudio(None, None, None, d, tmp_path, "https://api/media")
+
+    r = await client.post("/criacao/montar", headers=logado, json={
+        "tema": "Férias", "area": "Trabalhista", "estilo": "car_v5", "textos": cat.obter("car_v5").exemplo,
+        "legenda": "L", "foto_url": "https://f/capa.jpg", "fotos_extras": ["https://f/m1.jpg", "https://f/m2.jpg"]})
+    assert r.status_code == 201, r.text
+    peca = r.json()
+    assert peca["tipo"] == "carrossel" and len(peca["corpo"]["imagens"]) == 7
+    assert "https://f/m1.jpg" in d.chamadas[0]["html"] and "https://f/m2.jpg" in d.chamadas[0]["html"]
+
+    r = await client.post(f"/criacao/{peca['id']}/redesenhar", headers=logado, json={"foco": "50% 20%"})
+    assert r.status_code == 200, r.text
+    assert "https://f/m1.jpg" in d.chamadas[1]["html"]

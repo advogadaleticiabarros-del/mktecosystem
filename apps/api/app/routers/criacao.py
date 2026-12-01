@@ -131,6 +131,7 @@ class MontarIn(BaseModel):
     foto_autor: str = ""
     foto_pagina: str = ""
     foco: str = Field(default="50% 40%", pattern=r"^\d{1,3}% \d{1,3}%$")
+    fotos_extras: list[str] = Field(default=[], max_length=4)  # carrossel: fotos das páginas do miolo
     fontes: list[dict] = []
     autor: str = Field(default="mcp", max_length=40)
 
@@ -146,7 +147,9 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     textos = {c.nome: payload.textos.get(c.nome, "") for c in estilo.campos}
     textos.update({"legenda": payload.legenda, "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt})
     foto = {"url": payload.foto_url, "autor": payload.foto_autor, "pagina": payload.foto_pagina} if payload.foto_url else None
-    arte = await estudio.desenhar_peca(estilo.id, textos, marca, payload.foto_url, payload.foco)
+    extras = [u for u in payload.fotos_extras if u and u != payload.foto_url]
+    arte = await estudio.desenhar_peca(estilo.id, textos, marca, payload.foto_url, payload.foco, extras=extras)
+    opcoes = ([foto] if foto else []) + [{"url": u} for u in extras]  # os ajustes redesenham com as mesmas fotos
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos",
                   area=(payload.area or "Direito")[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
                   relevante_para_conteudo=True, status="em_producao")
@@ -155,7 +158,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo=estilo.tipo_peca, status="rascunho", versao=1,
                         corpo={
                             "origem": "criacao", "autor": payload.autor, "estilo": estilo.id, "textos": textos,
-                            "marca": marca, "foto": foto, "foco": payload.foco, "fotos_opcoes": [foto] if foto else [],
+                            "marca": marca, "foto": foto, "foco": payload.foco, "fotos_opcoes": opcoes,
                             **arte, "legenda": payload.legenda,
                             "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt,
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),

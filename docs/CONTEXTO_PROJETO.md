@@ -1474,6 +1474,9 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   com os 74 estilos e a pesquisa funda; backup `/root/orbit-backups/orbit-antes-estilos-20261201.dump`); a
   `voz.areas` do tenant em produção já inclui "Constitucional". Falta só `identidade_visual.marca.retrato` (a Dra.
   escolhe a foto do fecho dos carrosséis).
+- **Carrossel pelo Claude (01/12/2026):** `/criacao/montar` aceita `fotos_extras` (miolo, guardadas em
+  `fotos_opcoes` para os ajustes) e o MCP `orbit_criar_peca` tem `fotos_miolo` e mostra todas as páginas numa
+  prancha numerada. Relatório `docs/contexto/relatorios/2026-12-01-carrossel-pelo-claude.md`.
 - **Acervo oficial na Criação (01/12/2026):** a Jessica marcou num Artifact ("Acervo de estilos do feed",
   https://claude.ai/artifact/CNakWacZ7oWrw5jjrFNg6y) os estilos oficiais e pediu "todos os estilos no órbit ... com
   excelência". A Criação passou a 74 estilos em 11 famílias. Cada modelo foi portado do gerador original de
