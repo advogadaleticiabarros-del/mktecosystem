@@ -40,7 +40,7 @@
 - Abre no dia de hoje; se hoje não tiver peça, no próximo dia que tiver.
 
 ## Pendente
-- Publicar na VPS: esperando o ok da Jessica, junto com a tela Google e site (commit `648bce0`).
+- As próximas telas do redesenho, uma por vez.
 
 ## Próxima sessão
 Com o ok: `git push` e, na VPS, `cd /home/orbit-src && git pull && cd apps/web && npm run build && cp -r out/*

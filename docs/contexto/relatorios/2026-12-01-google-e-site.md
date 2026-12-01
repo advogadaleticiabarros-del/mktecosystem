@@ -34,7 +34,6 @@ responsiva e no padrão Satelis.
 - Avaliações abre em "Todas" quando não há nenhuma sem resposta (hoje: 15 avaliações, todas respondidas).
 
 ## Pendente
-- Publicar na VPS: esperando o ok da Jessica.
 - As próximas telas, uma por vez.
 
 ## Próxima sessão
