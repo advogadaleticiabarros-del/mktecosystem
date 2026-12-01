@@ -25,3 +25,9 @@ revisão"; "Abrir na Criação" chegou com o tema preenchido. Prints no computad
 ## Observações
 - O artigo usa a pesquisa da Criação (Tavily + IA) e depois 1 pedido de IA para escrever.
 - A pesquisa do artigo também fica em Criação → assuntos pesquisados (origem "criacao").
+
+## Publicação (01/12/2026, 20h)
+- Backup do banco: `/root/orbit-backups/antes-emails-20261201-2014.sql.gz` (2,1 MB).
+- API reconstruída em `4041bd0`; `/content/gerar` responde 401 sem login, como deve.
+- Painel: build + cópia para `/var/www/orbit-web`; cópia anterior em `/root/backup-orbit-web-20261201-2018`.
+- O site serve o build novo de E-mails (`page-b34da223c1f805b1.js`).

@@ -1662,7 +1662,7 @@ cada vez**.
     e prévia grande com "Usar este modelo" (carrossel com setas). Com peça já gerada, tocar no cartão abre a prévia
     em vez de redesenhar direto.
   - O aviso React #418 na Criação já existia antes (não é desta mudança).
-- **E-mails reorganizada (01/12/2026):** `apps/web/app/(app)/emails/page.tsx` em três blocos.
+- **E-mails reorganizada (01/12/2026, no ar na VPS desde `4041bd0`):** `apps/web/app/(app)/emails/page.tsx` em três blocos.
   - **Criar:** quatro cartões.
     - *Artigo para o blog:* `POST /criacao/pesquisar` (pesquisa com fontes, guardada como pauta) e depois
       `POST /content/gerar {tipos: ["artigo"]}`, com link para revisar na Aprovação. Aprovado, vai para o blog e para a
