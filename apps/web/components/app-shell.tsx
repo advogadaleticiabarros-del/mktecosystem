@@ -1,53 +1,167 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell,
   BookOpen,
   Briefcase,
-  Clapperboard,
-  Gauge,
   CalendarDays,
+  Clapperboard,
   ClipboardList,
+  Gauge,
   Globe,
-  Home,
   ImageIcon,
+  LayoutGrid,
+  LogOut,
   Mail,
+  Menu,
+  Newspaper,
+  PenLine,
   Settings,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
-  Wand2,
   Wrench,
+  X,
+  type LucideIcon,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { LogoMark } from "@/components/logo-mark";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { SatelisProduto } from "@/components/satelis-logo";
 
-const NAV_ITEMS = [
-  { href: "/visao-geral", label: "Visão geral", icon: Home },
-  { href: "/desempenho", label: "Desempenho", icon: Gauge },
-  { href: "/editorial", label: "Editorial", icon: Sparkles, destaque: true },
-  { href: "/criacao", label: "Criação", icon: Wand2 },
-  { href: "/crescimento", label: "Crescimento", icon: TrendingUp },
-  { href: "/presenca", label: "Google e site", icon: Globe },
-  { href: "/linkedin", label: "LinkedIn", icon: Briefcase },
-  { href: "/tiktok", label: "TikTok", icon: Clapperboard },
-  { href: "/planejamento", label: "Planejamento", icon: ClipboardList },
-  // Aprovação requires a ?pautaId= query param to be meaningful — it isn't
-  // a directly-navigable destination, but its nav icon still highlights
-  // when the user is on that route. Clicking it from elsewhere sends them
-  // to Planejamento, where they pick a pauta to generate content for.
-  { href: "/aprovacao", label: "Aprovação", icon: ShieldCheck, matchPrefix: "/aprovacao" },
-  { href: "/calendario", label: "Calendário editorial", icon: CalendarDays },
-  { href: "/caderno", label: "Caderno da marca", icon: BookOpen },
-  { href: "/criativos", label: "Estúdio de criativos", icon: ImageIcon },
-  { href: "/emails", label: "E-mails", icon: Mail },
-  { href: "/ferramentas", label: "Ferramentas", icon: Wrench },
-  { href: "/configuracoes", label: "Configurações", icon: Settings },
-] as const;
+type ItemMenu = { href: string; label: string; icon: LucideIcon; matchPrefix?: string };
+
+// Menu em grupos, do dia a dia para a configuração. "Aprovação" só faz sentido com
+// ?pautaId=; o item fica aceso quando a pessoa está nela, e quem clica de fora cai
+// no Planejamento, onde escolhe a pauta.
+const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
+  {
+    itens: [
+      { href: "/visao-geral", label: "Visão geral", icon: LayoutGrid },
+      { href: "/editorial", label: "Editorial", icon: Newspaper },
+    ],
+  },
+  {
+    titulo: "Produção",
+    itens: [
+      { href: "/planejamento", label: "Planejamento", icon: ClipboardList },
+      { href: "/criacao", label: "Criação", icon: PenLine },
+      { href: "/aprovacao", label: "Aprovação", icon: ShieldCheck, matchPrefix: "/aprovacao" },
+      { href: "/calendario", label: "Calendário editorial", icon: CalendarDays },
+      { href: "/criativos", label: "Estúdio de criativos", icon: ImageIcon },
+      { href: "/caderno", label: "Caderno da marca", icon: BookOpen },
+    ],
+  },
+  {
+    titulo: "Canais",
+    itens: [
+      { href: "/presenca", label: "Google e site", icon: Globe },
+      { href: "/linkedin", label: "LinkedIn", icon: Briefcase },
+      { href: "/tiktok", label: "TikTok", icon: Clapperboard },
+      { href: "/emails", label: "E-mails", icon: Mail },
+    ],
+  },
+  {
+    titulo: "Resultados",
+    itens: [
+      { href: "/desempenho", label: "Desempenho", icon: Gauge },
+      { href: "/crescimento", label: "Crescimento", icon: TrendingUp },
+    ],
+  },
+  {
+    titulo: "Sistema",
+    itens: [
+      { href: "/ferramentas", label: "Ferramentas", icon: Wrench },
+      { href: "/configuracoes", label: "Configurações", icon: Settings },
+    ],
+  },
+];
+
+function iniciais(email: string): string {
+  const nome = email.split("@")[0].replace(/[^a-zA-ZÀ-ú]+/g, " ").trim();
+  const partes = nome.split(" ").filter(Boolean);
+  if (partes.length === 0) return "·";
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[1][0]).toUpperCase();
+}
+
+function Menu_({ pathname, aoNavegar }: { pathname: string; aoNavegar?: () => void }) {
+  return (
+    <nav aria-label="Menu principal" className="grid gap-5">
+      {GRUPOS.map((grupo, i) => (
+        <div key={grupo.titulo ?? i} className="grid gap-0.5">
+          {grupo.titulo && (
+            <p className="mb-1 px-3 text-[13px] font-medium leading-[18px] text-ink-muted">{grupo.titulo}</p>
+          )}
+          {grupo.itens.map((item) => {
+            const ativo = item.matchPrefix ? pathname.startsWith(item.matchPrefix) : pathname === item.href;
+            const Icone = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={aoNavegar}
+                aria-current={ativo ? "page" : undefined}
+                className={cn(
+                  "flex h-8 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                  ativo
+                    ? "bg-surface-sunken text-ink"
+                    : "text-ink-muted hover:bg-surface-sunken hover:text-ink",
+                )}
+              >
+                <Icone className="size-[18px] shrink-0" strokeWidth={1.5} />
+                <span className="truncate">{item.label}</span>
+                {ativo && <span aria-hidden className="ml-auto size-1.5 shrink-0 rounded-full bg-[var(--brand-cobre)]" />}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function Conta() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    try {
+      setEmail(localStorage.getItem("satelis-email") ?? "");
+    } catch {
+      /* sem armazenamento */
+    }
+  }, []);
+
+  function sair() {
+    try {
+      localStorage.removeItem("token");
+      localStorage.removeItem("satelis-email");
+    } catch {
+      /* sem armazenamento */
+    }
+    router.replace("/login");
+  }
+
+  return (
+    <div className="flex items-center gap-3 border-t border-line pt-4">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--brand-areia)] font-display text-xs font-semibold text-[var(--brand-noite)]">
+        {email ? iniciais(email) : "·"}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-ink-muted" title={email}>
+        {email || "Conta"}
+      </span>
+      <button
+        type="button"
+        onClick={sair}
+        className="grid size-8 shrink-0 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+        aria-label="Sair"
+        title="Sair"
+      >
+        <LogOut className="size-4" strokeWidth={1.5} />
+      </button>
+    </div>
+  );
+}
 
 export function AppShell({
   title,
@@ -61,68 +175,78 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  useEffect(() => {
+    setMenuAberto(false);
+  }, [pathname]);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="flex w-16 flex-col items-center gap-6 border-r border-border bg-sidebar py-6">
-        <LogoMark className="h-9 w-9" />
-        <nav className="flex flex-col gap-2">
-          {NAV_ITEMS.map((item) => {
-            const matchPrefix = "matchPrefix" in item ? item.matchPrefix : undefined;
-            const isActive = matchPrefix
-              ? pathname.startsWith(matchPrefix)
-              : pathname === item.href;
-            const isDestaque = "destaque" in item && item.destaque;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                title={item.label}
-                className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : isDestaque
-                      ? "text-primary ring-1 ring-primary/40 hover:bg-accent hover:text-accent-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                )}
-              >
-                <Icon className="h-5 w-5" />
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-auto">
-          <ThemeSwitcher />
+    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
+      {/* Menu fixo no computador */}
+      <aside className="sticky top-0 hidden h-screen flex-col gap-8 border-r border-line bg-surface-raised px-4 py-6 lg:flex">
+        <Link href="/visao-geral" className="px-3" aria-label="Satelis Conteúdo, visão geral">
+          <SatelisProduto altura={20} />
+        </Link>
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+          <Menu_ pathname={pathname} />
         </div>
+        <Conta />
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-border px-8 py-6">
-          <div>
-            <h1 className="font-display text-2xl font-semibold text-foreground">{title}</h1>
-            {description && (
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            )}
+      {/* Barra do topo no celular */}
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface-raised px-4 lg:hidden">
+        <Link href="/visao-geral" aria-label="Satelis Conteúdo, visão geral">
+          <SatelisProduto altura={18} />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMenuAberto(true)}
+          className="grid size-10 place-items-center rounded-md text-ink transition-colors hover:bg-surface-sunken"
+          aria-label="Abrir menu"
+          aria-expanded={menuAberto}
+        >
+          <Menu className="size-5" strokeWidth={1.5} />
+        </button>
+      </div>
+
+      {menuAberto && (
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button
+            type="button"
+            className="absolute inset-0 bg-[var(--brand-noite)]/40"
+            aria-label="Fechar menu"
+            onClick={() => setMenuAberto(false)}
+          />
+          <div className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col gap-6 bg-surface-raised px-4 py-4 shadow-[var(--shadow-md)]">
+            <div className="flex items-center justify-between px-3">
+              <SatelisProduto altura={18} />
+              <button
+                type="button"
+                onClick={() => setMenuAberto(false)}
+                className="grid size-10 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+                aria-label="Fechar menu"
+              >
+                <X className="size-5" strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <Menu_ pathname={pathname} aoNavegar={() => setMenuAberto(false)} />
+            </div>
+            <Conta />
           </div>
-          <div className="flex items-center gap-4">
-            {headerActions}
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              aria-label="Notificações"
-            >
-              <Bell className="h-4 w-4" />
-            </button>
-            <Avatar className="h-9 w-9">
-              <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
-                LB
-              </AvatarFallback>
-            </Avatar>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-col">
+        <header className="flex flex-col gap-4 border-b border-line px-4 py-6 sm:flex-row sm:items-end sm:justify-between lg:px-8">
+          <div className="min-w-0">
+            <h1 className="font-display text-[28px] font-semibold leading-9 tracking-[-0.015em] text-ink">{title}</h1>
+            {description && <p className="mt-1 max-w-[70ch] text-[15px] leading-[22px] text-ink-muted">{description}</p>}
           </div>
+          {headerActions && <div className="flex shrink-0 flex-wrap items-center gap-2">{headerActions}</div>}
         </header>
-        <main className="flex-1 px-8 py-8">{children}</main>
+        <main className="w-full max-w-[1440px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

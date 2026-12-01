@@ -2,27 +2,167 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
 
-@theme {
-  --color-fundo-escuro: #231e1a;
-  --color-fundo-alt: #2e2720;
-  --color-fundo-card: #352e26;
-  --color-dourado: #c9a962;
-  --color-dourado-dark: #b8943f;
-  --color-dourado-light: #d4bc7d;
-  --color-areia: #e8ded1;
-  --color-areia-light: #f2ebe0;
-  --color-branco: #faf6f0;
-  --color-cafe: #3d2b1f;
-  --color-whatsapp: #25d366;
+/* ------------------------------------------------------------------
+   Satelis — tokens do caderno da marca (kit-marca-satelis/tokens).
+   Três temas: claro (padrão), escuro (segue o aparelho ou data-theme="dark")
+   e linho (telas de marca: login). Os nomes do caderno que colidiam com o
+   shadcn foram renomeados aqui: accent → --cobre, accent-text → --cobre-texto,
+   accent-soft → --cobre-suave. O resto é igual ao caderno.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+  --surface: #f2f1ef;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e9e7e9;
+  --ink: #1d1a22;
+  --ink-muted: #5e5866;
+  --line: #d9d5dc;
+  --line-strong: #8f8896;
+  --action: #1d1a22;
+  --action-hover: #3a3542;
+  --on-action: #f2f1ef;
+  --cobre: #b4643a;
+  --cobre-texto: #9a5230;
+  --cobre-suave: #f3e6dc;
+  --focus: #b4643a;
+  --positivo: #1f5f7a;
+  --positivo-soft: #e3eef3;
+  --atencao: #8a5a00;
+  --atencao-soft: #f6ecd9;
+  --erro: #b3261e;
+  --erro-soft: #f8e3e1;
+  --shadow-sm: 0 1px 2px rgba(29, 26, 34, 0.06), 0 2px 8px rgba(29, 26, 34, 0.04);
+  --shadow-md: 0 8px 24px rgba(29, 26, 34, 0.12);
+  color-scheme: light;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "Inter", sans-serif;
-  margin: 0;
+[data-theme="dark"] {
+  --surface: #141217;
+  --surface-raised: #1e1b22;
+  --surface-sunken: #0f0d11;
+  --ink: #ece8e3;
+  --ink-muted: #a9a1ae;
+  --line: #34303a;
+  --line-strong: #6e6775;
+  --action: #ece8e3;
+  --action-hover: #ffffff;
+  --on-action: #1d1a22;
+  --cobre: #d08356;
+  --cobre-texto: #e09a70;
+  --cobre-suave: #3a2a22;
+  --focus: #d08356;
+  --positivo: #8cc7de;
+  --positivo-soft: #17303a;
+  --atencao: #e8c06e;
+  --atencao-soft: #3a2e14;
+  --erro: #f2b8b5;
+  --erro-soft: #3d1b1a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #141217;
+    --surface-raised: #1e1b22;
+    --surface-sunken: #0f0d11;
+    --ink: #ece8e3;
+    --ink-muted: #a9a1ae;
+    --line: #34303a;
+    --line-strong: #6e6775;
+    --action: #ece8e3;
+    --action-hover: #ffffff;
+    --on-action: #1d1a22;
+    --cobre: #d08356;
+    --cobre-texto: #e09a70;
+    --cobre-suave: #3a2a22;
+    --focus: #d08356;
+    --positivo: #8cc7de;
+    --positivo-soft: #17303a;
+    --atencao: #e8c06e;
+    --atencao-soft: #3a2e14;
+    --erro: #f2b8b5;
+    --erro-soft: #3d1b1a;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+[data-theme="linho"] {
+  --surface: #efe7dd;
+  --surface-raised: #f7f2eb;
+  --surface-sunken: #e6dccf;
+  --ink: #1d1a22;
+  --ink-muted: #5e5866;
+  --line: #d8ccbd;
+  --line-strong: #857a70;
+  --action: #1d1a22;
+  --action-hover: #3a3542;
+  --on-action: #f2f1ef;
+  --cobre: #b4643a;
+  --cobre-texto: #9a5230;
+  --cobre-suave: #f2e5d9;
+  --focus: #b4643a;
+  --positivo: #1f5f7a;
+  --positivo-soft: #e3eef3;
+  --atencao: #8a5a00;
+  --atencao-soft: #f6ecd9;
+  --erro: #b3261e;
+  --erro-soft: #f8e3e1;
+  --shadow-sm: 0 1px 2px rgba(29, 26, 34, 0.06), 0 2px 8px rgba(29, 26, 34, 0.04);
+  --shadow-md: 0 8px 24px rgba(29, 26, 34, 0.12);
+  color-scheme: light;
+}
+
+/* Cores fixas da marca: só logo e peças gráficas */
+:root {
+  --brand-noite: #1d1a22;
+  --brand-cobre: #b4643a;
+  --brand-areia: #e8dccb;
+  --brand-nevoa: #f2f1ef;
+  --brand-lua: #8f8896;
+}
+
+/* Ponte para os nomes do shadcn que as telas já usam. Declarada em todo
+   elemento com data-theme para que uma seção em "linho" recalcule as cores. */
+:root,
+[data-theme] {
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: var(--on-action);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-sunken);
+  --accent-foreground: var(--ink);
+  --destructive: var(--erro);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--focus);
+  --chart-1: var(--cobre);
+  --chart-2: var(--positivo);
+  --chart-3: var(--line-strong);
+  --chart-4: var(--ink-muted);
+  --chart-5: var(--surface-sunken);
+  --sidebar: var(--surface-raised);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--action);
+  --sidebar-primary-foreground: var(--on-action);
+  --sidebar-accent: var(--surface-sunken);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--focus);
+  --radius: 10px;
 }
 
 @theme inline {
@@ -30,6 +170,23 @@ body {
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --font-editorial: var(--font-editorial);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-cobre: var(--cobre);
+  --color-cobre-texto: var(--cobre-texto);
+  --color-cobre-suave: var(--cobre-suave);
+  --color-positivo: var(--positivo);
+  --color-positivo-soft: var(--positivo-soft);
+  --color-atencao: var(--atencao);
+  --color-atencao-soft: var(--atencao-soft);
+  --color-erro: var(--erro);
+  --color-erro-soft: var(--erro-soft);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -61,193 +218,34 @@ body {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Raios do caderno: sm 4, md 6 (botões e campos), lg 10 (cartões); o resto em degraus próximos */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 9999px;
 }
 
-/* 5 temas de cor trocáveis via [data-theme] no <html>, aplicado pelo
-   ThemeProvider (persistido em localStorage). O bloco :root sem atributo é
-   o fallback de build-time (= claro, o tema padrão) usado até o script
-   inline do layout.tsx rodar. */
-:root,
-:root[data-theme="claro"] {
-  --background: #f3f2f7;
-  --foreground: #161a23;
-  --card: #ffffff;
-  --card-foreground: #161a23;
-  --popover: #ffffff;
-  --popover-foreground: #161a23;
-  --primary: #ba8c34;
-  --primary-foreground: #241a06;
-  --secondary: #eeeef2;
-  --secondary-foreground: #161a23;
-  --muted: #eeeef2;
-  --muted-foreground: #6b7080;
-  --accent: #f7f3e8;
-  --accent-foreground: #ba8c34;
-  --destructive: #c8483e;
-  --border: rgba(20, 20, 30, 0.08);
-  --input: rgba(20, 20, 30, 0.08);
-  --ring: #ba8c34;
-  --chart-1: #ba8c34;
-  --chart-2: #2e8fd1;
-  --chart-3: #8a6425;
-  --chart-4: #6b7080;
-  --chart-5: #eeeef2;
-  --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #161a23;
-  --sidebar-primary: #ba8c34;
-  --sidebar-primary-foreground: #241a06;
-  --sidebar-accent: #f7f3e8;
-  --sidebar-accent-foreground: #ba8c34;
-  --sidebar-border: rgba(20, 20, 30, 0.06);
-  --sidebar-ring: #ba8c34;
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme="dourado"] {
-  --background: #231e1a;
-  --foreground: #e8ded1;
-  --card: #352e26;
-  --card-foreground: #e8ded1;
-  --popover: #352e26;
-  --popover-foreground: #e8ded1;
-  --primary: #c9a962;
-  --primary-foreground: #231e1a;
-  --secondary: #2e2720;
-  --secondary-foreground: #e8ded1;
-  --muted: #2e2720;
-  --muted-foreground: #cabfae;
-  --accent: #352e26;
-  --accent-foreground: #c9a962;
-  --destructive: #e57373;
-  --border: rgba(201, 169, 98, 0.25);
-  --input: rgba(201, 169, 98, 0.25);
-  --ring: #c9a962;
-  --chart-1: #c9a962;
-  --chart-2: #d4bc7d;
-  --chart-3: #b8943f;
-  --chart-4: #e8ded1;
-  --chart-5: #2e2720;
-  --radius: 0.75rem;
-  --sidebar: #1c1712;
-  --sidebar-foreground: #e8ded1;
-  --sidebar-primary: #c9a962;
-  --sidebar-primary-foreground: #231e1a;
-  --sidebar-accent: #352e26;
-  --sidebar-accent-foreground: #c9a962;
-  --sidebar-border: rgba(201, 169, 98, 0.25);
-  --sidebar-ring: #c9a962;
+/* Foco do teclado: contorno sólido de 2 px, afastado 2 px (caderno, "Espaço, forma e camadas") */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-:root[data-theme="esmeralda"] {
-  --background: #131b18;
-  --foreground: #dcece3;
-  --card: #1c2925;
-  --card-foreground: #dcece3;
-  --popover: #1c2925;
-  --popover-foreground: #dcece3;
-  --primary: #34c98a;
-  --primary-foreground: #0d1a15;
-  --secondary: #17211d;
-  --secondary-foreground: #dcece3;
-  --muted: #17211d;
-  --muted-foreground: #a9c2b6;
-  --accent: #1c2925;
-  --accent-foreground: #34c98a;
-  --destructive: #e57373;
-  --border: rgba(52, 201, 138, 0.22);
-  --input: rgba(52, 201, 138, 0.22);
-  --ring: #34c98a;
-  --chart-1: #34c98a;
-  --chart-2: #5fd9a6;
-  --chart-3: #22a36e;
-  --chart-4: #dcece3;
-  --chart-5: #17211d;
-  --radius: 0.75rem;
-  --sidebar: #0e1613;
-  --sidebar-foreground: #dcece3;
-  --sidebar-primary: #34c98a;
-  --sidebar-primary-foreground: #0d1a15;
-  --sidebar-accent: #1c2925;
-  --sidebar-accent-foreground: #34c98a;
-  --sidebar-border: rgba(52, 201, 138, 0.22);
-  --sidebar-ring: #34c98a;
-}
-
-:root[data-theme="azul"] {
-  --background: #10161f;
-  --foreground: #dde6f2;
-  --card: #182233;
-  --card-foreground: #dde6f2;
-  --popover: #182233;
-  --popover-foreground: #dde6f2;
-  --primary: #4d8fe0;
-  --primary-foreground: #0a121c;
-  --secondary: #16202e;
-  --secondary-foreground: #dde6f2;
-  --muted: #16202e;
-  --muted-foreground: #a7b7cc;
-  --accent: #182233;
-  --accent-foreground: #4d8fe0;
-  --destructive: #e57373;
-  --border: rgba(77, 143, 224, 0.24);
-  --input: rgba(77, 143, 224, 0.24);
-  --ring: #4d8fe0;
-  --chart-1: #4d8fe0;
-  --chart-2: #7fb0ec;
-  --chart-3: #3568b3;
-  --chart-4: #dde6f2;
-  --chart-5: #16202e;
-  --radius: 0.75rem;
-  --sidebar: #0b121b;
-  --sidebar-foreground: #dde6f2;
-  --sidebar-primary: #4d8fe0;
-  --sidebar-primary-foreground: #0a121c;
-  --sidebar-accent: #182233;
-  --sidebar-accent-foreground: #4d8fe0;
-  --sidebar-border: rgba(77, 143, 224, 0.24);
-  --sidebar-ring: #4d8fe0;
-}
-
-:root[data-theme="violeta"] {
-  --background: #181420;
-  --foreground: #e6dff2;
-  --card: #241d30;
-  --card-foreground: #e6dff2;
-  --popover: #241d30;
-  --popover-foreground: #e6dff2;
-  --primary: #a874e0;
-  --primary-foreground: #180f24;
-  --secondary: #211a2b;
-  --secondary-foreground: #e6dff2;
-  --muted: #211a2b;
-  --muted-foreground: #c0b3cf;
-  --accent: #241d30;
-  --accent-foreground: #a874e0;
-  --destructive: #e57373;
-  --border: rgba(168, 116, 224, 0.24);
-  --input: rgba(168, 116, 224, 0.24);
-  --ring: #a874e0;
-  --chart-1: #a874e0;
-  --chart-2: #c29eea;
-  --chart-3: #8a54c2;
-  --chart-4: #e6dff2;
-  --chart-5: #211a2b;
-  --radius: 0.75rem;
-  --sidebar: #120e19;
-  --sidebar-foreground: #e6dff2;
-  --sidebar-primary: #a874e0;
-  --sidebar-primary-foreground: #180f24;
-  --sidebar-accent: #241d30;
-  --sidebar-accent-foreground: #a874e0;
-  --sidebar-border: rgba(168, 116, 224, 0.24);
-  --sidebar-ring: #a874e0;
+/* Números em coluna */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
@@ -262,17 +260,12 @@ body {
   }
 }
 
-/* Cores dos formatos do Instagram nos gráficos de Crescimento.
-   Validadas (dataviz validate_palette) no claro (#fcfcfb) e no escuro (#352e26). */
-:root {
-  --fmt-reels: #ba8c34;
-  --fmt-carrossel: #2e8fd1;
-  --fmt-imagem: #c0567e;
-}
-:root:not([data-theme="claro"]) {
-  --fmt-reels: #b88b3a;
-  --fmt-carrossel: #3b8fd2;
-  --fmt-imagem: #cc6690;
+/* Cores dos formatos do Instagram nos gráficos de Crescimento (a série que lidera em cobre,
+   as outras em azul-petróleo e lua; recalibrar ao refazer a tela Crescimento). */
+:root, [data-theme] {
+  --fmt-reels: var(--cobre);
+  --fmt-carrossel: var(--positivo);
+  --fmt-imagem: var(--line-strong);
 }
 
 /* Caderno da marca (/caderno): documentos do repositório em Markdown */

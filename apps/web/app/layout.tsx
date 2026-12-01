@@ -1,50 +1,49 @@
 import "./globals.css";
-import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, IBM_Plex_Mono, Instrument_Sans, Sora } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { ThemeProvider } from "@/components/theme-provider";
+import { SCRIPT_APARENCIA, ThemeProvider } from "@/components/theme-provider";
 
-const chakraPetch = Chakra_Petch({
+// Tipografia do caderno Satelis: Sora nos títulos, Instrument Sans no texto,
+// IBM Plex Mono nos números e Cormorant Garamond só em telas de marca (login).
+const sora = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "600"] });
+const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"] });
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
+  variable: "--font-editorial",
+  weight: ["500"],
+  style: ["normal", "italic"],
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "600"],
-});
-
-export const metadata = {
-  title: "Orbit — The Marketing Operating System",
+export const metadata: Metadata = {
+  title: "Satelis Conteúdo",
+  description: "Do tema ao post no ar",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
-const THEME_SCRIPT = `
-(function () {
-  try {
-    var temasValidos = ["claro", "dourado", "esmeralda", "azul", "violeta"];
-    var tema = localStorage.getItem("orbit-theme");
-    if (temasValidos.indexOf(tema) === -1) tema = "claro";
-    document.documentElement.setAttribute("data-theme", tema);
-  } catch (e) {}
-})();
-`;
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#141217" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="pt-BR"
-      data-theme="claro"
       suppressHydrationWarning
-      className={cn("font-sans", chakraPetch.variable, inter.variable, jetbrainsMono.variable)}
+      className={cn("font-sans", sora.variable, instrumentSans.variable, plexMono.variable, cormorant.variable)}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARENCIA }} />
       </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>

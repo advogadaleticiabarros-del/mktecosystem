@@ -2,7 +2,7 @@
 
 > Este arquivo é a "consciência" do projeto: o que existe, o que está em andamento,
 > o que falta. Deve ser atualizado ao final de toda mudança/implementação relevante
-> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-11-05**
+> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-12-01** (painel no design system Satelis, parte 1; ver seção no fim). Anterior: **2026-11-05**
 > (skill `leticia-linkedin` com verificador `conferir_post.py`, a partir do Hat Tip LinkedIn OS; primeira revisão em
 > `producao/linkedin/revisao-2026-11-05-fila-10-a-19-nov.md`, sem mudar a fila, com correções esperando a Jessica;
 > 04/11: pesquisa de vocabulário de design premium em `docs/PESQUISA_VOCABULARIO_DESIGN_PREMIUM.md`:
@@ -1534,3 +1534,34 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   Registrado como `orbit` (escopo user) nos perfis `.claude` e `.claude-conta-2`; login em `~/.orbit/mcp.env`
   (`ORBIT_EMAIL`/`ORBIT_SENHA`, fora do git). Instalação: `apps/mcp-orbit/README.md`.
 - **Depois:** carrossel e Flagrante na Criação, editor de artes online, MCP remoto (para a Dra. usar no Claude dela).
+
+## Painel no design system Satelis, sem cara de IA (01/12/2026, em andamento)
+
+Pedido da Jessica: refazer as telas do painel com o método unslop (github.com/heydamir/unslop, CC BY 4.0) e o caderno
+da marca **Satelis** (kit em `C:\Users\prosy\Desktop\PROJETOS\MINHA EMPRESA\kit-marca-satelis`, fora deste repositório).
+Decisões dela: o painel se apresenta como **satelis | conteúdo** (assinatura de produto do caderno, rodapé "Desenvolvido
+por Satelis"); só os temas **Claro e Escuro** Satelis (escuro segue o aparelho), login no tema **Linho**; e **uma tela de
+cada vez**.
+
+- **Parte 1 feita (base + login):**
+  - `globals.css`: tokens do caderno, com uma ponte para os nomes do shadcn. Saíram os temas dourado, esmeralda, azul e
+    violeta, junto com o seletor de bolinhas.
+  - `layout.tsx`: fontes Sora, Instrument Sans, IBM Plex Mono e Cormorant (essa só no login). Título "Satelis Conteúdo"
+    e favicon Satelis.
+  - `theme-provider.tsx`: aparência sistema, claro ou escuro (chave `satelis-aparencia`).
+  - Botão, campo, cartão, etiqueta e abas na medida do caderno: cartão sem subir nem brilhar no hover; a etiqueta ganhou
+    as variantes `positivo`, `atencao`, `erro` e `marca`.
+  - `app-shell.tsx`: menu de 232 px com nomes, em grupos, e o ponto cobre no item ativo. No celular, gaveta. O rodapé
+    mostra o e-mail de quem entrou e o botão "Sair" (substituindo o "LB" fixo).
+  - `login/page.tsx` refeito como a tela `ConteudoEntrar` do kit. Logo gerado do SVG oficial em
+    `components/satelis-logo.tsx`.
+- **Gotcha:** no caderno, `--accent`, `--accent-text` e `--accent-soft` são o cobre, mas o shadcn já usa `--accent`
+  para o fundo do hover. Aqui o cobre se chama `--cobre`, `--cobre-texto` e `--cobre-suave` (classes `text-cobre-texto`,
+  `bg-cobre-suave`). `bg-primary`/`text-primary` agora são a cor Noite (ação), não mais o dourado.
+- **Gotcha:** a ponte de cores fica em `:root, [data-theme]` para que uma seção com `data-theme="linho"` recalcule as
+  cores do shadcn.
+- **Próximas telas, uma por vez:** Visão geral, Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
+  Caderno, Google e site, LinkedIn, TikTok, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
+  (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
+  `editorial.css` próprio).
+- **Ainda não publicado na VPS:** o rebuild do web só acontece quando a Jessica autorizar.

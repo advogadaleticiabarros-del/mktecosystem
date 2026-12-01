@@ -2,22 +2,49 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { Eye, EyeOff } from "lucide-react";
 import { login } from "@/lib/api";
-import { AmbientGlow } from "@/components/ambient-glow";
-import { CursorGlow } from "@/components/cursor-glow";
-import { LogoMark } from "@/components/logo-mark";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SatelisProduto } from "@/components/satelis-logo";
 
-const CAMPO_VARIANTS = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" as const } },
-};
+// Tela de marca do caderno Satelis (tema Linho): frase em Cormorant com a palavra
+// de destaque em itálico cobre e as órbitas no rodapé. Tela pública: texto genérico,
+// sem nome de cliente.
 
-const LIGHT_INPUT_CLASSES =
-  "h-11 rounded-xl border-black/10 bg-[#f7f7fa] pl-10 text-[#1f2430] placeholder:text-[#a1a5b0] transition-shadow focus-visible:border-primary focus-visible:bg-white focus-visible:shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_20%,transparent)] focus-visible:ring-0";
+const CAMPO =
+  "h-10 w-full border-0 border-b border-line-strong bg-transparent px-0 text-[15px] text-ink outline-none transition-[border-color] duration-150 placeholder:text-ink-muted focus-visible:border-b-2 focus-visible:border-[var(--focus)] focus-visible:outline-none";
+
+function Orbitas() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[200px] sm:h-[260px]" aria-hidden="true">
+      <Arcos />
+      {/* o satélite fica fora do SVG esticado para continuar redondo */}
+      <span className="absolute left-[62.9%] top-[37.7%] size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--cobre)]" />
+    </div>
+  );
+}
+
+function Arcos() {
+  return (
+    <svg
+      className="absolute inset-0 h-full w-full"
+      viewBox="0 0 1100 260"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path
+          key={i}
+          d={`M${40 + i * 24} 262 Q${560 + i * 10} ${30 + i * 14} 1100 ${120 + i * 12}`}
+          fill="none"
+          stroke="var(--cobre)"
+          strokeWidth={1.25}
+          opacity={0.85}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -26,7 +53,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const reduzirMovimento = useReducedMotion();
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,160 +60,113 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
+      try {
+        localStorage.setItem("satelis-email", email.trim().toLowerCase());
+      } catch {
+        /* sem armazenamento */
+      }
       router.push("/planejamento");
     } catch {
-      setError("E-mail ou senha inválidos.");
+      setError("E-mail ou senha não conferem. Confira e tente de novo.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="relative grid min-h-screen grid-cols-1 overflow-hidden bg-[#f3f2f7] text-[#161a23] md:grid-cols-2">
-      <CursorGlow />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
-        aria-hidden="true"
-        style={{
-          backgroundImage: "radial-gradient(circle, color-mix(in srgb, var(--primary) 55%, transparent) 1px, transparent 1px)",
-          backgroundSize: "30px 30px",
-        }}
-      />
+    <main
+      data-theme="linho"
+      className="relative flex min-h-dvh flex-col overflow-hidden bg-surface px-4 pb-48 pt-6 text-ink sm:px-8 sm:pb-64 lg:px-16 lg:pt-12"
+    >
+      <div className="relative z-10 flex items-center justify-between gap-4 text-xs text-ink-muted">
+        <SatelisProduto altura={24} />
+        <span className="hidden sm:inline">
+          Desenvolvido por <b className="font-medium text-ink">Satelis</b>
+        </span>
+      </div>
 
-      <AmbientGlow anchorLeft="54%" />
-
-      <section className="relative hidden flex-col justify-center px-16 md:flex">
-        <div className="relative z-10 max-w-md">
-          <div className="mb-16 flex items-center gap-2.5">
-            <LogoMark className="h-8 w-8" />
-            <span className="font-display text-xl font-bold tracking-wide text-[#161a23]">ORBIT</span>
-          </div>
-          <h1 className="font-display text-5xl font-bold leading-tight text-[#161a23]">
-            O centro de <br />
-            todo o seu <span className="text-primary">marketing.</span>
+      <div className="relative z-10 mx-auto mt-12 grid w-full max-w-[1100px] flex-1 items-start gap-12 sm:mt-16 lg:mt-24 lg:grid-cols-[1fr_320px] lg:gap-16">
+        <div>
+          <h1 className="font-editorial text-[44px] font-medium leading-[48px] tracking-[-0.01em] sm:text-[64px] sm:leading-[66px]">
+            Cada marca
+            <br />
+            na sua <em className="text-cobre-texto">órbita</em>
           </h1>
-          <div className="mt-6 h-1 w-12 rounded-full bg-primary" />
-          <p className="mt-6 text-[#5b6270]">
-            Inteligência, estratégia e automação trabalhando juntas para gerar
-            resultados enquanto você foca no que importa.
-          </p>
-          <p className="relative z-10 mt-24 font-mono text-xs text-[#9a9fab]">
-            © 2026 Orbit. Todos os direitos reservados.
+          <p className="mt-6 max-w-[40ch] text-[15px] leading-[22px] text-ink-muted">
+            O conteúdo de cada cliente gira em torno da própria voz, das próprias regras e do próprio calendário, do
+            tema ao post no ar.
           </p>
         </div>
-      </section>
 
-      <section className="relative z-10 flex items-center justify-center p-6 py-16">
-        <motion.div
-          className="w-full max-w-sm rounded-3xl bg-white p-10 shadow-[0_24px_64px_-20px_rgba(30,20,10,0.28)] ring-1 ring-black/[0.04]"
-          initial={reduzirMovimento ? false : "hidden"}
-          animate="show"
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } } }}
-        >
-          <motion.div
-            variants={CAMPO_VARIANTS}
-            className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-primary/25 bg-primary/[0.06]"
-          >
-            <Lock className="h-6 w-6 text-primary" />
-          </motion.div>
+        <form onSubmit={handleSubmit} className="grid gap-6" noValidate={false}>
+          <h2 className="font-editorial text-[34px] font-medium leading-10">Entrar</h2>
 
-          <motion.h2
-            variants={CAMPO_VARIANTS}
-            className="mt-6 text-center font-display text-2xl font-bold text-[#161a23]"
-          >
-            Bem-vinda de volta!
-          </motion.h2>
-          <motion.p variants={CAMPO_VARIANTS} className="mt-1 text-center text-sm text-[#8b8f99]">
-            Faça login para acessar sua plataforma
-          </motion.p>
+          <div className="grid gap-2">
+            <label htmlFor="email" className="text-[11px] font-medium leading-[14px] text-cobre-texto">
+              E-mail
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="seu@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className={CAMPO}
+            />
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <motion.div variants={CAMPO_VARIANTS}>
-              <label className="mb-1.5 block text-xs font-medium text-[#5b6270]">E-mail</label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a1a5b0]" />
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className={LIGHT_INPUT_CLASSES}
-                />
-              </div>
-            </motion.div>
-
-            <motion.div variants={CAMPO_VARIANTS}>
-              <label className="mb-1.5 block text-xs font-medium text-[#5b6270]">Senha</label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a1a5b0]" />
-                <Input
-                  type={mostrarSenha ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className={`${LIGHT_INPUT_CLASSES} pr-10`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setMostrarSenha((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a1a5b0] hover:text-[#5b6270]"
-                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                >
-                  {mostrarSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </motion.div>
-
-            <motion.div variants={CAMPO_VARIANTS} className="flex items-center justify-between text-xs text-[#8b8f99]">
-              <label className="flex items-center gap-2 opacity-60">
-                <input type="checkbox" disabled className="h-3.5 w-3.5 rounded border-black/20" />
-                Lembrar de mim
-              </label>
+          <div className="grid gap-2">
+            <label htmlFor="senha" className="text-[11px] font-medium leading-[14px] text-cobre-texto">
+              Senha
+            </label>
+            <div className="relative">
+              <input
+                id="senha"
+                type={mostrarSenha ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Sua senha"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className={`${CAMPO} pr-10`}
+              />
               <button
                 type="button"
-                disabled
-                className="cursor-not-allowed font-medium text-primary/60"
-                title="Em breve"
+                onClick={() => setMostrarSenha((v) => !v)}
+                className="absolute right-0 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-muted transition-colors hover:text-ink"
+                aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
               >
-                Esqueci minha senha
+                {mostrarSenha ? <EyeOff className="size-4" strokeWidth={1.5} /> : <Eye className="size-4" strokeWidth={1.5} />}
               </button>
-            </motion.div>
+            </div>
+          </div>
 
-            {error && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm text-destructive"
-              >
-                {error}
-              </motion.p>
-            )}
+          {error && (
+            <p role="alert" className="text-[13px] leading-[18px] text-erro">
+              {error}
+            </p>
+          )}
 
-            <motion.div variants={CAMPO_VARIANTS}>
-              <Button
-                type="submit"
-                disabled={loading}
-                className="h-12 w-full gap-2 rounded-full bg-gradient-to-r from-[#e9c27a] to-[#c9922e] text-base font-semibold text-[#2a1c05] shadow-[0_10px_30px_-8px_color-mix(in_srgb,var(--primary)_60%,transparent)] transition-transform hover:brightness-[1.03] active:scale-[0.98]"
-              >
-                {loading ? "Entrando..." : "Entrar na plataforma"}
-                {!loading && <ArrowRight className="h-4 w-4" />}
-              </Button>
-            </motion.div>
-          </form>
+          <div className="flex items-center justify-between gap-4 text-xs text-ink-muted">
+            <span>Acesso por convite</span>
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--action)] px-6 text-sm font-medium text-[var(--on-action)] transition-[background-color,transform] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98] disabled:opacity-45"
+            >
+              {loading ? "Entrando" : "Entrar"}
+            </button>
+          </div>
+        </form>
+      </div>
 
-          <motion.div
-            variants={CAMPO_VARIANTS}
-            className="mt-8 flex items-center justify-center gap-3 font-mono text-xs text-[#a1a5b0]"
-          >
-            <span className="h-px flex-1 bg-black/[0.06]" />
-            <span className="flex items-center gap-1.5 whitespace-nowrap">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Segurança de nível empresarial
-            </span>
-            <span className="h-px flex-1 bg-black/[0.06]" />
-          </motion.div>
-        </motion.div>
-      </section>
+      <p className="relative z-10 mt-12 text-xs text-ink-muted sm:hidden">
+        Desenvolvido por <b className="font-medium text-ink">Satelis</b>
+      </p>
+
+      <Orbitas />
     </main>
   );
 }

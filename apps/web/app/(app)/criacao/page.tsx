@@ -229,7 +229,7 @@ export default function CriacaoPage() {
                             atual === e.id ? "border-primary bg-primary/5" : "border-border")}>
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium">{e.nome}</span>
-                            <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-fundo-escuro text-areia" : "bg-areia text-cafe")}>{e.tema}</span>
+                            <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-ink text-surface" : "bg-surface-sunken text-ink")}>{e.tema}</span>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
                         </button>
