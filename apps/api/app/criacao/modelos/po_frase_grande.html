@@ -1,0 +1,8 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.cab(t.chapeu) }}
+<div class="abs g" style="left:92px;right:96px;top:200px;font-size:232px;line-height:1.02">
+  <div class="aj">{{ t.linha1 | enfase }}</div><div class="aj">{{ t.linha2 | enfase }}</div><div class="aj"><i class="s">{{ t.linha3 | enfase }}</i></div></div>
+<div class="abs corpo" data-h="150" style="left:96px;width:680px;top:1000px">{{ t.apoio | enfase }}</div>
+{{ x.ass() }}
+{% endblock %}

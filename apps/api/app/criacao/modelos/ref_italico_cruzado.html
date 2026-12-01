@@ -1,0 +1,18 @@
+{% extends "_ref.html" %}
+{% block css2 %}.ln i{font-style:normal;font-weight:700}{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:#cbc3c0"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:330px;width:1080px;height:1110px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="left:0;right:0;top:330px;height:160px;background:linear-gradient(180deg,#cbc3c0,transparent)"></div>
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(239 230 217/.55) 0,rgb(239 230 217/.15) 45%,rgb(239 230 217/0) 70%,rgb(239 230 217/.5) 100%)"></div>
+<div class="abs" style="left:72px;top:66px;font:600 22px/1.4 Inter;letter-spacing:.1em;color:var(--cafe)">{{ marca.nome | upper }}<br><span style="font-weight:400">{{ (marca.area or marca.registro) | upper }}</span></div>
+<div class="abs" style="left:72px;right:60px;top:280px;color:var(--cafe)">
+  <div style="display:flex;align-items:flex-end;gap:24px">
+    <div class="ln" style="font:500 38px/1.2 Inter;text-align:right;padding-bottom:30px;max-width:420px">{{ t.linha | enfase }}</div>
+    <div class="g aj" style="font-size:150px;line-height:.9;font-style:italic;font-weight:400;min-width:0;flex:1">{{ t.meio | enfase }}</div>
+  </div>
+  <div class="g aj" style="font-size:200px;line-height:.92;font-style:italic;font-weight:400;letter-spacing:-.02em;margin-left:-6px">{{ t.grande | enfase }}</div>
+  <div data-h="130" style="font:400 52px/1.2 Inter;margin:18px 0 0 520px">{{ t.pergunta | enfase }}</div>
+</div>
+<div class="abs" style="right:72px;top:1250px;text-align:right;font:600 22px/1.45 Inter;letter-spacing:.1em;color:var(--cafe)">{{ t.nota1 | upper }}<br><span style="font-weight:400">{{ t.nota2 | upper }}</span></div>
+{% endblock %}

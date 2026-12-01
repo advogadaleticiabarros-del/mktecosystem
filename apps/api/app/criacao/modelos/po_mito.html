@@ -1,0 +1,8 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.cab('Mito', t.referencia) }}
+<div class="abs g" style="left:92px;top:170px;font-size:270px;line-height:1"><i>Mito.</i></div>
+<div class="abs g" style="left:96px;right:96px;top:504px;font-size:116px;line-height:1.16"><div class="aj"><span class="r">{{ t.errado1 }}</span></div><div class="aj"><span class="r">{{ t.errado2 }}</span></div></div>
+<div class="abs corpo" style="left:96px;right:96px;top:886px;line-height:1.6"><div class="aj">{{ t.certo1 | enfase }}</div><div class="aj"><span class="m">{{ t.certo2 | enfase }}</span></div></div>
+{{ x.ass() }}
+{% endblock %}

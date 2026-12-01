@@ -1,0 +1,19 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(70% 55% at 50% 40%,#7a6856 0%,#4a3d32 52%,var(--fundo) 100%)"></div>
+<div class="abs aj" style="left:0;right:0;top:110px;text-align:center;font:600 330px/1.1 Inter;letter-spacing:-.03em"><span class="f">{{ t.palavra_fundo | upper }}</span></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:90px;top:330px;width:900px;height:760px;object-fit:cover;object-position:{{ foco }};-webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 46%,#000 62%,transparent 100%)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(35 30 26/0) 58%,rgb(35 30 26/.88) 74%,var(--fundo) 86%)"></div>
+<svg class="abs" style="left:800px;top:770px" width="232" height="232" viewBox="0 0 232 232">
+<defs><path id="cir" d="M116 116m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs>
+<circle cx="116" cy="116" r="114" fill="rgb(30 24 20/.72)" stroke="#e8d08a" stroke-width="2"/>
+<text font-family="Inter" font-weight="500" font-size="21" fill="#EFE6D9" letter-spacing="1.2"><textPath href="#cir">{{ marca.nome | upper }} · ADVOCACIA ·</textPath></text>
+<text x="116" y="124" text-anchor="middle" font-family="Playfair Display" font-weight="500" font-size="23" fill="#e8d08a">{{ marca.registro }}</text></svg>
+{{ x.topo('var(--areia)', marca.area) }}
+<div class="abs" style="left:60px;right:60px;top:1010px;text-align:center;color:#fff">
+  <div class="aj" style="font:300 60px Inter;letter-spacing:-.01em">{{ t.chamada | enfase }}</div>
+  <div class="p aj" style="font-size:196px;line-height:1.08;font-style:italic;font-weight:400;margin-top:-10px">{{ t.destaque | enfase }}</div>
+</div>
+<div class="abs p" style="left:0;right:0;bottom:62px;text-align:center;font-size:34px;font-weight:500;letter-spacing:.14em;color:var(--areia)">{{ marca.nome | upper }}</div>
+{% endblock %}

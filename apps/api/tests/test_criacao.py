@@ -70,8 +70,18 @@ TEXTOS_IA = {"chapeu": "Jornada", "palavra": "ATRASO", "frase": "não é *justa 
 def test_todos_os_estilos_tem_modelo_e_exemplo_que_cabe():
     for estilo in cat.ESTILOS.values():
         html = montar_html(estilo.id, estilo.exemplo, MARCA, "https://exemplo/foto.jpg")
-        assert "Letícia Barros" in html
-        assert cat.conferir_textos(estilo, estilo.exemplo) == []
+        assert "letícia barros" in html.lower(), estilo.id  # alguns layouts escrevem o nome em caixa alta
+        assert cat.conferir_textos(estilo, estilo.exemplo) == [], estilo.id
+        assert estilo.familia, estilo.id
+        assert set(estilo.exemplo) == {c.nome for c in estilo.campos}, estilo.id
+
+
+def test_catalogo_tem_todos_os_lotes_aprovados():
+    familias = {e.familia for e in cat.ESTILOS.values()}
+    assert {"Manchete", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena", "Referências"} <= familias
+    assert sum(e.familia == "Manchete" for e in cat.ESTILOS.values()) == 14  # 13 layouts + versão papel
+    assert sum(e.familia == "Referências" for e in cat.ESTILOS.values()) == 14
+    assert "familia" in cat.obter("ref_checklist").resumo()
 
 
 def test_asterisco_vira_italico_e_html_e_escapado():

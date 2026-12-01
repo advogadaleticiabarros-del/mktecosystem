@@ -1,0 +1,18 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:linear-gradient(170deg,#8c755c 0,#5a4a3b 42%,var(--fundo) 78%)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:70px;top:150px;width:940px;height:760px;object-fit:cover;object-position:{{ foco }};-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%)">{% endif %}
+{{ x.pilula('var(--areia)') }}
+<svg class="abs" style="left:300px;top:360px" width="240" height="190" viewBox="0 0 240 190" fill="none" stroke="#efe6d9" stroke-width="3"><path d="M60 8C0 70 70 130 178 178"/></svg>
+<div class="abs" style="left:286px;top:462px;width:430px;height:430px;border-radius:50%;background:var(--foil);box-shadow:0 26px 50px rgb(0 0 0/.5);transform:rotate(-14deg);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cafe)">
+  <div style="position:absolute;top:30px;left:185px;width:60px;height:24px;border-radius:12px;background:#231a14"></div>
+  <div data-h="200" style="font:600 38px/1.22 Inter;letter-spacing:-.01em;width:320px">{{ t.etiqueta | enfase }}</div>
+</div>
+<div class="abs" style="left:50px;right:50px;top:936px;text-align:center;color:#fff">
+  <div class="aj" style="font:600 66px Inter;letter-spacing:-.015em">{{ t.titulo | enfase }}</div>
+  <div class="aj" style="font:300 62px Inter;letter-spacing:-.015em;margin-top:18px">{{ t.linha | enfase }}</div>
+  <div class="p aj" style="font-size:112px;line-height:1.25;font-style:italic;font-weight:700;color:#e8d08a">{{ t.fecho | enfase }}</div>
+</div>
+{{ x.rodape('var(--areia)') }}
+{% endblock %}

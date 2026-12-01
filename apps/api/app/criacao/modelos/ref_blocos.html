@@ -1,0 +1,15 @@
+{% extends "_ref.html" %}
+{% block css2 %}.bl{display:inline-block;max-width:940px;background:var(--marca);color:var(--cafe);font:800 104px/1 Inter;letter-spacing:-.04em;padding:6px 26px 14px;border-radius:12px}
+.lb i{font-weight:800}{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--papel-claro)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:480px;width:1080px;height:960px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,var(--papel-claro) 0,var(--papel-claro) 34%,rgb(247 241 231/0) 46%,rgb(30 24 20/0) 84%,rgb(30 24 20/.55) 100%)"></div>
+{{ x.rtopo('var(--cafe)', marca.area) }}
+<div class="abs" style="left:60px;right:60px;top:160px;text-align:center;color:var(--cafe)">
+  <div class="lb" data-h="140" style="font:500 58px/1.15 Inter;letter-spacing:-.02em">{{ t.linha | enfase }}</div>
+  <div style="margin-top:20px"><span class="bl aj">{{ t.bloco1 | enfase }}</span></div>
+  {% if t.bloco2 %}<div style="margin-top:-6px"><span class="bl aj">{{ t.bloco2 | enfase }}</span></div>{% endif %}
+</div>
+{{ x.arroba('#fff', 'rgb(30 24 20/.4)') }}
+{% endblock %}

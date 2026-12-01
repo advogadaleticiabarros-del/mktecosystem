@@ -1,0 +1,13 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.foto_bg() }}
+<div class="abs" style="inset:0;background:linear-gradient(90deg,rgb(30 24 20/.9) 0,rgb(30 24 20/.76) 46%,rgb(30 24 20/0) 66%),linear-gradient(180deg,rgb(30 24 20/.45) 0,rgb(30 24 20/0) 16%,rgb(30 24 20/0) 76%,rgb(30 24 20/.85) 100%)"></div>
+{{ x.topo('var(--areia)') }}
+<div class="abs" style="left:72px;top:400px;width:640px;color:#fff">
+  <div data-h="110" style="font:300 42px/1.25 Inter;letter-spacing:.01em;width:520px">{{ t.chamada | enfase }}</div>
+  <div class="p" data-h="420" style="font-size:128px;line-height:1.06;font-style:italic;font-weight:400;margin-top:24px;width:640px">{{ t.titulo | enfase }}</div>
+  <div data-h="200" style="margin-top:40px;font:400 34px/1.4 Inter;width:520px;padding-top:18px;border-top:3px solid #e8d08a">{{ t.apoio | enfase }}</div>
+</div>
+{{ x.rodape('var(--areia)') }}
+{% endblock %}

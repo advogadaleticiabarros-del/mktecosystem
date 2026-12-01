@@ -1,0 +1,23 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg() }}
+<div class="abs" style="inset:0;background:radial-gradient(60% 40% at 50% 30%,transparent 0,rgb(30 24 20/.25) 100%),linear-gradient(180deg,rgb(30 24 20/.35) 0,transparent 18%,transparent 52%,rgb(30 24 20/.86) 72%,var(--fundo) 100%)"></div>
+{{ x.rtopo('#fff', marca.area) }}
+{% for i, xx, yy, rot, larg in [('1', 40, 150, -3, 470), ('2', 590, 640, 2, 450), ('3', 40, 820, -1.5, 500)] %}
+<div class="abs vidro" style="left:{{ xx }}px;top:{{ yy }}px;width:{{ larg }}px;border-radius:24px;padding:20px 24px;transform:rotate({{ rot }}deg);color:#fff">
+  <div style="display:flex;justify-content:space-between;gap:16px;font:600 24px Inter;white-space:nowrap"><span>{{ t['quem' ~ i] }}</span><span style="font-weight:400;opacity:.8">{{ t['hora' ~ i] }}</span></div>
+  <div data-h="70" style="font:400 26px/1.3 Inter;margin-top:6px">{{ t['texto' ~ i] }}</div></div>
+{% endfor %}
+<div class="abs" style="left:72px;right:72px;top:985px;color:#fff;font:300 64px/1.1 Inter;letter-spacing:-.02em">
+  <div class="aj">{{ t.linha1 | enfase }}</div>
+  <div class="aj" style="font-weight:700">{{ t.linha2 | enfase }}</div>
+  <div class="aj">{{ t.linha3 | enfase }} <span class="fx" style="font-weight:700;padding:0 14px 4px;border-radius:8px">{{ t.destaque | enfase }}</span></div>
+</div>
+<div class="abs vidro" style="left:56px;right:56px;top:1262px;height:96px;border-radius:24px;display:flex;justify-content:space-around;align-items:center;background:rgb(30 24 20/.5);font:500 24px/1.2 Inter;color:#fff;white-space:nowrap">
+  {% if t.referencia %}<span><span class="ouro" style="font-size:30px">§</span> {{ t.referencia }}</span>{% endif %}
+  <span><span class="ouro" style="font-size:30px">✦</span> Leia a legenda</span>
+  <span><span class="ouro" style="font-size:30px">@</span> {{ marca.nome }}</span>
+</div>
+{% endblock %}

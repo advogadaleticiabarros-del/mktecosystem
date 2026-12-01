@@ -1,0 +1,15 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:#050505"></div>
+{{ x.foto_bg(None, "filter:sepia(.35) saturate(.9)") }}
+<div class="abs" style="inset:0;background:linear-gradient(90deg,rgb(30 24 20/.95) 0,rgb(30 24 20/.75) 42%,rgb(30 24 20/0) 70%),linear-gradient(180deg,rgb(30 24 20/.5) 0,transparent 20%,transparent 80%,rgb(30 24 20/.8) 100%)"></div>
+{{ x.rtopo('var(--areia)', marca.area) }}
+<div class="abs aj" style="left:620px;top:820px;width:380px;text-align:center;font:200 250px/1 Inter;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgb(232 208 138/.75);text-shadow:0 0 30px rgb(232 208 138/.18)">{{ t.numero }}</div>
+<div class="abs" style="left:72px;top:400px;width:640px;color:var(--papel)">
+  <div data-h="200" style="font:300 54px/1.12 Inter;width:600px">{{ t.citacao | enfase }}</div>
+  <div class="g aj" style="font-size:132px;line-height:1;font-weight:500;letter-spacing:.01em;margin-top:14px">{{ t.palavra1 | upper }}</div>
+  <div style="display:inline-block;margin-top:6px;padding:4px 18px 10px 14px;border-left:2px solid #e8d08a;border-right:2px solid #e8d08a;background:rgb(201 169 98/.22)"><span class="g ouro" style="font-size:132px;line-height:1;font-weight:500">{{ t.palavra2 | upper }}</span></div>
+</div>
+<div class="abs" style="left:0;right:0;top:1300px;text-align:center"><div class="g" style="font-size:40px;letter-spacing:.14em;color:var(--areia)">{{ marca.nome | upper }}</div><div style="font:400 22px Inter;letter-spacing:.2em;color:var(--areia);opacity:.8">{{ marca.registro | upper }}</div></div>
+{% endblock %}

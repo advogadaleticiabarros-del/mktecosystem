@@ -1,0 +1,16 @@
+{% extends "_ref.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--papel-claro)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:440px;width:1080px;height:1000px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="left:0;right:0;top:0;height:720px;background:linear-gradient(180deg,var(--papel-claro) 0,var(--papel-claro) 64%,rgb(247 241 231/0) 100%)"></div>
+<div class="abs" style="left:0;right:0;bottom:0;height:300px;background:linear-gradient(180deg,rgb(30 24 20/0),rgb(30 24 20/.75))"></div>
+{{ x.rtopo('var(--cafe)', marca.area) }}
+<div class="abs" style="left:60px;right:40px;top:150px;color:var(--cafe)">
+  <div class="aj" style="font:600 80px/1 Inter;letter-spacing:-.03em;padding-left:10px">{{ t.linha | enfase }}</div>
+  <div class="aj" style="font:900 236px/.92 Inter;letter-spacing:-.06em;margin-top:2px">{{ t.gigante | enfase }}</div>
+  <div style="display:flex;justify-content:flex-end;margin-top:22px;padding-right:30px">
+    <div style="font:500 44px/1.22 Inter;letter-spacing:-.01em;text-align:left;max-width:700px">{{ t.apoio | enfase }} <span class="fx" style="font-weight:800;font-style:italic;padding:0 12px 2px">{{ t.destaque | enfase }}</span>{% if t.fim %} {{ t.fim | enfase }}{% endif %}</div>
+  </div>
+</div>
+{{ x.arroba('#fff', 'rgb(30 24 20/.35)') }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(120% 80% at 80% 10%,#5a4330 0,#3a2b1f 45%,var(--fundo) 100%)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="right:-120px;bottom:-60px;width:620px;height:620px;object-fit:cover;object-position:{{ foco }};border-radius:50%;opacity:.35;filter:sepia(.5)">{% endif %}
+{{ x.rtopo('var(--areia)', marca.area) }}
+<div class="abs" style="left:80px;right:80px;top:190px;color:var(--papel)">
+  <div class="g ouro aj" style="font-size:96px;font-style:italic;font-weight:500;line-height:1.1">{{ t.titulo_ouro | enfase }}</div>
+  <div class="g" data-h="150" style="font-size:66px;line-height:1.08;font-weight:500;margin-top:12px">{{ t.titulo | enfase }}</div>
+  <div class="aj" style="font:400 30px Inter;color:var(--areia);margin-top:20px;padding-bottom:16px">{{ t.apoio | enfase }}</div>
+  {% for i in ['1', '2', '3', '4'] %}<div style="display:flex;align-items:center;gap:28px;margin-top:22px">
+    <div class="fx" style="flex:none;width:110px;height:96px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 44px Inter">0{{ i }}</div>
+    <div class="aj" style="flex:1;min-width:0;height:96px;line-height:96px;border-radius:14px;background:rgb(247 241 231/.1);border:1.5px solid rgb(232 208 138/.35);padding:0 30px;font:500 36px Inter;color:var(--papel)">{{ t['item' ~ i] | enfase }}</div></div>{% endfor %}
+</div>
+{{ x.legenda('var(--areia)', 1310) }}
+{% endblock %}

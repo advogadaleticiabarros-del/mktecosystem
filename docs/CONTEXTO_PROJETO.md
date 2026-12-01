@@ -1456,8 +1456,17 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   douradas; `estudio.py` núcleo `Estudio(ia, buscador, fotos, desenhista, pasta, base_url)`; `modelos/*.html`; fontes OFL
   locais em `fontes/`), `apps/api/app/routers/criacao.py`, `apps/web/app/(app)/criacao/page.tsx`. Tocados só para ligar:
   `app/main.py` (registro da rota) e `components/app-shell.tsx` (link). Testes: `tests/test_criacao.py`.
-- **Estilos no painel:** Manchete · foto, Manchete · papel, Palavra de Ouro, Verbete, Papel e Ouro (versões com campos
-  dos aprovados em `docs/ESTILO_*.md`). Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
+- **Estilos no painel (47 desde 30/11/2026, pedido da Jessica: "quero todos esses estilos dentro do orbit"):** cada
+  layout aprovado em `producao/estilos/` virou um modelo com campos, agrupado por família na tela: Manchete (14: os 13
+  layouts + versão papel), Papel e Ouro (12: a grade de 9 + número, mito e o genérico), Palavra de Ouro (3: faixa, foto
+  grande, vertical), Verbete (1), Objeto em Cena (3, estilo em teste) e Referências de 18/11 (14). Catálogo em
+  `apps/api/app/criacao/catalogo/<família>.py` (tipos em `tipos.py`; `estilos.py` junta tudo e ordena), desenho em
+  `modelos/<id>.html` com pedaços comuns em `_partes.html` (topo, pílula, rodapé, monograma) e `_ref.html` (base das
+  Referências). Os modelos não têm nome, @ nem foto fixos da Dra.: usam a marca do cliente; onde o original tinha recorte
+  (objeto sem fundo ou retrato da Dra.) o modelo usa a foto escolhida com máscara ou moldura. Prévia de todos:
+  `test_todos_os_estilos_tem_modelo_e_exemplo_que_cabe` confere campos, limites e família. Fora da Criação por enquanto:
+  carrossel, Reels (Flagrante, Mito ou Lei, Domingo) e os cartões antigos (frase, pergunta, mito, jornal) que já têm
+  fluxo próprio. Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
   (`identidade_visual.marca` ou nome do tenant sem "Advogada", e `voz.oab`): já serve para outros clientes.
 - **Peça guardada** como `ContentPiece` `tipo="estatico"`, `corpo.origem="criacao"`, com `imagem`, `textos`, `pesquisa`,
   `fotos_opcoes`, `avisos` (limites + `conformidade_oab` + máx. 5 hashtags; "bloqueia" trava o Aprovar). Cada redesenho é

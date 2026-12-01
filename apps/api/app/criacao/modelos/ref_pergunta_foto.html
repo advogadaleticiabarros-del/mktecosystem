@@ -1,0 +1,14 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg() }}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(30 24 20/.82) 0,rgb(30 24 20/.55) 30%,rgb(30 24 20/0) 52%,rgb(30 24 20/0) 78%,rgb(30 24 20/.8) 100%)"></div>
+{{ x.rtopo('var(--areia)', marca.area) }}
+<div class="abs" style="left:50px;right:50px;top:170px;text-align:center;color:#fff">
+  <div class="aj" style="font:400 60px/1.1 Inter;letter-spacing:-.01em">{{ t.linha | enfase }}</div>
+  <div class="aj" style="font:800 96px/1.02 Inter;letter-spacing:-.035em;margin-top:6px">{{ t.forte | enfase }}</div>
+  <div class="aj" style="font:800 96px/1.1 Inter;letter-spacing:-.035em">{% if t.ponte %}{{ t.ponte }} {% endif %}<span class="fx" style="padding:0 18px 4px;border-radius:6px">{{ t.destaque | enfase }}</span></div>
+</div>
+{{ x.arroba('#fff', 'rgb(30 24 20/.45)') }}
+{% endblock %}

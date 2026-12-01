@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:90px;top:360px;width:900px;height:860px;object-fit:cover;object-position:{{ foco }};-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,var(--fundo) 26%,rgb(35 30 26/0) 40%,rgb(35 30 26/0) 70%,var(--fundo) 84%)"></div>
+{{ x.pilula('var(--areia)') }}
+<div class="abs aj" style="left:60px;right:60px;top:138px;text-align:center;font:300 66px Inter;letter-spacing:-.015em;color:#fff">{{ t.chamada | enfase }}</div>
+<div class="abs p aj" style="left:62px;right:62px;top:232px;text-align:center;background:var(--marca);color:var(--cafe);font-size:112px;line-height:1.28;font-style:italic;font-weight:700;transform:rotate(-1deg)">{{ t.faixa | enfase }}</div>
+<div class="abs" data-h="160" style="left:110px;right:110px;top:1170px;text-align:center;font:300 36px/1.38 Inter;color:#fff">{{ t.apoio | enfase }}</div>
+{{ x.rodape('var(--areia)') }}
+{% endblock %}

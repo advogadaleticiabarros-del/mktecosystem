@@ -1,0 +1,15 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg(None, "filter:grayscale(1) sepia(.55) brightness(.72) contrast(1.1)") }}
+<div class="abs" style="left:90px;top:120px;width:1140px;height:1140px;border-radius:50%;border:170px solid #c9a14e;opacity:.3;mix-blend-mode:screen"></div>
+<div class="abs" style="inset:0;background:rgb(30 24 20/.42)"></div>
+{{ x.pilula('var(--areia)') }}
+<div class="abs" style="left:60px;right:60px;top:490px;text-align:center;color:#fff">
+  <div class="aj" style="font:300 72px/1.2 Inter;letter-spacing:-.02em">{{ t.linha | enfase }}</div>
+  <div class="aj" style="font:600 86px/1.18 Inter;letter-spacing:-.025em;margin-top:6px">{{ t.forte | enfase }}</div>
+  <div data-h="210" style="font:300 38px/1.4 Inter;margin:48px auto 0;width:800px">{{ t.apoio | enfase }}</div>
+</div>
+{{ x.rodape('var(--areia)') }}
+{% endblock %}

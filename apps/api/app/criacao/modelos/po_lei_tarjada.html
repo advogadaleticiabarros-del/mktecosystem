@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block css %}.t{height:20px;background:var(--cafe);margin-bottom:18px}.lei{font-family:'EB Garamond',serif;font-weight:500;font-size:52px;line-height:1.3}{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.cab(t.chapeu, t.artigo) }}
+<div class="abs g" style="left:96px;right:96px;top:176px;font-size:124px;line-height:1.04"><div class="aj">{{ t.titulo | enfase }}</div><div class="aj"><i>{{ t.italico | enfase }}</i></div></div>
+<div class="abs" style="left:96px;right:96px;top:510px">
+  {% for w in [100, 92, 96, 58] %}<div class="t" style="width:{{ w }}%"></div>{% endfor %}
+  <div class="lei" data-h="420" style="margin:20px 0 38px;max-height:440px">{{ t.lei | enfase }} <span class="m">{{ t.destaque | enfase }}</span></div>
+  {% for w in [88, 62] %}<div class="t" style="width:{{ w }}%"></div>{% endfor %}
+</div>
+{{ x.ass() }}
+{% endblock %}

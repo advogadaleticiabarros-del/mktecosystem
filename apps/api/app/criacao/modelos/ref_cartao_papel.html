@@ -1,0 +1,13 @@
+{% extends "_ref.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--areia)"></div>
+{{ x.foto_bg() }}
+<div class="abs" style="left:100px;right:100px;top:0;height:690px;background:var(--papel-claro);border-radius:0 0 46px 46px;box-shadow:0 16px 40px rgb(30 24 20/.16)"></div>
+<div class="abs" style="left:130px;right:130px;top:84px;text-align:center;color:var(--cafe)">
+  <div class="aj" style="font:400 28px Inter"><b>{{ marca.nome }}</b>{% if marca.area %} | {{ marca.area }}{% endif %}</div>
+  <div class="aj" style="font:500 60px/1.05 Inter;letter-spacing:-.03em;margin-top:52px">{{ t.linha | enfase }}</div>
+  <div class="aj" style="font:900 150px/1 Inter;letter-spacing:-.06em;margin-top:-4px">{{ t.gigante | enfase }}</div>
+  <div style="font:500 46px/1.3 Inter;letter-spacing:-.02em;margin-top:6px"><div class="aj">{{ t.meio | enfase }} <span class="fx" style="font-weight:700;padding:0 12px 2px">{{ t.destaque | enfase }}</span></div><div class="aj"><u style="text-decoration-thickness:3px;text-underline-offset:8px">{{ t.fim | enfase }}</u></div></div>
+</div>
+<div class="abs" style="left:150px;top:648px;transform:rotate(-6deg);font:600 28px Inter;padding:10px 26px;border-radius:40px;color:var(--papel);background:linear-gradient(135deg,#6b4a2c,#3a281a);border:2px solid var(--papel)">{{ marca.registro or marca.nome }}</div>
+{% endblock %}

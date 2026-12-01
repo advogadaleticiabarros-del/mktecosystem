@@ -4,41 +4,13 @@ Cada estilo diz quais textos a arte tem, o limite de cada um e como a IA deve es
 Texto entre *asteriscos* sai em itálico na arte. O desenho de cada estilo fica em
 `modelos/<id>.html`.
 """
-from dataclasses import dataclass, field
+from app.criacao.tipos import Campo, Estilo  # noqa: F401  (Campo é usado por quem importa daqui)
 
 
-@dataclass(frozen=True)
-class Campo:
-    nome: str
-    rotulo: str
-    limite: int
-    dica: str
-    obrigatorio: bool = True
-
-
-@dataclass(frozen=True)
-class Estilo:
-    id: str
-    nome: str
-    descricao: str
-    tema: str  # "claro" ou "escuro", para alternar a grade do feed
-    usa_foto: bool
-    foto_dica: str
-    campos: tuple[Campo, ...] = field(default_factory=tuple)
-    exemplo: dict = field(default_factory=dict)
-
-    def resumo(self) -> dict:
-        return {
-            "id": self.id, "nome": self.nome, "descricao": self.descricao, "tema": self.tema,
-            "usa_foto": self.usa_foto, "foto_dica": self.foto_dica, "exemplo": self.exemplo,
-            "campos": [{"nome": c.nome, "rotulo": c.rotulo, "limite": c.limite, "dica": c.dica,
-                        "obrigatorio": c.obrigatorio} for c in self.campos],
-        }
-
-
-ESTILOS: dict[str, Estilo] = {e.id: e for e in [
+BASE: list[Estilo] = [
     Estilo(
         id="manchete_foto",
+        familia="Manchete",
         nome="Manchete · foto",
         descricao="Título de jornal: foto forte em cima, fundo café embaixo, palavra em itálico grande e faixa dourada. "
                   "Padrão do estático avulso.",
@@ -56,6 +28,7 @@ ESTILOS: dict[str, Estilo] = {e.id: e for e in [
     ),
     Estilo(
         id="manchete_papel",
+        familia="Manchete",
         nome="Manchete · papel",
         descricao="Versão clara da Manchete: frase, faixa dourada em itálico, objeto em destaque e uma linha de apoio "
                   "com a lei. Clareia a grade.",
@@ -72,6 +45,7 @@ ESTILOS: dict[str, Estilo] = {e.id: e for e in [
     ),
     Estilo(
         id="palavra_de_ouro",
+        familia="Palavra de Ouro",
         nome="Palavra de Ouro",
         descricao="Uma palavra em ouro diz o tema, a foto em preto e branco dá a emoção e uma frase curta muda o "
                   "sentido da palavra. Ex.: 'GRITAR não é cobrar.'",
@@ -91,6 +65,7 @@ ESTILOS: dict[str, Estilo] = {e.id: e for e in [
     ),
     Estilo(
         id="verbete",
+        familia="Verbete",
         nome="Verbete",
         descricao="A peça imita uma página de dicionário: termo, sílabas, definição numerada e exemplo. Fixa o "
                   "significado de um termo que o público usa sem entender.",
@@ -113,6 +88,7 @@ ESTILOS: dict[str, Estilo] = {e.id: e for e in [
     ),
     Estilo(
         id="papel_e_ouro",
+        familia="Papel e Ouro",
         nome="Papel e Ouro",
         descricao="Diagramação de revista em papel claro, letra leve, bastante respiro e um único destaque em "
                   "marca-texto dourado.",
@@ -129,7 +105,19 @@ ESTILOS: dict[str, Estilo] = {e.id: e for e in [
                  "destaque": "A estabilidade vem da gravidez.",
                  "apoio": "Vale desde a confirmação da gravidez, mesmo que a empresa não saiba. ADCT, art. 10, II, b."},
     ),
-]}
+]
+
+
+def _catalogo() -> dict[str, Estilo]:
+    from app.criacao.catalogo import manchete, palavra_e_cena, papel_e_ouro, referencias
+
+    ordem = ["Manchete", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena", "Referências"]
+    todos = [*BASE, *manchete.ESTILOS, *papel_e_ouro.ESTILOS, *palavra_e_cena.ESTILOS, *referencias.ESTILOS]
+    todos.sort(key=lambda e: ordem.index(e.familia) if e.familia in ordem else len(ordem))  # estável: mantém a ordem
+    return {e.id: e for e in todos}
+
+
+ESTILOS: dict[str, Estilo] = _catalogo()
 
 
 def obter(estilo_id: str) -> Estilo:

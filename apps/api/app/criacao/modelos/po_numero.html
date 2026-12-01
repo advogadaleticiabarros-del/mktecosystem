@@ -1,0 +1,11 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.cab(t.chapeu, t.referencia) }}
+<div class="abs" style="left:96px;right:96px;top:232px;display:flex;align-items:last baseline;gap:56px">
+  <div class="g" style="font-size:{{ 760 if (t.numero | length) < 2 else 420 }}px;line-height:.78;flex:none">{{ t.numero }}</div>
+  <div class="g" style="font-size:104px;line-height:1.08;min-width:0;flex:1"><div class="aj">{{ t.linha1 | enfase }}</div><div class="aj"><i>{{ t.linha2 | enfase }}</i></div><div class="aj"><i class="s">{{ t.linha3 | enfase }}</i></div></div>
+</div>
+<div class="abs corpo" data-h="150" style="left:96px;width:820px;top:960px">{{ t.apoio | enfase }}</div>
+{% if t.nota %}<div class="abs peq" style="left:96px;right:96px;top:1150px">{{ t.nota | enfase }}</div>{% endif %}
+{{ x.ass() }}
+{% endblock %}

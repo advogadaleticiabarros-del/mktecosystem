@@ -27,6 +27,13 @@ font-family:Inter,sans-serif;font-variant-numeric:lining-nums;font-kerning:norma
 .ass{position:absolute;left:96px;bottom:96px;font:500 24px Inter}
 .pb{filter:grayscale(1) sepia(.14) contrast(1.06)}
 .aj{white-space:nowrap}
+.fx{background:var(--marca);color:var(--cafe);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.s{position:relative;display:inline-block}.s::after{content:"";position:absolute;left:0;right:0;top:95%;height:.055em;background:var(--fio)}
+.r{position:relative;display:inline-block}.r::after{content:"";position:absolute;left:-6px;right:-6px;top:54%;height:.06em;background:var(--foil)}
+.vidro{background:rgb(255 255 255/.14);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px);border:1.5px solid rgb(255 255 255/.32);box-shadow:0 18px 50px rgb(0 0 0/.28)}
+.pil{display:inline-block;font:500 24px Inter;padding:6px 20px;border:1.5px solid currentColor;border-radius:30px;white-space:nowrap}
+.rodape{position:absolute;left:0;right:0;bottom:62px;text-align:center;font:500 24px Inter;letter-spacing:.08em}
+.c1{display:block;white-space:nowrap}
 {% block css %}{% endblock %}
 </style></head><body>
 <div class="c {% block classe %}{% endblock %}">{% block corpo %}{% endblock %}</div>

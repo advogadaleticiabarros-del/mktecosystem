@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
-type Estilo = { id: string; nome: string; descricao: string; tema: string; usa_foto: boolean; campos: Campo[] };
+type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; usa_foto: boolean; campos: Campo[] };
 type Fonte = { titulo: string; url: string; trecho: string };
 type Pesquisa = {
   tema: string; resumo: string; base_legal: { lei: string; o_que_diz: string }[]; pontos: string[];
@@ -39,6 +39,16 @@ async function chamar<T>(path: string, init?: RequestInit): Promise<T> {
   const corpo = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof corpo.detail === "string" ? corpo.detail : "Não deu certo. Tente de novo.");
   return corpo as T;
+}
+
+/** Agrupa os estilos por família, na ordem em que a API manda (Manchete primeiro). */
+function familias(estilos: Estilo[]): [string, Estilo[]][] {
+  const grupos = new Map<string, Estilo[]>();
+  for (const e of estilos) {
+    const f = e.familia || "Outros";
+    grupos.set(f, [...(grupos.get(f) ?? []), e]);
+  }
+  return Array.from(grupos.entries());
 }
 
 function Passo({ n, titulo, children, apagado }: { n: number; titulo: string; children: React.ReactNode; apagado?: boolean }) {
@@ -173,19 +183,31 @@ export default function CriacaoPage() {
           </Passo>
 
           <Passo n={2} titulo="Estilo" apagado={!pesquisa && !peca}>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {estilos.map((e) => (
-                <button key={e.id} type="button" onClick={() => (peca ? redesenhar({ estilo: e.id }) : setEstiloId(e.id))}
-                  disabled={!!ocupado}
-                  className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
-                    (peca?.corpo.estilo ?? estiloId) === e.id ? "border-primary bg-primary/5" : "border-border")}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{e.nome}</span>
-                    <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-fundo-escuro text-areia" : "bg-areia text-cafe")}>{e.tema}</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
-                </button>
-              ))}
+            <div className="space-y-2">
+              {familias(estilos).map(([familia, lista]) => {
+                const atual = peca?.corpo.estilo ?? estiloId;
+                return (
+                  <details key={familia} open={lista.some((e) => e.id === atual)} className="rounded-lg border border-border">
+                    <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">
+                      {familia} <span className="text-xs font-normal text-muted-foreground">· {lista.length} {lista.length === 1 ? "layout" : "layouts"}</span>
+                    </summary>
+                    <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
+                      {lista.map((e) => (
+                        <button key={e.id} type="button" onClick={() => (peca ? redesenhar({ estilo: e.id }) : setEstiloId(e.id))}
+                          disabled={!!ocupado}
+                          className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
+                            atual === e.id ? "border-primary bg-primary/5" : "border-border")}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium">{e.nome}</span>
+                            <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-fundo-escuro text-areia" : "bg-areia text-cafe")}>{e.tema}</span>
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+                );
+              })}
             </div>
             {!peca && (
               <Button className="mt-3" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}>

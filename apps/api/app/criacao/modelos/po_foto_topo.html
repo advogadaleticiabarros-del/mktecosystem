@@ -1,0 +1,8 @@
+{% extends "_base.html" %}
+{% block css %}.tt i{position:relative;display:inline-block}.tt i::after{content:"";position:absolute;left:0;right:0;top:95%;height:.055em;background:var(--fio)}{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:0;width:1080px;height:736px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs g tt" data-h="320" style="left:96px;right:96px;top:792px;font-size:92px;line-height:1.1">{{ t.titulo | enfase }}</div>
+<div class="abs corpo" data-h="90" style="left:96px;right:96px;top:1150px;font-size:30px">{{ t.apoio | enfase }}</div>
+{{ x.ass() }}
+{% endblock %}

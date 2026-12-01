@@ -1,0 +1,37 @@
+{# Pedaços repetidos dos layouts. Importe com: {% import "_partes.html" as x with context %} #}
+{% macro topo(cor, direita="") -%}
+<div class="topo" style="color:{{ cor }}"><span>{{ marca.nome | upper }}</span><span>{{ (direita or marca.registro or marca.area) | upper }}</span></div>
+{%- endmacro %}
+{% macro pilula(cor, fundo="transparent", top=50) -%}
+<div class="abs" style="left:0;right:0;top:{{ top }}px;text-align:center"><span class="pil" style="color:{{ cor }};background:{{ fundo }}">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</span></div>
+{%- endmacro %}
+{% macro rodape(cor, texto="LEIA A LEGENDA") -%}
+<div class="rodape" style="color:{{ cor }}">{{ texto }}</div>
+{%- endmacro %}
+{% macro cab(esquerda, direita="") -%}
+<div class="cab"><div class="ox1"></div><div class="ox2"></div><div class="lin"><span>{{ esquerda }}</span><span>{{ direita or (marca.nome ~ (' · ' ~ marca.registro if marca.registro else '')) }}</span></div></div>
+{%- endmacro %}
+{% macro ass(cor="inherit", estilo="") -%}
+<div class="ass" style="color:{{ cor }};{{ estilo }}">{{ marca.nome }}{% if marca.registro %} &nbsp;·&nbsp; {{ marca.registro }}{% endif %}</div>
+{%- endmacro %}
+{% macro balao() -%}
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-6px"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>
+{%- endmacro %}
+{% macro seta() -%}
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-5px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+{%- endmacro %}
+{% macro foto_bg(pos=None, extra="") -%}
+{% if foto %}<img class="abs" src="{{ foto }}" style="inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ pos or foco }};{{ extra }}">{% endif %}
+{%- endmacro %}
+{% macro rtopo(cor, direita="") -%}
+<div class="rtopo" style="color:{{ cor }}"><span>{{ marca.nome | upper }}</span><span>{{ (direita or marca.registro) | upper }}</span></div>
+{%- endmacro %}
+{% macro arroba(cor, fundo="transparent", y=1302) -%}
+<div class="arroba" style="top:{{ y }}px"><span style="color:{{ cor }};background:{{ fundo }}">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</span></div>
+{%- endmacro %}
+{% macro legenda(cor, y=1318) -%}
+<div class="abs" style="left:0;right:0;top:{{ y }}px;text-align:center;font:500 24px Inter;letter-spacing:.12em;color:{{ cor }}">LEIA A LEGENDA</div>
+{%- endmacro %}
+{% macro mono(tam=84) -%}
+{% set p = (marca.nome or "?").split() %}<span class="mono" style="width:{{ tam }}px;height:{{ tam }}px;font-size:{{ (tam * 0.42) | int }}px">{{ (p[0][0] ~ (p[-1][0] if p | length > 1 else "")) | upper }}</span>
+{%- endmacro %}

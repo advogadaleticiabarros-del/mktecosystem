@@ -1,0 +1,9 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+{% if foto %}<img class="abs pb" src="{{ foto }}" style="left:0;top:0;width:1080px;height:1040px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="left:0;right:0;top:790px;bottom:0;background:linear-gradient(transparent,#231E1A 30%)"></div>
+<div class="abs g aj" style="left:92px;right:92px;top:950px;font-size:226px;line-height:1;letter-spacing:.005em"><span class="f">{{ t.palavra | upper }}</span></div>
+<div class="abs g aj" style="left:92px;right:92px;top:1192px;font-size:74px;line-height:1.08">{{ t.frase | enfase }}</div>
+<div class="abs" style="left:96px;right:96px;top:1280px;font:500 24px/1.45 Inter"><div class="aj">{{ t.apoio | enfase }}</div>{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+{% endblock %}

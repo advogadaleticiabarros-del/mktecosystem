@@ -1,0 +1,20 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg() }}
+<div class="abs" style="inset:0;background:linear-gradient(90deg,var(--fundo) 0,rgb(35 30 26/.94) 38%,rgb(35 30 26/.35) 72%,rgb(35 30 26/.2) 100%),linear-gradient(180deg,rgb(35 30 26/.6) 0,transparent 20%,transparent 75%,rgb(35 30 26/.85) 100%)"></div>
+<div class="abs" style="left:0;right:0;top:150px;text-align:center">
+  <div class="g ouro" style="font-size:54px;font-weight:600;letter-spacing:.04em">{{ marca.nome }}</div>
+  <div style="font:500 22px Inter;letter-spacing:.24em;color:var(--areia);margin-top:2px">{{ marca.registro | upper }}</div>
+</div>
+<div class="abs" style="left:72px;top:500px;width:640px;color:#fff">
+  <span class="ouro" style="font:700 210px/1 'EB Garamond';position:absolute;left:-10px;top:-120px">“</span>
+  <div class="g" data-h="560" style="font-size:112px;line-height:1.0;font-weight:600;letter-spacing:-.01em;padding-top:40px;width:640px">{{ t.titulo | enfase }} <i class="ouro" style="font-weight:500">{{ t.final | enfase }}</i></div>
+  <div style="display:flex;align-items:center;gap:26px;margin-top:40px">
+    <span class="aj" style="font:500 28px Inter;padding:8px 24px;border:1.5px solid var(--areia);border-radius:8px;color:var(--areia);max-width:460px">{{ t.botao | enfase }}</span>
+    <span class="ouro" style="font:700 210px/.5 'EB Garamond';position:relative;top:40px">”</span>
+  </div>
+</div>
+{{ x.legenda('var(--areia)') }}
+{% endblock %}

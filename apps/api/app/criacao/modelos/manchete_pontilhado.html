@@ -1,0 +1,11 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--papel-claro);background-image:radial-gradient(rgb(30 24 20/.13) 1.6px,transparent 1.7px);background-size:30px 30px"></div>
+{{ x.pilula('var(--cafe)', 'var(--papel-claro)') }}
+<div class="abs p" style="left:60px;right:60px;top:152px;text-align:center;font-size:84px;line-height:1.22;font-weight:400"><div class="aj">{{ t.titulo | enfase }}</div><div class="aj"><i style="font-weight:500">{{ t.italico | enfase }}</i></div></div>
+<div class="abs" style="left:60px;right:60px;top:432px;text-align:center"><span class="aj" style="display:inline-flex;align-items:center;gap:12px;max-width:900px;background:var(--cafe);color:var(--areia);border-radius:30px;padding:14px 32px;font:400 32px Inter">{{ x.balao() }}{{ t.pilula | enfase }}</span></div>
+{% for l, tp, s in [(70,620,110),(900,1080,120),(880,590,70)] %}<div class="abs" style="left:{{ l }}px;top:{{ tp }}px;width:{{ s }}px;height:{{ s }}px;border-radius:50%;background:var(--marca);box-shadow:0 8px 18px rgb(30 24 20/.25)"></div>{% endfor %}
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:150px;top:600px;width:780px;height:600px;object-fit:cover;object-position:{{ foco }};border-radius:28px;transform:rotate(-4deg);box-shadow:14px 26px 40px rgb(30 24 20/.35);border:10px solid #fff">{% endif %}
+{% if t.referencia %}<div class="abs" style="left:0;right:0;top:1262px;text-align:center;font:400 28px Inter">{{ t.referencia }}</div>{% endif %}
+{{ x.rodape('var(--cafe)') }}
+{% endblock %}

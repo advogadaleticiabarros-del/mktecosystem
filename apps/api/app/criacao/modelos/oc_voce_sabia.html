@@ -1,0 +1,21 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block css %}
+.pv{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:9px 24px;border-radius:30px;font:500 24px Inter;white-space:nowrap;background:rgb(30 24 20/.62);color:#EFE6D9;border:1px solid rgb(232 208 138/.55)}
+.etq{display:inline-block;background:var(--marca);color:var(--cafe);font:600 26px Inter;padding:9px 20px;border-radius:8px;transform:rotate(-2deg)}
+.fita{background:var(--marca);color:var(--cafe);padding:0 .16em .02em}
+.cinta{position:absolute;left:-90px;width:1260px;height:62px;line-height:62px;background:var(--marca);color:var(--cafe);font:600 25px Inter;letter-spacing:.06em;white-space:nowrap;text-align:center;box-shadow:0 10px 22px rgb(0 0 0/.45)}
+.leia{position:absolute;right:72px;bottom:82px;display:flex;align-items:center;gap:12px;padding:13px 26px;border-radius:30px;background:var(--marca);color:var(--cafe);font:600 24px Inter}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:80px;top:470px;width:920px;height:920px;object-fit:cover;object-position:{{ foco }};filter:sepia(.3) saturate(.8) contrast(1.05) brightness(.96);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 64%,transparent 100%)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,var(--fundo) 30%,rgb(35 30 26/0) 52%,rgb(35 30 26/0) 82%,var(--fundo) 95%)"></div>
+<div class="pv">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+<div class="abs" style="left:60px;right:60px;top:148px;text-align:center;color:#EFE6D9">
+  <span class="etq">{{ t.etiqueta | enfase }}</span>
+  <div class="g" style="font-size:88px;line-height:1.2;margin-top:18px"><div class="aj">{{ t.titulo | enfase }}</div><div class="aj"><i>{{ t.italico | enfase }}</i> <span class="fita">{{ t.fita | enfase }}</span></div></div>
+</div>
+<div class="cinta" style="top:1186px;transform:rotate(-5deg)">{{ t.cinta | upper }}</div>
+<div class="leia">{{ x.balao() }}leia a legenda</div>
+{% endblock %}

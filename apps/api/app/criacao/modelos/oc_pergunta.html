@@ -1,0 +1,16 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block css %}
+.pv{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:9px 24px;border-radius:30px;font:500 24px Inter;white-space:nowrap;background:rgb(30 24 20/.62);color:#EFE6D9;backdrop-filter:blur(10px);border:1px solid rgb(232 208 138/.55)}
+.leia{position:absolute;right:72px;bottom:82px;display:flex;align-items:center;gap:12px;padding:13px 26px;border-radius:30px;background:var(--marca);color:var(--cafe);font:600 24px Inter}
+.fita{background:var(--marca);color:var(--cafe);padding:0 .16em .02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:0;width:1080px;height:1000px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(35 30 26/0) 40%,rgb(35 30 26/.88) 56%,var(--fundo) 66%)"></div>
+<div class="pv">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+<div class="abs g" data-h="360" style="left:72px;right:72px;top:730px;font-size:92px;line-height:1.14;color:#EFE6D9">{{ t.pergunta | enfase }} <span class="fita">{{ t.fita | enfase }}</span></div>
+<div class="abs corpo" data-h="96" style="left:72px;width:900px;top:1110px;font-size:32px;color:#EFE6D9">{{ t.apoio | enfase }}</div>
+{% if t.nota %}<div class="abs peq" style="left:72px;right:72px;top:1220px;color:#E8DED1">{{ t.nota | enfase }}</div>{% endif %}
+<div class="leia">{{ x.balao() }}leia a legenda</div>
+{% endblock %}

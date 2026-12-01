@@ -1,0 +1,12 @@
+{% extends "_ref.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--papel-claro)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:0;top:560px;width:1080px;height:880px;object-fit:cover;object-position:{{ foco }}">{% endif %}
+<div class="abs" style="left:0;right:0;top:540px;height:260px;background:linear-gradient(180deg,var(--papel-claro),rgb(247 241 231/0))"></div>
+<div class="abs" style="left:0;right:0;top:66px;text-align:center;font:500 24px Inter;letter-spacing:.3em;color:var(--cafe)">{{ marca.nome | upper }}</div>
+<div class="abs" style="left:60px;right:60px;top:200px;text-align:center;color:var(--cafe)">
+  <div class="g" data-h="220" style="font-size:104px;line-height:.98;font-weight:600;letter-spacing:.005em">{{ t.titulo | upper }}</div>
+  <div data-h="110" style="font:400 36px/1.35 Inter;letter-spacing:.06em;margin-top:22px">{{ t.apoio | upper }} <span class="fx" style="font-weight:600;padding:0 10px">{{ t.destaque | upper }}</span></div>
+</div>
+{{ x.arroba('#fff', 'rgb(30 24 20/.45)') }}
+{% endblock %}

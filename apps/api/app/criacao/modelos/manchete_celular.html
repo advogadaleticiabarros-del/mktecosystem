@@ -1,0 +1,18 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg() }}
+<div class="abs" style="inset:0;background:#6b5238;mix-blend-mode:color"></div>
+<div class="abs" style="inset:0;background:radial-gradient(90% 70% at 50% 50%,rgb(30 24 20/.15) 35%,rgb(30 24 20/.7) 100%)"></div>
+{{ x.pilula('var(--areia)') }}
+<div class="abs" style="left:296px;top:372px;width:488px;height:860px;border-radius:56px;background:#14100d;box-shadow:0 30px 70px rgb(0 0 0/.55)"></div>
+<div class="abs" style="left:316px;top:392px;width:448px;height:820px;border-radius:40px;background:var(--papel-claro);color:var(--cafe);padding:84px 34px 0;text-align:center">
+  <div style="position:absolute;left:174px;top:18px;width:100px;height:26px;border-radius:14px;background:#14100d"></div>
+  <div class="aj" style="font:500 24px Inter;letter-spacing:.06em">{{ t.rotulo | upper }}</div>
+  <div class="p" data-h="220" style="font-size:62px;line-height:1.12;font-weight:500;margin-top:36px">{{ t.titulo | enfase }}</div>
+  <div class="p aj" style="display:inline-block;max-width:380px;background:var(--marca);font-size:80px;line-height:1.3;font-style:italic;font-weight:700;padding:0 18px;margin-top:12px">{{ t.destaque | enfase }}</div>
+  <div data-h="120" style="font:400 28px/1.35 Inter;margin-top:30px">{{ t.apoio | enfase }}</div>
+  <div style="display:inline-flex;align-items:center;gap:10px;font:500 25px Inter;margin-top:30px">{{ x.balao() }}leia a legenda</div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 20% 30%,#5c4d40 0,#3a3028 55%,var(--fundo) 100%)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:300px;top:440px;width:780px;height:1000px;object-fit:cover;object-position:{{ foco }};filter:sepia(.28);-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(180deg,transparent,#000 20%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(180deg,transparent,#000 20%);mask-composite:intersect">{% endif %}
+{{ x.topo('var(--areia)') }}
+<div class="abs p" style="left:72px;right:60px;top:150px;font-size:112px;line-height:1.14;font-style:italic;font-weight:400;color:#fff">
+  <div class="aj">{{ t.titulo | enfase }}</div><div class="aj" style="color:#e8d08a">{{ t.titulo_ouro | enfase }}</div></div>
+<div class="abs" style="left:72px;top:440px;width:560px;font:300 34px/1.34 Inter;color:#fff">
+  <div class="aj">{{ t.apoio1 | enfase }}</div><div class="aj" style="font-weight:600">{{ t.apoio2 | enfase }}</div><div class="aj">{{ t.apoio3 | enfase }}</div></div>
+<div class="abs" style="left:72px;bottom:62px;font:500 24px/1.4 Inter;letter-spacing:.06em;color:var(--areia)">LEIA A<br>LEGENDA</div>
+{% endblock %}

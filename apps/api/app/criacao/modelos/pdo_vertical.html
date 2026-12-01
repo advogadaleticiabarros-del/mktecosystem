@@ -1,0 +1,12 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}
+{% if foto %}<div class="abs" style="left:440px;top:500px;width:640px;height:920px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)"><img class="pb" src="{{ foto }}" style="width:640px;height:920px;object-fit:cover;object-position:{{ foco }};display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)"></div>{% endif %}
+<div class="abs g" style="left:84px;top:1352px;width:1260px;font-size:270px;line-height:1;white-space:nowrap;transform-origin:0 0;transform:rotate(-90deg);letter-spacing:.015em"><span class="f aj" style="padding-top:.24em;max-width:1260px">{{ t.palavra | upper }}</span></div>
+<div class="abs" style="left:470px;right:96px;top:96px">
+  <div class="aj" style="font:600 24px Inter;letter-spacing:.12em">{{ t.chapeu | upper }}</div>
+  <div style="font:500 24px Inter;margin-top:8px">{{ marca.nome }}{% if marca.registro %} · {{ marca.registro }}{% endif %}</div>
+  <div class="g aj" style="font-size:96px;line-height:1.04;margin-top:26px">{{ t.frase | enfase }}</div>
+  <div class="corpo" data-h="170" style="font-size:30px;margin-top:20px">{{ t.apoio | enfase }}</div>
+</div>
+{% endblock %}

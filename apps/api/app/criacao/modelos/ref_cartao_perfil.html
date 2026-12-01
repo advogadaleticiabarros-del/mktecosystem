@@ -1,0 +1,21 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:radial-gradient(70% 60% at 50% 35%,#7a5f45 0,#4a3a2c 50%,var(--fundo) 100%)"></div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:150px;top:130px;width:780px;height:900px;object-fit:cover;object-position:{{ foco }};filter:brightness(.92);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)">{% endif %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,transparent 0,transparent 62%,rgb(35 30 26/.7) 80%,var(--fundo) 96%)"></div>
+<div class="abs aj" style="left:60px;right:60px;top:66px;text-align:center;font:500 24px Inter;letter-spacing:.3em;color:var(--areia)">{{ t.chapeu | upper }}</div>
+<div class="abs vidro" style="left:110px;top:760px;width:860px;border-radius:34px;padding:34px 40px;transform:perspective(1400px) rotateX(10deg) rotateY(-12deg) rotateZ(-3deg);color:#fff;background:linear-gradient(135deg,rgb(30 24 20/.55),rgb(30 24 20/.35))">
+  <div style="display:flex;align-items:center;gap:28px">
+    <div style="flex:none;padding:5px;border-radius:50%;background:var(--foil)">{% if foto %}<img src="{{ foto }}" style="display:block;width:140px;height:140px;border-radius:50%;object-fit:cover;object-position:{{ foco }};border:4px solid var(--fundo)">{% else %}{{ x.mono(140) }}{% endif %}</div>
+    <div style="min-width:0;flex:1"><div class="aj" style="font:700 40px Inter">{{ t.usuario }}</div><div class="aj" style="font:400 28px Inter;opacity:.85;margin-top:4px">{{ t.linha }}</div></div>
+  </div>
+  <div data-h="130" style="font:400 29px/1.45 Inter;margin-top:24px">{{ t.bio | enfase }}{% if marca.registro %}<br>{{ marca.registro }}{% endif %}</div>
+  <div style="display:flex;gap:16px;margin-top:26px">
+    <div class="fx" style="flex:1;text-align:center;font:700 28px Inter;padding:14px;border-radius:14px">Seguir</div>
+    <div style="flex:1;text-align:center;font:600 28px Inter;padding:14px;border-radius:14px;background:rgb(255 255 255/.16)">Salvar os posts</div>
+  </div>
+</div>
+<div class="abs aj" style="left:60px;right:60px;top:1250px;text-align:center;color:var(--papel)"><span class="g" style="font-size:58px;font-style:italic;font-weight:500">{{ t.fecho | enfase }} <span class="ouro">{{ t.fecho_ouro | enfase }}</span></span></div>
+<div class="abs" style="left:0;right:0;bottom:62px;text-align:center;font:500 22px Inter;letter-spacing:.14em;color:var(--areia)">{{ marca.nome | upper }}</div>
+{% endblock %}

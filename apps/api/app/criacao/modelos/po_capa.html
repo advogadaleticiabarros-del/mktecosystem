@@ -1,0 +1,10 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+{{ x.foto_bg() }}
+<div class="abs" style="left:0;right:0;top:0;height:520px;background:linear-gradient(180deg,rgb(239 230 217/.9) 0,rgb(239 230 217/.6) 60%,rgb(239 230 217/0) 100%)"></div>
+{{ x.cab(t.chapeu, marca.registro) }}
+<div class="abs" style="left:96px;right:96px;top:176px">
+  <div class="g aj" style="font-size:136px;line-height:1">{{ t.titulo | enfase }}</div>
+  <div class="g aj" style="font-size:50px;line-height:1.2;margin-top:18px"><i>{{ t.subtitulo | enfase }}</i></div>
+</div>
+{% endblock %}

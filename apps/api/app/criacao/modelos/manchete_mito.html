@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,#fff,var(--areia))"></div>
+{{ x.topo('var(--cafe)') }}
+<div class="abs" style="left:50px;right:50px;top:136px;text-align:center">
+  <div class="p aj" style="font-size:136px;line-height:1.06;font-style:italic;font-weight:600">{{ t.titulo | enfase }}</div>
+  <div class="aj" style="font:300 96px/1.2 Inter;letter-spacing:-.03em">{{ t.linha | enfase }}</div>
+  <div class="p" style="display:inline-block;background:var(--marca);font-size:62px;font-style:italic;font-weight:700;padding:6px 34px 12px;margin-top:30px;transform:rotate(-1deg)">Mito ou Realidade?</div>
+</div>
+{% if foto %}<img class="abs" src="{{ foto }}" style="left:60px;top:640px;width:960px;height:390px;object-fit:cover;object-position:{{ foco }};border-radius:20px;filter:sepia(.35) saturate(.85);box-shadow:6px 14px 24px rgb(30 24 20/.25)">{% endif %}
+<div class="abs" style="left:60px;right:60px;top:1062px;height:2px;background:var(--fio)"></div>
+<div class="abs" data-h="170" style="left:90px;right:90px;top:1100px;text-align:center;font:300 42px/1.35 Inter">{{ t.apoio | enfase }}</div>
+{{ x.rodape('var(--cafe)') }}
+{% endblock %}

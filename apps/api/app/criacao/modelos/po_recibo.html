@@ -1,0 +1,20 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block css %}
+.rc{position:absolute;left:150px;top:-10px;width:780px;height:1150px;background:var(--papel);color:var(--cafe);padding:110px 60px 0;transform:rotate(1.4deg);
+clip-path:polygon(0 0,100% 0,{% for i in range(30, -1, -1) %}{{ '%.2f' % (i * 3.333) }}% {{ 100 if i % 2 else 98.4 }}%{{ ',' if i else '' }}{% endfor %})}
+.sb{position:absolute;left:150px;top:-10px;width:780px;height:1150px;transform:rotate(1.4deg);filter:blur(30px);background:#000;opacity:.42}
+.li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font:500 32px Inter;padding:20px 0;border-bottom:2px dashed #B9AD9B;white-space:nowrap}
+{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="sb"></div><div class="rc">
+  <div class="aj" style="font:600 24px Inter;letter-spacing:.12em;text-align:center">{{ t.rotulo | upper }}</div>
+  <div class="g" data-h="240" style="font-size:108px;line-height:1.02;margin-top:48px">{{ t.titulo | enfase }}</div>
+  <div style="margin-top:52px;border-top:2px dashed #B9AD9B">
+    {% for i in ['1', '2', '3'] %}<div class="li"><span>{{ t['item' ~ i] }}</span><span>{{ t['valor' ~ i] }}</span></div>{% endfor %}
+    <div class="li" style="font-weight:600;border-bottom:0"><span class="m">{{ t.total }}</span><span class="m">{{ t.total_valor }}</span></div></div>
+  {% if t.nota %}<div class="peq" style="margin-top:44px;text-align:center">{{ t.nota | enfase }}</div>{% endif %}
+  <div style="display:flex;gap:5px;justify-content:center;margin-top:44px;height:64px">{% for w, g in [(4,3),(9,4),(3,6),(6,3),(12,4),(3,3),(7,6),(4,3),(10,3),(3,5),(8,3),(4,4),(11,3),(3,7),(6,3),(9,4),(3,3),(5,5)] %}<i style="display:block;width:{{ w }}px;background:var(--cafe)"></i><i style="display:block;width:{{ g }}px"></i>{% endfor %}</div>
+</div>
+{{ x.ass('var(--papel)', 'left:150px') }}
+{% endblock %}

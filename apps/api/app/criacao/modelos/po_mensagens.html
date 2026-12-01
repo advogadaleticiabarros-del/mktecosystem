@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs peq" style="left:0;right:0;top:92px;text-align:center;font-size:30px">{{ t.dia }}</div>
+<div class="abs g" style="left:0;right:0;top:128px;text-align:center;font-size:270px;line-height:1;font-weight:400;letter-spacing:-.02em">{{ t.hora }}</div>
+<div class="abs" style="left:96px;right:96px;top:440px">
+{% for i in ['1', '2', '3'] %}<div style="background:var(--papel);color:var(--cafe);border-radius:30px;padding:24px 34px 28px;margin-bottom:18px;box-shadow:0 12px 30px rgb(0 0 0/.3)">
+  <div style="display:flex;justify-content:space-between;font:600 26px Inter"><span>{{ t.remetente }}</span><span style="font-weight:500">{{ t['tempo' ~ i] }}</span></div>
+  <div class="aj" style="font:400 36px/1.3 Inter;margin-top:8px">{{ t['msg' ~ i] }}</div></div>{% endfor %}
+</div>
+<div class="abs g aj" style="left:96px;right:96px;top:964px;font-size:112px;line-height:1.08"><span class="m"><i>{{ t.pergunta | enfase }}</i></span></div>
+<div class="abs corpo" data-h="130" style="left:96px;width:860px;top:1110px;font-size:32px">{{ t.apoio | enfase }}</div>
+{{ x.ass() }}
+{% endblock %}

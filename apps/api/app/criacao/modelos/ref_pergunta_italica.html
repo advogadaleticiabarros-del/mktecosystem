@@ -1,0 +1,18 @@
+{% extends "_ref.html" %}
+{% block classe %}esc{% endblock %}
+{% block corpo %}{% import "_partes.html" as x with context %}
+<div class="abs" style="inset:0;background:var(--fundo)"></div>
+{{ x.foto_bg(None, "filter:sepia(.45) saturate(.8) brightness(.8)") }}
+<div class="abs" style="inset:0;background:linear-gradient(180deg,rgb(58 43 31/.55) 0,rgb(58 43 31/.82) 38%,rgb(58 43 31/.88) 64%,rgb(30 24 20/.7) 100%)"></div>
+<div class="abs" style="left:72px;top:60px;display:flex;align-items:center;gap:16px;color:var(--papel)">
+  {{ x.mono(64) }}
+  <div><div style="font:600 26px Inter">{{ marca.nome }}</div><div style="font:400 22px Inter;opacity:.85">{{ marca.registro }}</div></div>
+</div>
+<div class="abs" style="left:72px;right:72px;top:500px;color:var(--papel)">
+  <div class="g aj" style="font-size:132px;line-height:1;font-style:italic;font-weight:500">{{ t.linha1 | enfase }}</div>
+  <div class="g aj" style="font-size:132px;line-height:1;font-style:italic;font-weight:500">{{ t.linha2 | enfase }}</div>
+  <div class="g aj" style="font-size:132px;line-height:1.12;font-style:italic;font-weight:500"><span class="ouro">{{ t.ouro | enfase }}</span></div>
+  <div data-h="160" style="font:400 38px/1.35 Inter;margin-top:34px;max-width:780px;color:var(--areia)">{{ t.apoio | enfase }}</div>
+</div>
+{{ x.legenda('var(--areia)') }}
+{% endblock %}
