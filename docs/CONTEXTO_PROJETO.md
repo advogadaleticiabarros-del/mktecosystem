@@ -1613,6 +1613,17 @@ cada vez**.
   - Saíram a barra de abas (com "Ajustes", que não fazia nada), `dia-card`, `dia-list`, `peca-card` e o tema dourado.
     `/editorial/dia` leva para `/editorial`.
   - O manifesto do app instalado passou a usar o nome e os ícones da Satelis.
+- **Google e site, abas Perfil e Buscas (01/12/2026, segunda rodada):**
+  - **Perfil** (`presenca/_components/aba-perfil.tsx`): prévia "Como aparece no Google", que muda enquanto se edita;
+    dados organizados (categorias, horário com o dia de hoje, área sem CEP nem "Brasil" repetido); atributos em
+    português e só os ligados (antes mostrava os desligados também, em inglês); serviços sem descrição marcados;
+    serviços padrão do Google traduzidos; fotos por tipo, com as que faltam.
+  - **Buscas** (`aba-buscas.tsx` e `_lib/buscas.ts`, teste `buscas.test.mts`): temas, faixas de posição,
+    oportunidades perto do topo (cliques a mais estimados pela taxa média de cada posição), buscas na 1ª página sem
+    clique, o que mudou contra os 28 dias anteriores, e a tabela completa com filtro por tema e campo de procura.
+  - **API:** o Search Console passa a trazer 1000 buscas (eram 250), as dos 28 dias anteriores
+    (`consultas_anteriores`) e 250 páginas. As 250 buscas antigas somavam 1.407 das 27.256 aparições: o Google esconde
+    as buscas raras, então mesmo com 1000 a lista não cobre tudo.
 - **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site e Editorial (até `bb1e3aa`).
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.

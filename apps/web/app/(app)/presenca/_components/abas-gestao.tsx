@@ -8,11 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Aviso, AvisoSecao, Campo, Etiqueta, ListaOab, Secao, TextoComOab, classeSelect } from "./comuns";
-import { dataCurta, lerErro, type Avaliacao, type Painel, type PostOrbit, type ProblemaOab, type Servico } from "./tipos";
+import { dataCurta, lerErro, type Avaliacao, type Painel, type PostOrbit, type ProblemaOab } from "./tipos";
 
-const WHATSAPP = "https://wa.me/5527995151402";
-
-function useAcao() {
+export function useAcao() {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [mensagem, setMensagem] = useState<{ tipo: "ok" | "erro"; texto: string; problemas?: ProblemaOab[] } | null>(null);
   async function rodar(nome: string, fn: () => Promise<Response>, sucesso: string, depois?: (r: Response) => Promise<void> | void) {
@@ -36,7 +34,7 @@ function useAcao() {
   return { ocupado, mensagem, rodar, setMensagem };
 }
 
-function Mensagem({ m }: { m: ReturnType<typeof useAcao>["mensagem"] }) {
+export function Mensagem({ m }: { m: ReturnType<typeof useAcao>["mensagem"] }) {
   if (!m) return null;
   return (
     <div className="grid gap-2" aria-live="polite">
@@ -46,186 +44,16 @@ function Mensagem({ m }: { m: ReturnType<typeof useAcao>["mensagem"] }) {
   );
 }
 
-const bloqueia = (p: ProblemaOab[]) => p.some((x) => x.nivel === "bloqueia");
+export const bloqueia = (p: ProblemaOab[]) => p.some((x) => x.nivel === "bloqueia");
 
 /** Botão de arquivo com cara de botão secundário (o input fica escondido). */
-function EnviarArquivo({ rotulo, ocupado, aoEscolher }: { rotulo: string; ocupado?: boolean; aoEscolher: (f: File) => void }) {
+export function EnviarArquivo({ rotulo, ocupado, aoEscolher }: { rotulo: string; ocupado?: boolean; aoEscolher: (f: File) => void }) {
   return (
     <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface-raised px-4 text-sm font-medium transition-colors hover:bg-surface-sunken focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
       {ocupado ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" strokeWidth={1.5} />}
       {rotulo}
       <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => e.target.files?.[0] && aoEscolher(e.target.files[0])} />
     </label>
-  );
-}
-
-/* ------------------------------------------------------------------ Perfil */
-
-export function AbaPerfil({ painel, recarregar }: { painel: Painel; recarregar: () => Promise<void> }) {
-  const perfil = painel.perfil;
-  const [descricao, setDescricao] = useState(perfil?.descricao ?? "");
-  const [oabDescricao, setOabDescricao] = useState<ProblemaOab[]>([]);
-  const [site, setSite] = useState(perfil?.site ?? "");
-  const [servicos, setServicos] = useState<Servico[]>(perfil?.servicos ?? []);
-  const [agendar, setAgendar] = useState(painel.botoes?.find((b) => b.tipo === "APPOINTMENT")?.url ?? WHATSAPP);
-  const [categoriaFoto, setCategoriaFoto] = useState("ADDITIONAL");
-  const acao = useAcao();
-
-  useEffect(() => {
-    setDescricao(perfil?.descricao ?? "");
-    setSite(perfil?.site ?? "");
-    setServicos(perfil?.servicos ?? []);
-  }, [perfil]);
-
-  if (!perfil) return <AvisoSecao erro={painel.erros.perfil} nome="Perfil" />;
-
-  const salvarPerfil = (corpo: object, sucesso: string) =>
-    acao.rodar("perfil", () => apiFetch("/presenca/perfil", { method: "PATCH", body: JSON.stringify(corpo) }), sucesso, recarregar);
-
-  const utm = `https://${painel.dominio ?? "advogadaleticiabarros.com.br"}/?utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa`;
-
-  async function enviarFoto(arquivo: File) {
-    await acao.rodar("foto", async () => {
-      const { url } = await uploadMidia(arquivo);
-      return apiFetch("/presenca/fotos", { method: "POST", body: JSON.stringify({ url, categoria: categoriaFoto }) });
-    }, "Foto enviada ao Google. Ela aparece no Perfil depois que o Google processa, em alguns minutos.", recarregar);
-  }
-
-  const dados: [string, string][] = [
-    ["Endereço", perfil.endereco],
-    ["Telefones", [perfil.telefone, ...perfil.telefones_extras].filter(Boolean).join(" · ")],
-    ["Horários", perfil.horarios.map((h) => `${h.dia} ${h.abre} às ${h.fecha}`).join(" · ")],
-    ["Área de atendimento", perfil.area_atendimento.join(" · ")],
-  ];
-
-  return (
-    <div className="grid gap-6">
-      <Mensagem m={acao.mensagem} />
-
-      <Secao
-        titulo={perfil.titulo}
-        descricao={`${perfil.categoria_principal}${perfil.categorias_adicionais.length ? " · " + perfil.categorias_adicionais.join(" · ") : ""}`}
-        acoes={
-          perfil.maps_uri && (
-            <a href={perfil.maps_uri} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-surface-raised px-3 text-[13px] font-medium transition-colors hover:bg-surface-sunken [&_svg]:size-4">
-              <ExternalLink /> Ver no Maps
-            </a>
-          )
-        }
-      >
-        <dl className="m-0 grid gap-x-6 gap-y-4 text-sm leading-5 md:grid-cols-2">
-          {dados.map(([k, v]) => (
-            <div key={k} className="grid gap-0.5">
-              <dt className="text-xs text-ink-muted">{k}</dt>
-              <dd className="m-0">{v || "—"}</dd>
-            </div>
-          ))}
-          {painel.atributos && (
-            <div className="grid gap-0.5 md:col-span-2">
-              <dt className="text-xs text-ink-muted">Atributos</dt>
-              <dd className="m-0">{Object.keys(painel.atributos).map((a) => a.replace(/^url_/, "link ").replaceAll("_", " ")).join(" · ")}</dd>
-            </div>
-          )}
-        </dl>
-      </Secao>
-
-      <Secao
-        titulo="Descrição"
-        descricao="Até 750 caracteres. O Orbit sugere um texto com a cidade e os assuntos mais buscados; nada vai para o Google sem você salvar"
-        acoes={
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={acao.ocupado === "sugerir"}
-            onClick={() =>
-              acao.rodar("sugerir", () => apiFetch("/presenca/perfil/sugerir-descricao", { method: "POST" }), "Sugestão pronta. Revise antes de salvar.", async (r) =>
-                setDescricao((await r.json()).texto),
-              )
-            }
-          >
-            {acao.ocupado === "sugerir" && <Loader2 className="animate-spin" />} Sugerir texto
-          </Button>
-        }
-      >
-        <TextoComOab valor={descricao} aoMudar={setDescricao} linhas={8} limite={750} aoConferir={setOabDescricao} />
-        <Button
-          className="justify-self-start"
-          disabled={acao.ocupado === "perfil" || descricao.length > 750 || bloqueia(oabDescricao) || descricao === perfil.descricao}
-          onClick={() => salvarPerfil({ descricao }, "Descrição atualizada no Google.")}
-        >
-          <Send /> Salvar descrição no Google
-        </Button>
-      </Secao>
-
-      <Secao titulo="Serviços" descricao="Nome e uma ou duas frases sobre cada serviço. Os serviços padrão do Google continuam lá">
-        <ul className="m-0 grid list-none gap-3 p-0">
-          {servicos.map((s, i) => (
-            <li key={i} className="grid gap-2 rounded-md border border-line p-3 md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-center">
-              <Input aria-label="Nome do serviço" value={s.nome} placeholder="Nome do serviço" onChange={(e) => setServicos(servicos.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))} />
-              <Input aria-label="Descrição do serviço" value={s.descricao} placeholder="Descrição em uma ou duas frases" onChange={(e) => setServicos(servicos.map((x, j) => (j === i ? { ...x, descricao: e.target.value } : x)))} />
-              <Button variant="ghost" size="icon" aria-label={`Remover ${s.nome || "serviço"}`} title="Remover" onClick={() => setServicos(servicos.filter((_, j) => j !== i))}><Trash2 /></Button>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setServicos([...servicos, { nome: "", descricao: "" }])}><Plus /> Adicionar serviço</Button>
-          <Button size="sm" disabled={acao.ocupado === "perfil"} onClick={() => salvarPerfil({ servicos: servicos.filter((s) => s.nome.trim()) }, "Serviços atualizados no Google.")}>
-            <Send /> Salvar serviços no Google
-          </Button>
-        </div>
-        {!!perfil.servicos_padrao?.length && (
-          <p className="m-0 text-xs leading-4 text-ink-muted">Serviços padrão do Google, editáveis só no painel do Google: {perfil.servicos_padrao.join(" · ")}</p>
-        )}
-      </Secao>
-
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Secao titulo="Link do site" descricao="Com a marcação de rastreio, o Analytics separa as visitas que vêm do Perfil">
-          <Input aria-label="Link do site" value={site} onChange={(e) => setSite(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setSite(utm)}>Usar link com rastreio</Button>
-            <Button size="sm" disabled={acao.ocupado === "perfil" || site === perfil.site} onClick={() => salvarPerfil({ site }, "Link do site atualizado no Google.")}><Send /> Salvar link</Button>
-          </div>
-        </Secao>
-        <Secao titulo="Botão Agendar" descricao="Aparece no Perfil para quem quer marcar horário">
-          <AvisoSecao erro={painel.erros.botoes} nome="Botões do Perfil" />
-          <Input aria-label="Link do botão Agendar" value={agendar} onChange={(e) => setAgendar(e.target.value)} />
-          <Button
-            className="justify-self-start"
-            size="sm"
-            disabled={acao.ocupado === "botao"}
-            onClick={() => acao.rodar("botao", () => apiFetch("/presenca/botao", { method: "PUT", body: JSON.stringify({ tipo: "APPOINTMENT", url: agendar }) }), "Botão Agendar salvo no Google.", recarregar)}
-          >
-            <CalendarClock /> Salvar botão
-          </Button>
-        </Secao>
-      </div>
-
-      <Secao titulo="Fotos" descricao={painel.midia ? `${painel.midia.fotos} fotos e ${painel.midia.videos} vídeos no Perfil` : undefined}>
-        <AvisoSecao erro={painel.erros.midia} nome="Fotos" />
-        <div className="flex flex-wrap items-end gap-2">
-          <Campo rotulo="Tipo de foto" htmlFor="tipo-foto" className="w-full sm:w-56">
-            <select id="tipo-foto" value={categoriaFoto} onChange={(e) => setCategoriaFoto(e.target.value)} className={classeSelect}>
-              <option value="ADDITIONAL">Outras</option>
-              <option value="AT_WORK">No trabalho</option>
-              <option value="TEAMS">Equipe</option>
-              <option value="INTERIOR">Interior do escritório</option>
-              <option value="EXTERIOR">Fachada</option>
-              <option value="COVER">Capa</option>
-              <option value="LOGO">Logo</option>
-            </select>
-          </Campo>
-          <EnviarArquivo rotulo="Enviar foto" ocupado={acao.ocupado === "foto"} aoEscolher={enviarFoto} />
-        </div>
-        {painel.midia && painel.midia.recentes.length > 0 && (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-            {painel.midia.recentes.map((m) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={m.name} src={m.url} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
-            ))}
-          </div>
-        )}
-      </Secao>
-    </div>
   );
 }
 

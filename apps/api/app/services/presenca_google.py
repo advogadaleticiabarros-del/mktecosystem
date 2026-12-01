@@ -504,8 +504,8 @@ async def _search_console(api: GoogleApi, dominio: str | None, hoje: date) -> di
     url = f"{GSC_URL}/sites/{quote(site, safe='')}/searchAnalytics/query"
     fim = hoje - timedelta(days=3)  # o Search Console tem uns 3 dias de atraso
 
-    async def consulta(inicio: date, dimensoes: list[str], linhas: int = 1000) -> list[dict]:
-        corpo = {"startDate": _iso(inicio), "endDate": _iso(fim), "dimensions": dimensoes, "rowLimit": linhas}
+    async def consulta(inicio: date, dimensoes: list[str], linhas: int = 1000, ate: date | None = None) -> list[dict]:
+        corpo = {"startDate": _iso(inicio), "endDate": _iso(ate or fim), "dimensions": dimensoes, "rowLimit": linhas}
         return (await api.chamar("POST", url, json=corpo)).get("rows", [])
 
     def linha(r: dict, chave: str) -> dict:
@@ -537,8 +537,14 @@ async def _search_console(api: GoogleApi, dominio: str | None, hoje: date) -> di
         "serie": serie,
         "totais_28d": totais(inicio_28, fim),
         "totais_28d_anterior": totais(inicio_28 - timedelta(days=28), inicio_28 - timedelta(days=1)),
-        "consultas": [linha(r, "termo") for r in await consulta(inicio_28, ["query"], 250)],
-        "paginas": [linha(r, "pagina") for r in await consulta(inicio_28, ["page"], 100)],
+        # 1000 buscas (era 250): a aba Buscas agrupa por tema e acha oportunidades; o Google ainda esconde as raras.
+        "consultas": [linha(r, "termo") for r in await consulta(inicio_28, ["query"], 1000)],
+        # As mesmas buscas nos 28 dias anteriores, para dizer o que subiu, caiu ou é nova.
+        "consultas_anteriores": [
+            linha(r, "termo")
+            for r in await consulta(inicio_28 - timedelta(days=28), ["query"], 1000, ate=inicio_28 - timedelta(days=1))
+        ],
+        "paginas": [linha(r, "pagina") for r in await consulta(inicio_28, ["page"], 250)],
     }
 
 

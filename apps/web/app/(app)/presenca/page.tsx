@@ -7,8 +7,10 @@ import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { AbaBuscas, AbaMelhorias, AbaResumo, AbaSite } from "./_components/abas-leitura";
-import { AbaAvaliacoes, AbaPerfil, AbaPosts } from "./_components/abas-gestao";
+import { AbaMelhorias, AbaResumo, AbaSite } from "./_components/abas-leitura";
+import { AbaBuscas } from "./_components/aba-buscas";
+import { AbaAvaliacoes, AbaPosts } from "./_components/abas-gestao";
+import { AbaPerfil } from "./_components/aba-perfil";
 import { Aviso } from "./_components/comuns";
 import { lerErro, type Aba, type Recomendacao, type RespostaPainel } from "./_components/tipos";
 

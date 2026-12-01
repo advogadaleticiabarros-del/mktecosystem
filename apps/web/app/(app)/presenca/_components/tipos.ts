@@ -100,6 +100,8 @@ export type Painel = {
     totais_28d: { cliques: number; impressoes: number; ctr: number; posicao: number };
     totais_28d_anterior: { cliques: number; impressoes: number; ctr: number; posicao: number };
     consultas: Consulta[];
+    /** Mesmas buscas nos 28 dias anteriores (desde 01/12/2026; antes disso o campo não vem). */
+    consultas_anteriores?: Consulta[];
     paginas: PaginaGsc[];
   } | null;
   site?: {

@@ -156,13 +156,18 @@ def _google_falso(desativadas: set[str] = frozenset(), datas_fixas: bool = True)
             assert "sc-domain%3Aadvogadaleticiabarros.com.br" in str(request.url)
             corpo = json.loads(request.content)
             if datas_fixas:
-                assert corpo["endDate"] == "2026-10-19"  # 3 dias de atraso do Search Console
+                if corpo["endDate"] == "2026-09-21":
+                    # janela anterior de 28 dias, só para as buscas (comparar busca a busca)
+                    assert corpo["dimensions"] == ["query"] and corpo["startDate"] == "2026-08-25"
+                else:
+                    assert corpo["endDate"] == "2026-10-19"  # 3 dias de atraso do Search Console
             dims = corpo["dimensions"]
             if dims == ["date"] and datas_fixas:
                 assert corpo["startDate"] == "2026-07-22"
             if dims == ["date"]:
                 rows = [{"keys": ["2026-10-15"], "clicks": 3, "impressions": 100, "ctr": 0.03, "position": 8.0}]
             elif dims == ["query"]:
+                assert corpo["rowLimit"] >= 1000  # mais buscas para a análise da aba Buscas
                 rows = [{"keys": ["estabilidade gestante"], "clicks": 1, "impressions": 90, "ctr": 0.011, "position": 7.4}]
             else:
                 rows = [{"keys": ["https://advogadaleticiabarros.com.br/blog/x.html"], "clicks": 2,
@@ -222,6 +227,8 @@ async def test_coletar_painel_completo():
     gsc = painel["search_console"]
     assert gsc["site"] == "sc-domain:advogadaleticiabarros.com.br"
     assert gsc["consultas"][0] == {"termo": "estabilidade gestante", "cliques": 1, "impressoes": 90, "ctr": 1.1, "posicao": 7.4}
+    # os 28 dias anteriores vêm à parte, para comparar busca a busca (subiu, caiu, nova)
+    assert gsc["consultas_anteriores"][0]["termo"] == "estabilidade gestante"
     assert gsc["totais_28d"]["impressoes"] == 100
 
 

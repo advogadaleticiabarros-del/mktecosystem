@@ -203,58 +203,6 @@ export function AbaMelhorias({
   );
 }
 
-/* ------------------------------------------------------------------ Buscas */
-
-export function AbaBuscas({ painel }: { painel: Painel }) {
-  const palavras = painel.palavras_chave ?? [];
-  const gsc = painel.search_console;
-  const perto = (p: number) => p >= 4 && p <= 20;
-  return (
-    <div className="grid gap-6">
-      <Secao titulo="O que as pessoas buscam antes de achar o Perfil" descricao="Termos digitados no Google e no Maps, últimos 6 meses. O Google esconde números abaixo de 15">
-        <AvisoSecao erro={painel.erros.palavras_chave} nome="Palavras buscadas" />
-        <Tabela
-          colunas={[{ rotulo: "Busca" }, { rotulo: "Vezes", alinhar: "direita" }]}
-          linhas={palavras.map((p) => [p.termo, p.valor !== null ? numero(p.valor) : `menos de ${p.abaixo_de}`])}
-        />
-      </Secao>
-      <Secao
-        titulo="Buscas em que o site aparece"
-        descricao="Search Console, 28 dias. As marcadas estão entre a 4ª e a 20ª posição: perto do topo, valem um reforço no conteúdo"
-      >
-        <AvisoSecao erro={painel.erros.search_console} nome="Search Console" />
-        {gsc && (
-          <Tabela
-            inicial={25}
-            colunas={[{ rotulo: "Busca" }, { rotulo: "Aparições", alinhar: "direita" }, { rotulo: "Cliques", alinhar: "direita" }, { rotulo: "Taxa", alinhar: "direita" }, { rotulo: "Posição", alinhar: "direita" }]}
-            linhas={[...gsc.consultas].sort((a, b) => b.impressoes - a.impressoes).slice(0, 100).map((c) => [
-              <span key="t" className="inline-flex flex-wrap items-center gap-2">
-                {c.termo}
-                {perto(c.posicao) && <Etiqueta tom="marca">Perto do topo</Etiqueta>}
-              </span>,
-              numero(c.impressoes), numero(c.cliques), `${c.ctr.toLocaleString("pt-BR")}%`, c.posicao.toLocaleString("pt-BR"),
-            ])}
-          />
-        )}
-      </Secao>
-      {gsc && (
-        <Secao titulo="Páginas do site no Google" descricao="28 dias, das que mais aparecem para as que menos aparecem">
-          <Tabela
-            inicial={25}
-            colunas={[{ rotulo: "Página" }, { rotulo: "Aparições", alinhar: "direita" }, { rotulo: "Cliques", alinhar: "direita" }, { rotulo: "Taxa", alinhar: "direita" }, { rotulo: "Posição", alinhar: "direita" }]}
-            linhas={[...gsc.paginas].sort((a, b) => b.impressoes - a.impressoes).map((p) => [
-              <a key="p" href={p.pagina} target="_blank" rel="noreferrer" className="break-all underline decoration-line underline-offset-4 hover:decoration-ink">
-                {p.pagina.replace(/^https?:\/\/[^/]+/, "") || "/"}
-              </a>,
-              numero(p.impressoes), numero(p.cliques), `${p.ctr.toLocaleString("pt-BR")}%`, p.posicao.toLocaleString("pt-BR"),
-            ])}
-          />
-        </Secao>
-      )}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ Site e IAs */
 
 function Item({ ok, texto }: { ok: boolean; texto: string }) {
