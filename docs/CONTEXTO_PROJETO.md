@@ -193,7 +193,17 @@ com edições anteriores.
   webhook Resend (bounce/reclamação via Svix).
 - **Dashboard**: `GET /dashboard/resumo` agrega tudo pra Visão Geral.
 - **Dicas de desempenho**: IA cruza produção/aprovação/edição/e-mail e devolve
-  recomendações (`app/services/insights.py`).
+  recomendações (`app/services/insights.py`). **Desde 01/12/2026** os números saem da
+  agenda: publicadas de fato na janela (com blog), fila futura com ritmo por dia,
+  atrasadas por formato, newsletters enviadas/rascunho; correções da cliente só entram
+  se o `"em"` do texto cair na janela (marketing_memory não tem data própria e o `id` é
+  uuid4, então o antigo `order by id` trazia correções aleatórias e velhas). Antes, a IA
+  via "208 pendentes = gargalo" e pedia "menos dourado" por um pedido de outubro.
+- **Captura da newsletter (01/12/2026)**: `CORS_ORIGINS` da VPS não tinha o domínio do
+  site, então `POST /public/contacts` era barrado no navegador desde sempre (0 contatos;
+  3 newsletters "enviadas" para ninguém). Incluídos `https://advogadaleticiabarros.com.br`
+  e `www` no `.env` da VPS (cópia em `.env.bak-20261201-cors`). Formulários de atendimento
+  das LPs vão para o CRM jurídico (`crm.../api/public/lead`) e funcionam; não contam aqui.
 
 ### Frontend — 9 telas do grupo `(app)` + login
 `visao-geral`, `planejamento`, `aprovacao` (via query `?pautaId=`), `calendario`,
