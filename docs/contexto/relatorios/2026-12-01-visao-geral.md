@@ -36,6 +36,9 @@
 - Uma tentativa de gerar um token de acesso na produção para ler a API foi bloqueada pela trava de segurança. Os
   números foram lidos pelas funções de serviço.
 
+## Publicado
+- Com o ok da Jessica ("sim"): push `2ada6f5` e rebuild do painel na VPS. `/visao-geral/` respondeu 200.
+
 ## Decisões e porquês
 - "Contatos ativos: 0" e "E-mails entregues: 0" saíram do destaque, porque o e-mail ainda não está em uso. Viraram um
   cartão "E-mail · Sem lista".
