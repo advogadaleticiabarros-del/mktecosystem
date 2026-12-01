@@ -1624,10 +1624,19 @@ cada vez**.
   - **API:** o Search Console passa a trazer 1000 buscas (eram 250), as dos 28 dias anteriores
     (`consultas_anteriores`) e 250 páginas. As 250 buscas antigas somavam 1.407 das 27.256 aparições: o Google esconde
     as buscas raras, então mesmo com 1000 a lista não cobre tudo.
+- **Planejamento refeito (01/12/2026)**, com duas formas de ver: **Painel** (principal) e **Quadro**. A Jessica escolheu
+  "C principal e B secundário" no artifact https://claude.ai/artifact/5YLoC1EeCUScmqvnEB5zKb.
+  - **Painel:** números (novas, urgentes, últimos 7 dias, em produção), novas por área e por origem, Jornalista,
+    3 destaques e a lista por etapa, com procura, filtro de área, "só urgentes" e 25 por vez.
+  - **Quadro:** colunas por etapa, 8 por vez.
+  - O detalhe abre numa gaveta, nas duas formas.
+  - Código em `planejamento/_components/` (`comum.tsx`, `vista-painel.tsx`, `vista-quadro.tsx`). A API não mudou.
+  - Em 01/12 eram 496 pautas novas acumuladas, 193 delas de referências importadas, com a primeira frase da notícia
+    como título.
 - **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site e Editorial (até `bb1e3aa`).
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
-- **Próximas telas, uma por vez:** Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
+- **Próximas telas, uma por vez:** Criação, Aprovação, Calendário, Estúdio de criativos,
   Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.
