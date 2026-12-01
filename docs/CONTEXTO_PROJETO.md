@@ -1468,6 +1468,16 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   carrossel, Reels (Flagrante, Mito ou Lei, Domingo) e os cartões antigos (frase, pergunta, mito, jornal) que já têm
   fluxo próprio. Texto entre `*asteriscos*` sai em itálico. Marca da arte vem do cliente
   (`identidade_visual.marca` ou nome do tenant sem "Advogada", e `voz.oab`): já serve para outros clientes.
+- **Pesquisa funda (01/12/2026, Jessica: "esta vindo muito generico, muito mesmo"):** `app/criacao/pesquisa.py`
+  (`Pesquisadora(ia, web, noticias)`, usada por `Estudio.pesquisar`). Antes era uma busca só no Tavily ("tema + lei") e,
+  com o plano estourado (432), a IA resumia de memória. Agora: 3 buscas focadas no Tavily (lei só em sites
+  .gov/.jus/.leg com `include_domains`; súmula/tese TST/STJ; dúvidas "posso, tenho direito, prazo, exceções") +
+  Google Notícias dos últimos 180 dias (sem chave), em paralelo, cada uma pode falhar sozinha; fontes oficiais primeiro,
+  sem repetir, até 14. O prompt proíbe frase genérica e exige fatos com número, prazo, requisito, exceção ou súmula,
+  cada um com o número da fonte (vira link). Campos novos: `fatos`, `jurisprudencia`, `novidades`, `mitos`,
+  `situacoes`, `perguntas`, `profundidade` (rasa se < 3 fatos concretos com fonte; o aviso sugere um recorte). Os
+  campos antigos (`resumo`, `base_legal`, `pontos`, `cuidados`, `fontes`, `aviso`) continuam. A escrita recebe tudo e
+  tem regra de usar fato concreto na arte e dois na legenda. Custo: 3 créditos do Tavily por pesquisa (antes 1).
 - **Peça guardada** como `ContentPiece` `tipo="estatico"`, `corpo.origem="criacao"`, com `imagem`, `textos`, `pesquisa`,
   `fotos_opcoes`, `avisos` (limites + `conformidade_oab` + máx. 5 hashtags; "bloqueia" trava o Aprovar). Cada redesenho é
   arquivo novo em `/media/criacao-*.jpg` e o anterior fica em `versoes_anteriores`.

@@ -9,7 +9,8 @@ class TavilyClient:
         self._transport = transport
 
     async def search(
-        self, query: str, max_results: int = 5, topic: str = "general", days: int | None = None
+        self, query: str, max_results: int = 5, topic: str = "general", days: int | None = None,
+        include_domains: list[str] | None = None,
     ) -> list[dict]:
         if not self._api_key:
             raise ValueError("TAVILY_API_KEY não configurada")
@@ -17,6 +18,8 @@ class TavilyClient:
         body = {"query": query, "max_results": max_results, "search_depth": "basic", "topic": topic}
         if days is not None:
             body["days"] = days
+        if include_domains:
+            body["include_domains"] = include_domains
 
         async with httpx.AsyncClient(transport=self._transport, timeout=20) as client:
             response = await client.post(

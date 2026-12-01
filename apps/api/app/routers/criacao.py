@@ -42,7 +42,10 @@ async def get_estudio(db: Banco, user: Usuario) -> Estudio:
     buscador = TavilyClient(api_key=settings.TAVILY_API_KEY) if settings.TAVILY_API_KEY else None
     fotos = criar_banco_de_fotos(pexels=await obter_chave(db, user.tenant_id, "pexels") or settings.PEXELS_API_KEY,
                                  pixabay=await obter_chave(db, user.tenant_id, "pixabay"))
-    return Estudio(ia, buscador, fotos, DesenhistaPlaywright(), MEDIA_DIR, f"{settings.PUBLIC_API_URL}/media")
+    from app.integrations.noticias.google_news import GoogleNewsRSS
+
+    return Estudio(ia, buscador, fotos, DesenhistaPlaywright(), MEDIA_DIR, f"{settings.PUBLIC_API_URL}/media",
+                   noticias=GoogleNewsRSS(limite=8))
 
 
 EstudioDep = Annotated[Estudio, Depends(get_estudio)]

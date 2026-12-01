@@ -30,7 +30,7 @@ class IAFalsa:
 
 
 class BuscadorFalso:
-    async def search(self, query, max_results=5, topic="general", days=None):
+    async def search(self, query, max_results=5, topic="general", days=None, include_domains=None):
         return [{"title": "CLT art. 482", "url": "https://planalto.gov.br/clt", "content": "Justa causa..."}]
 
 

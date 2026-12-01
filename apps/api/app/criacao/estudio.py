@@ -17,12 +17,13 @@ from typing import Protocol
 
 from app.criacao import estilos as cat
 from app.criacao.arte import Desenhista, montar_html
+from app.criacao.pesquisa import Pesquisadora
 from app.services.conformidade_oab import verificar_texto_oab
 
 
 class Buscador(Protocol):
     async def search(self, query: str, max_results: int = 5, topic: str = "general",
-                     days: int | None = None) -> list[dict]: ...
+                     days: int | None = None, include_domains: list[str] | None = None) -> list[dict]: ...
 
 
 class BancoFotos(Protocol):
@@ -39,20 +40,6 @@ REGRAS (inegociáveis):
 - Português do Brasil, segunda pessoa (você), sem juridiquês.
 """
 
-PROMPT_PESQUISA = """\
-Você é a pesquisadora jurídica de um perfil de Instagram de {area}.
-Tema: "{tema}"
-
-Resultados de busca na web (podem ter ruído; use só o que for confiável e atual):
-{resultados}
-
-Devolva JSON:
-{{"resumo": str (3 a 5 frases, o que a pessoa comum precisa saber),
-  "base_legal": [{{"lei": str (ex.: "CLT, art. 482"), "o_que_diz": str}}] (só o que tiver certeza),
-  "pontos": [str] (3 a 6 ângulos para posts, cada um em uma frase),
-  "cuidados": [str] (o que pode estar desatualizado ou é controverso)}}
-"""
-
 PROMPT_ESCRITA = """\
 Você escreve conteúdo de Instagram para {marca}, na área de {area}.
 {voz}
@@ -61,6 +48,12 @@ Tema: "{tema}"
 
 PESQUISA (fonte principal; não invente nada além dela):
 {pesquisa}
+
+O QUE FAZ O POST NÃO SER GENÉRICO (obrigatório):
+- A arte traz pelo menos um dado concreto da pesquisa (prazo, número, requisito, exceção, súmula) ou um mito
+  desmentido; nunca uma frase que serviria para qualquer tema.
+- A legenda usa pelo menos dois fatos da pesquisa e abre com uma das situações ou perguntas reais do público.
+- Proibido: "é importante conhecer seus direitos", "procure um advogado", "cada caso é um caso" como conteúdo.
 
 FORMATO DA ARTE: estilo "{estilo_nome}". {estilo_descricao}
 Campos da arte (respeite o limite de caracteres; *asteriscos* = itálico):
@@ -80,38 +73,17 @@ Devolva JSON com exatamente estas chaves:
 
 class Estudio:
     def __init__(self, ia, buscador: Buscador | None, fotos: BancoFotos | None, desenhista: Desenhista,
-                 pasta: Path, base_url: str) -> None:
+                 pasta: Path, base_url: str, noticias=None) -> None:
         self._ia = ia
         self._buscador = buscador
+        self._noticias = noticias  # GoogleNewsRSS na produção: notícias recentes do tema, sem chave
         self._fotos = fotos
         self._desenhista = desenhista
         self._pasta = Path(pasta)
         self._base_url = base_url.rstrip("/")
 
     async def pesquisar(self, tema: str, area: str) -> dict:
-        fontes: list[dict] = []
-        aviso = ""
-        if self._buscador is not None:
-            try:
-                brutos = await self._buscador.search(f"{tema} {area} lei direito Brasil", max_results=6)
-                fontes = [{"titulo": r.get("title", ""), "url": r.get("url", ""),
-                           "trecho": (r.get("content") or "")[:700]} for r in brutos]
-            except Exception as erro:  # sem busca a IA ainda resume, mas avisa
-                aviso = f"A busca na web falhou ({str(erro)[:80]}); o resumo veio só da IA. Confira a lei."
-        else:
-            aviso = "Busca na web desligada; o resumo veio só da IA. Confira a lei."
-        resultados = "\n\n".join(f"[{i + 1}] {f['titulo']} ({f['url']})\n{f['trecho']}" for i, f in enumerate(fontes))
-        analise = await self._ia.generate_json(PROMPT_PESQUISA.format(
-            area=area, tema=tema, resultados=resultados or "(nenhum resultado; use só o que tiver certeza)"))
-        return {
-            "tema": tema,
-            "resumo": analise.get("resumo", ""),
-            "base_legal": analise.get("base_legal") or [],
-            "pontos": analise.get("pontos") or [],
-            "cuidados": analise.get("cuidados") or [],
-            "fontes": fontes,
-            "aviso": aviso,
-        }
+        return await Pesquisadora(self._ia, self._buscador, self._noticias).pesquisar(tema, area)
 
     async def escrever(self, tema: str, area: str, estilo_id: str, pesquisa: dict, voz: dict | None = None,
                        licoes: str = "", marca: str = "") -> dict:
@@ -124,7 +96,9 @@ class Estudio:
         campos = "\n".join(f'- "{c.nome}" ({c.limite} caracteres{"" if c.obrigatorio else ", opcional"}): {c.dica}'
                            for c in estilo.campos)
         chaves = "\n".join(f'"{c.nome}": str,' for c in estilo.campos)
-        pesquisa_txt = json.dumps({k: pesquisa.get(k) for k in ("resumo", "base_legal", "pontos", "cuidados")},
+        chaves_pesquisa = ("resumo", "fatos", "base_legal", "jurisprudencia", "novidades", "mitos", "situacoes",
+                           "perguntas", "pontos", "cuidados")
+        pesquisa_txt = json.dumps({k: pesquisa.get(k) for k in chaves_pesquisa if pesquisa.get(k)},
                                   ensure_ascii=False, indent=1)
         prompt = PROMPT_ESCRITA.format(
             marca=marca or "o perfil", area=area, voz=voz_txt, regras=REGRAS_GERAIS, tema=tema,

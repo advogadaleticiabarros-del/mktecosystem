@@ -11,10 +11,14 @@ import { cn } from "@/lib/utils";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
 type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; usa_foto: boolean; campos: Campo[] };
-type Fonte = { titulo: string; url: string; trecho: string };
+type Fonte = { titulo: string; url: string; trecho: string; oficial?: boolean; data?: string };
 type Pesquisa = {
   tema: string; resumo: string; base_legal: { lei: string; o_que_diz: string }[]; pontos: string[];
   cuidados: string[]; fontes: Fonte[]; aviso: string;
+  // Desde 01/12/2026 (pesquisa funda); pesquisas antigas não têm estes campos.
+  fatos?: { fato: string; url: string }[]; jurisprudencia?: { referencia: string; o_que_decide: string; url: string }[];
+  novidades?: string[]; mitos?: { mito: string; verdade: string }[]; situacoes?: string[]; perguntas?: string[];
+  profundidade?: { nivel: string; fatos_concretos: number; fontes: number; fontes_oficiais: number };
 };
 type Foto = { url: string; autor?: string; pagina?: string; fonte?: string };
 type Aviso = { nivel: string; motivo: string };
@@ -159,23 +163,46 @@ export default function CriacaoPage() {
             </form>
             {pesquisa && (
               <div className="mt-4 space-y-3 text-sm">
+                {pesquisa.profundidade && (
+                  <p className={cn("text-xs", pesquisa.profundidade.nivel === "rasa" ? "text-amber-600" : "text-muted-foreground")}>
+                    Pesquisa {pesquisa.profundidade.nivel}: {pesquisa.profundidade.fatos_concretos} fatos concretos com fonte,{" "}
+                    {pesquisa.profundidade.fontes} fontes ({pesquisa.profundidade.fontes_oficiais} oficiais).
+                  </p>
+                )}
                 {pesquisa.aviso && <p className="text-amber-600">{pesquisa.aviso}</p>}
                 <p>{pesquisa.resumo}</p>
+                {!!pesquisa.fatos?.length && (
+                  <div><p className="font-medium">Fatos com fonte</p>
+                    <ul className="list-disc pl-5">{pesquisa.fatos.map((f) => (
+                      <li key={f.fato}>{f.fato}{f.url && <> <a href={f.url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">fonte</a></>}</li>))}</ul></div>
+                )}
                 {pesquisa.base_legal.length > 0 && (
                   <div><p className="font-medium">Base legal</p>
                     <ul className="list-disc pl-5">{pesquisa.base_legal.map((b) => <li key={b.lei}><b>{b.lei}</b>: {b.o_que_diz}</li>)}</ul></div>
                 )}
-                {pesquisa.pontos.length > 0 && (
-                  <div><p className="font-medium">Ângulos (clique para usar como assunto)</p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">{pesquisa.pontos.map((p) => (
+                {!!pesquisa.jurisprudencia?.length && (
+                  <div><p className="font-medium">Tribunais</p>
+                    <ul className="list-disc pl-5">{pesquisa.jurisprudencia.map((j) => <li key={j.referencia}><b>{j.referencia}</b>: {j.o_que_decide}</li>)}</ul></div>
+                )}
+                {!!pesquisa.novidades?.length && (
+                  <div><p className="font-medium">Novidades</p><ul className="list-disc pl-5">{pesquisa.novidades.map((n) => <li key={n}>{n}</li>)}</ul></div>
+                )}
+                {!!pesquisa.mitos?.length && (
+                  <div><p className="font-medium">Mitos</p>
+                    <ul className="list-disc pl-5">{pesquisa.mitos.map((m) => <li key={m.mito}><s>{m.mito}</s> {m.verdade}</li>)}</ul></div>
+                )}
+                {[{ t: "Ângulos", l: pesquisa.pontos }, { t: "Situações reais", l: pesquisa.situacoes ?? [] },
+                  { t: "Perguntas do público", l: pesquisa.perguntas ?? [] }].filter((g) => g.l.length > 0).map((g) => (
+                  <div key={g.t}><p className="font-medium">{g.t} <span className="text-xs font-normal text-muted-foreground">(clique para usar como assunto)</span></p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">{g.l.map((p) => (
                       <button key={p} type="button" onClick={() => setTema(p)}
                         className="rounded-full border border-border px-2.5 py-1 text-left text-xs hover:bg-muted">{p}</button>))}</div></div>
-                )}
+                ))}
                 {pesquisa.cuidados.length > 0 && <p className="text-muted-foreground">Cuidado: {pesquisa.cuidados.join(" ")}</p>}
                 {pesquisa.fontes.length > 0 && (
                   <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} fontes consultadas</summary>
                     <ul className="mt-1 space-y-1">{pesquisa.fontes.map((f) => (
-                      <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a></li>))}</ul>
+                      <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a>{f.oficial && <span className="ml-1 text-xs text-emerald-700">oficial</span>}{f.data && <span className="ml-1 text-xs text-muted-foreground">{f.data}</span>}</li>))}</ul>
                   </details>
                 )}
               </div>
