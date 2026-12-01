@@ -1677,3 +1677,22 @@ cada vez**.
 - **`/content/gerar` aceita `tipos`** (1 pedido de IA por tipo em vez de 8; tipo desconhecido → 422; o Jornal só sai
   sem `tipos`). O material do prompt (`material_da_pauta`) agora inclui a base legal e os fatos com fonte da pesquisa
   da Criação.
+- **Visão geral, segunda versão (01/12/2026, pedido: "mais elegante, fluida, com movimento, sem poluir"):**
+  - **Abertura** em papel quente (`bg-cobre-suave` com dois brilhos suaves), com a frase do dia em Cormorant
+    (`font-editorial`), a etiqueta "Próxima às HH:MM · pronta" e o botão Ver agenda.
+  - **Números em cartões:** ícone fino e número que conta até o valor. Minigráfico só no de conteúdos, com a série real
+    da produção por semana. Sem "+12%" inventado: a API não tem histórico de seguidores.
+  - **Agenda em linha do tempo**, com a próxima publicação em destaque e um fio cobre à esquerda.
+  - **"Precisa de você"** em linhas clicáveis, com ícone, seta e o total de ações.
+  - **Produção:** as barras crescem da base, e ao passar o mouse aparecem os valores da semana. Também mostra o total
+    produzido.
+  - **Etapas:** a rosca em tons de cobre (`color-mix` com o fundo do cartão) se desenha ao aparecer, e passar o mouse
+    destaca a etapa.
+  - **Canais:** cartões sobem 2 px no hover.
+  - **"O que melhorar":** cartão quente com ilustração.
+  - **Movimento** em `_components/movimento.tsx` (`Revelar`, `Contador`, `useApareceu`): uma entrada por bloco, só
+    `transform` e `opacity`, `--ease-out` (novo token em `globals.css`, junto com `--ease-in-out`), nada acima de
+    0,9 s, e tudo desligado com "reduzir movimento".
+  - **Skills novas no projeto** (MIT, de `emilkowalski/skills`, commit `cdc447a`): `animate`, `choreograph`,
+    `review-animations` e `find-animation-opportunities`. A `design-taste-frontend` (`leonxlnx/taste-skill`) foi
+    avaliada e recusada: é para sites de vitrine e instala um gancho que roda Node ao fim de cada resposta.

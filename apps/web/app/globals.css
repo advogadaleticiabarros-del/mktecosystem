@@ -120,6 +120,9 @@
 
 /* Cores fixas da marca: só logo e peças gráficas */
 :root {
+  /* Movimento (skills animate/choreograph): ease-out forte para entradas, ease-in-out para o que se move na tela */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --brand-noite: #1d1a22;
   --brand-cobre: #b4643a;
   --brand-areia: #e8dccb;

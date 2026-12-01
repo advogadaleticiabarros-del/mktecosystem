@@ -50,7 +50,7 @@ function Cartao({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-3 rounded-lg border border-line bg-surface-raised p-5 shadow-[var(--shadow-sm)]">
+    <div className="grid content-start gap-3 rounded-xl border border-line bg-surface-raised p-5 shadow-[var(--shadow-sm)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div className="flex items-center justify-between gap-2">
         <b className="flex items-center gap-2 font-display text-[15px] font-semibold leading-[22px]">
           <Icone className="size-[18px] text-ink-muted" strokeWidth={1.5} />
