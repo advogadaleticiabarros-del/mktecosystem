@@ -1662,3 +1662,18 @@ cada vez**.
     e prévia grande com "Usar este modelo" (carrossel com setas). Com peça já gerada, tocar no cartão abre a prévia
     em vez de redesenhar direto.
   - O aviso React #418 na Criação já existia antes (não é desta mudança).
+- **E-mails reorganizada (01/12/2026):** `apps/web/app/(app)/emails/page.tsx` em três blocos.
+  - **Criar:** quatro cartões.
+    - *Artigo para o blog:* `POST /criacao/pesquisar` (pesquisa com fontes, guardada como pauta) e depois
+      `POST /content/gerar {tipos: ["artigo"]}`, com link para revisar na Aprovação. Aprovado, vai para o blog e para a
+      newsletter.
+    - *Peça para o Instagram:* abre `/criacao?tema=&area=` (a Criação aceita esses parâmetros).
+    - *Newsletter da semana:* mostra quantos artigos aprovados ou publicados nos últimos 7 dias vão entrar e fica
+      desligada sem nenhum.
+    - *Boas-vindas.*
+  - **Campanhas:** abas Para revisar / Aprovados / Enviados, agrupadas em Newsletters e Sequência de boas-vindas, com
+    "Arquivar".
+  - **Contatos:** tabela (os 8 últimos, com "Ver todos").
+- **`/content/gerar` aceita `tipos`** (1 pedido de IA por tipo em vez de 8; tipo desconhecido → 422; o Jornal só sai
+  sem `tipos`). O material do prompt (`material_da_pauta`) agora inclui a base legal e os fatos com fonte da pesquisa
+  da Criação.

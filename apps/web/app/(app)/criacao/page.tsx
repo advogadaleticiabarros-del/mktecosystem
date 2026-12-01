@@ -100,7 +100,15 @@ export default function CriacaoPage() {
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
     chamar<Peca[]>("/criacao").then(setRecentes).catch(() => undefined);
-    const pautaId = new URLSearchParams(window.location.search).get("pauta");
+    const params = new URLSearchParams(window.location.search);
+    const pautaId = params.get("pauta");
+    // Atalho de outras telas (ex.: E-mails): /criacao?tema=...&area=... já preenche o assunto
+    const temaFora = params.get("tema");
+    if (!pautaId && temaFora) {
+      setTema(temaFora);
+      const areaFora = params.get("area");
+      if (areaFora) setArea(AREAS.find((x) => x === areaFora) ?? AREAS[0]);
+    }
     if (pautaId) {
       chamar<{ assunto: Assunto; pesquisa: Pesquisa; formatos: Formatos }>(`/criacao/assuntos/${pautaId}`)
         .then(({ assunto: a, pesquisa: pq, formatos: f }) => {

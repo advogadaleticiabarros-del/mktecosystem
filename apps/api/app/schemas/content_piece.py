@@ -21,6 +21,8 @@ TIPOS_CONTENT_PIECE = Literal["artigo", "carrossel", "legenda", "stories", "perg
 
 class GerarRequest(BaseModel):
     pauta_id: uuid.UUID
+    # None = todos os tipos (comportamento antigo); ["artigo"] = só o artigo do blog (1 pedido de IA)
+    tipos: list[str] | None = None
 
 
 class ContentPieceOut(BaseModel):

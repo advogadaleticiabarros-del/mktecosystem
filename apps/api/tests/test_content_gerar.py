@@ -226,3 +226,49 @@ def test_legendas_seguem_as_regras_de_legenda_do_instagram():
         assert "125 caracteres" in prompt, tipo
         assert "nicho" in prompt and "local" in prompt, tipo
         assert "nunca invente" in prompt.lower(), tipo
+
+
+@pytest.mark.anyio
+async def test_gerar_so_o_artigo_usa_a_pesquisa_guardada(client, db_session):
+    """E-mails → 'Artigo para o blog': só o artigo (1 pedido de IA), com base legal e fatos da pesquisa."""
+    tenant = Tenant(nome="Letícia", slug="leticia-artigo", nicho="juridico")
+    db_session.add(tenant)
+    await db_session.flush()
+    user = User(tenant_id=tenant.id, email="a@example.com", nome="A",
+                hashed_password=hash_password("senha"), role="owner")
+    pauta = Pauta(tenant_id=tenant.id, titulo="Atraso e justa causa", angulo="direitos", area="Trabalhista",
+                  origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="sugerida",
+                  conteudo_bruto="Atraso só vira justa causa se for repetido.",
+                  apuracao={"resumo": "Atraso só vira justa causa se for repetido.",
+                            "base_legal": [{"lei": "CLT, art. 482, e", "o_que_diz": "desídia"}],
+                            "fatos": [{"fato": "TST exige gradação de penas.", "url": "https://tst.jus.br/a"}]})
+    db_session.add_all([user, pauta])
+    await db_session.commit()
+
+    with patch("app.routers.content.get_ai_client") as mock_get_ai:
+        mock_ai = AsyncMock()
+        mock_ai.generate_json.side_effect = [FAKE_RESULTS_PADRAO["artigo"]]
+        mock_get_ai.return_value = mock_ai
+        response = await client.post("/content/gerar", json={"pauta_id": str(pauta.id), "tipos": ["artigo"]},
+                                      headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+
+    assert response.status_code == 200, response.text
+    assert [p["tipo"] for p in response.json()] == ["artigo"]
+    prompt = mock_ai.generate_json.call_args_list[0].args[0]
+    assert "CLT, art. 482, e" in prompt and "https://tst.jus.br/a" in prompt
+
+
+@pytest.mark.anyio
+async def test_gerar_recusa_tipo_desconhecido(client, db_session):
+    tenant = Tenant(nome="L", slug="leticia-tipo", nicho="juridico")
+    db_session.add(tenant)
+    await db_session.flush()
+    user = User(tenant_id=tenant.id, email="t@example.com", nome="T",
+                hashed_password=hash_password("senha"), role="owner")
+    pauta = Pauta(tenant_id=tenant.id, titulo="X", angulo="direitos", area="Y", origem="manual", fonte="manual",
+                  relevante_para_conteudo=True, status="sugerida")
+    db_session.add_all([user, pauta])
+    await db_session.commit()
+    response = await client.post("/content/gerar", json={"pauta_id": str(pauta.id), "tipos": ["podcast"]},
+                                  headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+    assert response.status_code == 422

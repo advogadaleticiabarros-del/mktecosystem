@@ -204,12 +204,34 @@ JORNAL_PROMPT = (
 RADAR_ORIGENS_MANCHETE = {"radar_juridico_manchete", "jornalista_manchete"}
 
 
+def material_da_pauta(pauta: Pauta) -> str:
+    """Material de apoio: o texto bruto e, se veio da pesquisa da Criação, a base legal e os fatos com fonte."""
+    partes = [pauta.conteudo_bruto] if pauta.conteudo_bruto else []
+    ap = pauta.apuracao if isinstance(pauta.apuracao, dict) else {}
+    leis = [f"- {b.get('lei')}: {b.get('o_que_diz', '')}" for b in ap.get("base_legal") or []
+            if isinstance(b, dict) and b.get("lei")]
+    fatos = [f"- {f.get('fato')} (fonte: {f.get('url', '')})" for f in ap.get("fatos") or []
+             if isinstance(f, dict) and f.get("fato")]
+    if leis:
+        partes.append("Base legal:\n" + "\n".join(leis))
+    if fatos:
+        partes.append("Fatos com fonte:\n" + "\n".join(fatos))
+    return "\n\n".join(partes)
+
+
 @router.post("/gerar", response_model=list[ContentPieceOut])
 async def gerar_conteudo(
     payload: GerarRequest,
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[ContentPiece]:
+    if payload.tipos is not None:
+        desconhecidos = [t for t in payload.tipos if t not in PROMPTS]
+        if desconhecidos or not payload.tipos:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Tipo de peça desconhecido: {', '.join(desconhecidos) or 'nenhum'}",
+            )
     ai_client = get_ai_client(await obter_chave(db, current_user.tenant_id, "openai"))
 
     pauta_result = await db.execute(
@@ -243,15 +265,18 @@ async def gerar_conteudo(
         )
 
     pieces = []
+    material = material_da_pauta(pauta)
     for tipo, template in PROMPTS.items():
+        if payload.tipos is not None and tipo not in payload.tipos:
+            continue
         prompt = template.format(
             titulo=pauta.titulo, angulo=pauta.angulo, area=pauta.area, voz=voz_block
         )
-        if pauta.conteudo_bruto:
+        if material:
             prompt += (
                 "\n\nMATERIAL JÁ PESQUISADO (use como fonte principal — não "
                 "invente decisão, número de processo, data ou tribunal além do "
-                "que está aqui):\n" + pauta.conteudo_bruto
+                "que está aqui):\n" + material
             )
         corpo = await ai_client.generate_json(_com_licoes(prompt))
         piece = ContentPiece(
@@ -265,7 +290,7 @@ async def gerar_conteudo(
         db.add(piece)
         pieces.append(piece)
 
-    if pauta.origem in RADAR_ORIGENS_MANCHETE and pauta.conteudo_bruto:
+    if payload.tipos is None and pauta.origem in RADAR_ORIGENS_MANCHETE and pauta.conteudo_bruto:
         prompt = JORNAL_PROMPT.format(
             titulo=pauta.titulo,
             angulo=pauta.angulo,
