@@ -1631,7 +1631,7 @@ cada vez**.
   Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.
-- **Planejamento → Criação (01/12/2026):** a pauta do Planejamento vira peça.
+- **Planejamento → Criação (01/12/2026, no ar na VPS desde `8f3c361`):** a pauta do Planejamento vira peça.
   - O botão **"Produzir conteúdo"** abre `/criacao?pauta=<id>` (antes ia para a Aprovação, que desde `ace6699` não gera
     nada, e a pauta ficava parada).
   - A Criação lê `GET /criacao/assuntos/{id}`: assunto, área e a apuração do Jornalista já viram a pesquisa (sem gastar

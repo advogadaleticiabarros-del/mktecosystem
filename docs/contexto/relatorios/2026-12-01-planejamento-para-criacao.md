@@ -25,3 +25,9 @@ computador (1440 px) e no celular (390 px): botão, chegada na Criação com a a
 - Opcional: produzir em lote todos os formatos sugeridos da pauta (pesa na cota grátis do Gemini, 20 pedidos/dia).
 - Gotcha já existente: com "reduzir movimento" ligado no aparelho, o `template.tsx` dá aviso de hidratação no modo
   de desenvolvimento (não aparece para quem usa normalmente).
+
+## Publicação (01/12/2026, 19h)
+- Backup do banco: `/root/orbit-backups/antes-planejamento-criacao-20261201-1900.sql.gz` (2,1 MB).
+- API reconstruída (`docker compose up -d --build api`); `/criacao/assuntos/{id}` responde 401 sem login, como deve.
+- Painel: `npm run build` + cópia para `/var/www/orbit-web`; cópia anterior em `/root/backup-orbit-web-20261201-1905`.
+- O site serve o build novo do Planejamento (`page-f4fc31d3dfcf5d0d.js`).
