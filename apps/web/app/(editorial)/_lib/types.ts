@@ -15,7 +15,8 @@ export type TipoContentPiece =
   | "pergunta"
   | "frase"
   | "estatico"
-  | "reels";
+  | "reels"
+  | "tiktok";
 
 export type CorpoCarrossel = { slides?: string[]; imagens?: string[]; legenda?: string };
 export type CorpoPergunta = { pergunta?: string; imagem?: string; legenda?: string };
@@ -55,7 +56,31 @@ export const TIPO_LABEL: Record<TipoContentPiece, string> = {
   frase: "Frase",
   estatico: "Estático",
   reels: "Reels",
+  tiktok: "TikTok",
 };
+
+export const STATUS_EDITORIAL: Record<string, { rotulo: string; tom?: "positivo" | "atencao" | "marca" }> = {
+  publicado: { rotulo: "Postado", tom: "positivo" },
+  aprovado: { rotulo: "Aprovado" },
+  rascunho: { rotulo: "Para aprovar", tom: "atencao" },
+  ajuste: { rotulo: "Alteração pedida", tom: "atencao" },
+  para_gravar: { rotulo: "Dra. grava", tom: "marca" },
+  para_editar: { rotulo: "Para editar" },
+};
+
+/** Imagem que representa a peça numa lista: a primeira arte, a capa do artigo ou a capa do Reels. */
+export function capaDaPeca(piece: ContentPieceEditorial): string | null {
+  const corpo = piece.corpo as Record<string, unknown>;
+  const imagens = imagensDaPeca(piece);
+  if (imagens[0]) return imagens[0];
+  if (typeof corpo.capa === "string" && corpo.capa) return corpo.capa;
+  return null;
+}
+
+export function videoDaPeca(piece: ContentPieceEditorial): string | null {
+  const v = (piece.corpo as Record<string, unknown>).video;
+  return typeof v === "string" && v ? v : null;
+}
 
 export function imagensDaPeca(piece: ContentPieceEditorial): string[] {
   const corpo = piece.corpo as Record<string, unknown>;

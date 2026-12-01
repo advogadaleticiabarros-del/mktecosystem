@@ -1592,10 +1592,20 @@ cada vez**.
   - Os gráficos compartilhados com Crescimento (`crescimento/_components/graficos.tsx`) passaram a usar cobre e ganharam
     `unidade`/`rotulo` (a dica dizia "contas" para tudo).
   - O LinkedIn importa `Secao`, `TextoComOab` e `ListaOab` daqui, então já herdou o visual novo.
+- **Editorial (celular da Dra., `/editorial`) refeito (01/12/2026)**, com duas formas de ver que a Jessica escolheu manter
+  ("gostei do B e do C"; propostas no artifact https://claude.ai/artifact/Vb3tzs7gdPymWiCwjAHK9E):
+  - **Dias:** faixa de dias e artes em grade;
+  - **Feed:** as peças de hoje e dos 7 próximos dias em sequência, com Copiar legenda e Aprovar;
+  - a troca fica no navegador (`editorial-vista`).
+  - Agrupa por dia de verdade (`_lib/agrupar.ts`, teste `agrupar.test.mts`): antes cada pauta virava um "dia", e eram 261
+    linhas em 45 dias. A tela busca todas as peças numa chamada (`listarTodasPecas`) em vez de uma por pauta.
+  - Os Reels mostram `corpo.capa` ou o primeiro quadro do vídeo.
+  - Saíram a barra de abas (com "Ajustes", que não fazia nada), `dia-card`, `dia-list`, `peca-card` e o tema dourado.
+    `/editorial/dia` leva para `/editorial`.
+  - O manifesto do app instalado passou a usar o nome e os ícones da Satelis.
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,
   Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
-  (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
-  `editorial.css` próprio).
+  (incluir a escolha de aparência).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.

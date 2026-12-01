@@ -1,15 +1,10 @@
-/* Editorial — usa os mesmos tokens do tema "dourado" do Orbit (globals.css),
-   fixado nesta tela via [data-theme="dourado"] no elemento raiz, pra manter
-   consistência visual com o resto do produto em vez de um sistema paralelo. */
+/* Editorial (celular da Dra.) no caderno Satelis. Usa os tokens de globals.css
+   (--surface, --ink, --line, --action…), em claro ou escuro conforme o aparelho. */
 
 .editorial-root {
-  --editorial-card-2: color-mix(in srgb, var(--card) 88%, var(--primary) 12%);
-  --editorial-success: #4ade80;
-
   min-height: 100dvh;
-  min-height: 100vh;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--surface);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -17,347 +12,188 @@
   box-sizing: border-box;
 }
 
-.editorial-root a {
-  color: inherit;
-  text-decoration: none;
-}
-
 .editorial-root button {
   font-family: inherit;
-}
-
-.editorial-scroll-area {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-}
-
-@media (min-width: 900px) {
-  .editorial-scroll-area {
-    padding-bottom: 32px;
-    max-width: 1040px;
-    margin: 0 auto;
-  }
-}
-
-.editorial-nav-bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
-  background: color-mix(in srgb, var(--background) 82%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-}
-
-@media (min-width: 900px) {
-  .editorial-nav-bar {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding-top: 32px;
-    padding-left: 0;
-    padding-right: 0;
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-bottom: none;
-    position: static;
-  }
-}
-
-.editorial-nav-title {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.editorial-nav-subtitle {
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--muted-foreground);
-}
-
-.editorial-tab-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: flex;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--border);
-}
-
-@media (min-width: 900px) {
-  .editorial-tab-bar {
-    display: none;
-  }
-}
-
-.editorial-tab-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 0 2px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--muted-foreground);
-  background: none;
-  border: none;
-}
-
-.editorial-tab-item[data-active="true"] {
-  color: var(--primary);
-}
-
-.editorial-list-section {
-  margin: 0 20px 24px;
-}
-
-@media (min-width: 900px) {
-  .editorial-list-section {
-    margin: 0 0 28px;
-  }
-}
-
-.editorial-list-header {
-  padding: 0 4px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted-foreground);
-}
-
-.editorial-card-group {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--border);
-}
-
-@media (min-width: 900px) {
-  .editorial-card-group {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
-
-  .editorial-card-row {
-    border-bottom: none !important;
-    box-shadow: 0 0 0 1px var(--border);
-  }
-}
-
-.editorial-card-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
-  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.editorial-card-row:last-child {
-  border-bottom: none;
-}
-
-.editorial-card-row[data-pressable="true"] {
   cursor: pointer;
 }
 
-.editorial-card-row[data-pressable="true"]:hover {
-  background: var(--accent);
+/* Cabeçalho */
+.editorial-cab {
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--surface);
+}
+.editorial-cab-dentro {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .editorial-cab {
+    padding-top: 32px;
+  }
 }
 
-.editorial-card-row[data-pressable="true"]:active {
-  background: var(--editorial-card-2);
-  transform: scale(0.995);
+.editorial-conteudo {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.editorial-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+/* Faixa de dias: rola de lado, sem barra */
+.editorial-faixa {
+  top: env(safe-area-inset-top, 0px);
+  scrollbar-width: none;
+}
+.editorial-faixa::-webkit-scrollbar {
+  display: none;
 }
 
-.editorial-badge[data-tone="progress"] {
-  background: var(--accent);
-  color: var(--primary);
-}
-
-.editorial-badge[data-tone="done"] {
-  background: color-mix(in srgb, var(--editorial-success) 18%, transparent);
-  color: var(--editorial-success);
-}
-
-.editorial-badge[data-tone="pending"] {
-  background: var(--secondary);
-  color: var(--muted-foreground);
-}
-
-.editorial-empty {
+.editorial-vazio {
+  margin: 0;
   padding: 64px 24px;
   text-align: center;
-  color: var(--muted-foreground);
+  color: var(--ink-muted);
+  display: grid;
 }
 
+/* Folha da peça: sobe de baixo no celular, centralizada no computador */
 .editorial-sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--brand-noite) 45%, transparent);
   display: flex;
   align-items: flex-end;
-  animation: editorial-fade-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: editorial-aparece 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-
 @media (min-width: 900px) {
   .editorial-sheet-backdrop {
     align-items: center;
     justify-content: center;
   }
 }
-
-@keyframes editorial-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes editorial-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
 .editorial-sheet {
   width: 100%;
   max-height: 92dvh;
-  background: var(--card);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-raised);
+  border-radius: 16px 16px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--border);
-  animation: editorial-slide-up 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: var(--shadow-md);
+  animation: editorial-sobe 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-
 @media (min-width: 900px) {
   .editorial-sheet {
     width: 480px;
     max-height: 88dvh;
-    border-radius: var(--radius-xl);
+    border-radius: 14px;
   }
 }
-
-@keyframes editorial-slide-up {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+@keyframes editorial-sobe {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
-
 .editorial-sheet-handle {
   width: 36px;
-  height: 5px;
+  height: 4px;
   border-radius: 999px;
-  background: var(--border);
-  margin: 10px auto 4px;
+  background: var(--line-strong);
+  margin: 8px auto 0;
 }
-
 @media (min-width: 900px) {
   .editorial-sheet-handle {
     display: none;
   }
 }
-
+.editorial-sheet-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
 .editorial-sheet-scroll {
   overflow-y: auto;
-  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Arte e carrossel */
 .editorial-image-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   overflow: hidden;
-  background: var(--secondary);
+  background: var(--surface-sunken);
   display: flex;
 }
-
 .editorial-image-frame img {
   width: 100%;
   height: 100%;
-  /* contain: a arte aparece inteira, com as faixas douradas de topo e rodapé */
+  /* contain: a arte aparece inteira, com as faixas de topo e rodapé */
   object-fit: contain;
   scroll-snap-align: start;
   flex: 0 0 100%;
 }
-
 .editorial-image-frame[data-carousel="true"] {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  /* Sem barra de rolagem: ela roubava altura e cortava topo e rodapé da arte. */
   scrollbar-width: none;
 }
-
 .editorial-image-frame[data-carousel="true"]::-webkit-scrollbar {
   display: none;
 }
-
 .editorial-dots {
   display: flex;
   justify-content: center;
   gap: 6px;
   margin-top: 10px;
 }
-
 .editorial-dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--line-strong);
+  transition: width 150ms;
 }
-
 .editorial-dot[data-active="true"] {
-  background: var(--primary);
+  background: var(--ink);
   width: 16px;
 }
 
+/* Campos e botões */
 .editorial-textarea {
   width: 100%;
-  min-height: 160px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--secondary);
-  color: var(--foreground);
-  font-size: 15px;
-  line-height: 1.5;
+  min-height: 150px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: 400 15px/22px var(--font-sans), system-ui, sans-serif;
   resize: vertical;
+  transition: border-color 150ms, box-shadow 150ms;
 }
-
 .editorial-textarea:focus {
   outline: none;
-  border-color: var(--primary);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--cobre-suave);
 }
 
 .editorial-action-row {
   display: flex;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .editorial-button {
@@ -366,57 +202,58 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
-  border: none;
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font: 500 14px/1 var(--font-sans), system-ui, sans-serif;
+  text-decoration: none;
+  transition: background-color 150ms, border-color 150ms, transform 100ms;
 }
-
 .editorial-button:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
-
+.editorial-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .editorial-button[data-variant="primary"] {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--action);
+  color: var(--on-action);
 }
-
 .editorial-button[data-variant="primary"]:hover {
-  background: color-mix(in srgb, var(--primary) 88%, black);
+  background: var(--action-hover);
 }
-
 .editorial-button[data-variant="secondary"] {
-  background: var(--secondary);
-  color: var(--foreground);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
-
 .editorial-button[data-variant="secondary"]:hover {
-  background: var(--accent);
+  background: var(--surface-sunken);
 }
-
 .editorial-button[data-variant="success"] {
-  background: var(--editorial-success);
-  color: #05210c;
+  background: var(--positivo-soft);
+  color: var(--positivo);
 }
-
 .editorial-button[disabled] {
-  opacity: 0.5;
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .editorial-status-line {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 12px;
-  color: var(--muted-foreground);
+  line-height: 16px;
+  color: var(--ink-muted);
   min-height: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .editorial-sheet-backdrop,
   .editorial-sheet,
-  .editorial-card-row,
-  .editorial-button {
+  .editorial-button,
+  .editorial-dot {
     animation: none !important;
     transition: none !important;
   }

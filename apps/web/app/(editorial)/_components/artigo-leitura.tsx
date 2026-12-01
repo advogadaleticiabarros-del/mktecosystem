@@ -13,7 +13,7 @@ export function ArtigoLeitura({ html, titulo }: { html: string; titulo?: string 
   return (
     <div>
       {titulo && (
-        <div style={{ fontSize: 19, fontWeight: 700, marginTop: 12, marginBottom: 8 }}>
+        <div className="font-display" style={{ fontSize: 17, fontWeight: 600, lineHeight: "24px", marginTop: 16, marginBottom: 8 }}>
           {titulo}
         </div>
       )}

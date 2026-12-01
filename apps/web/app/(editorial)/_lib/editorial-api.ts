@@ -16,6 +16,13 @@ export async function listarPecas(pautaId: string): Promise<ContentPieceEditoria
   return resp.json();
 }
 
+/** Todas as peças da conta numa chamada só (antes era uma chamada por pauta). */
+export async function listarTodasPecas(): Promise<ContentPieceEditorial[]> {
+  const resp = await apiFetch(`/content`);
+  if (!resp.ok) throw new Error("Não foi possível carregar as peças");
+  return resp.json();
+}
+
 export async function atualizarPeca(
   pieceId: string,
   payload: { corpo?: Record<string, unknown>; status?: string },

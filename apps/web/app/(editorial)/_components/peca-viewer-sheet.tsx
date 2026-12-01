@@ -9,15 +9,20 @@ import { ArtigoLeitura } from "./artigo-leitura";
 import { ImageCarousel } from "./image-carousel";
 import { LegendaEditor } from "./legenda-editor";
 import { StatusToggle } from "./status-toggle";
+import { EtiquetaStatus } from "./peca-midia";
 
 const TIPOS_COM_PRIMEIRO_COMENTARIO = ["carrossel", "frase", "pergunta", "estatico", "reels"];
 
 export function PecaViewerSheet({
   peca,
+  titulo,
+  quando,
   onFechar,
   onAtualizar,
 }: {
   peca: ContentPieceEditorial;
+  titulo?: string;
+  quando?: string;
   onFechar: () => void;
   onAtualizar: (peca: ContentPieceEditorial) => void;
 }) {
@@ -54,33 +59,18 @@ export function PecaViewerSheet({
 
   return (
     <div className="editorial-sheet-backdrop" onClick={onFechar}>
-      <div className="editorial-sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="editorial-sheet" role="dialog" aria-modal="true" aria-label={titulo ?? TIPO_LABEL[peca.tipo]} onClick={(e) => e.stopPropagation()}>
         <div className="editorial-sheet-handle" />
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "4px 16px 8px",
-          }}
-        >
-          <div style={{ fontSize: 17, fontWeight: 700 }}>{TIPO_LABEL[peca.tipo]}</div>
-          <button
-            type="button"
-            onClick={onFechar}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              background: "var(--editorial-card-2)",
-              border: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--foreground)",
-            }}
-            aria-label="Fechar"
-          >
+        <div className="editorial-sheet-cab">
+          <div className="grid min-w-0 gap-1">
+            <h2 className="font-display text-[17px] font-semibold leading-6">{titulo ?? TIPO_LABEL[peca.tipo]}</h2>
+            <p className="m-0 text-xs text-ink-muted">
+              {TIPO_LABEL[peca.tipo] ?? peca.tipo}
+              {quando && ` · ${quando}`}
+            </p>
+            <EtiquetaStatus status={peca.status} />
+          </div>
+          <button type="button" onClick={onFechar} className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-sunken text-ink" aria-label="Fechar">
             <X size={16} />
           </button>
         </div>
@@ -93,7 +83,7 @@ export function PecaViewerSheet({
                 controls
                 playsInline
                 preload="metadata"
-                style={{ width: "100%", maxHeight: "70vh", borderRadius: 14, background: "#000", aspectRatio: "9 / 16" }}
+                style={{ width: "100%", maxHeight: "70vh", borderRadius: 10, background: "var(--brand-noite)", aspectRatio: "9 / 16" }}
               />
               <div className="editorial-action-row">
                 <a className="editorial-button" data-variant="secondary" href={midia.url} download>
@@ -118,7 +108,7 @@ export function PecaViewerSheet({
               </div>
             </>
           ) : (
-            <div className="editorial-empty" style={{ padding: "24px 0" }}>
+            <div className="editorial-vazio" style={{ padding: "24px 0" }}>
               Sem imagem gerada para esta peça ainda.
             </div>
           )}
@@ -128,12 +118,15 @@ export function PecaViewerSheet({
           {ehArtigo ? (
             <ArtigoLeitura html={corpoArtigo?.html ?? ""} titulo={corpoArtigo?.titulo} />
           ) : (
-            <LegendaEditor legendaInicial={legendaAtual} onSalvar={salvarLegenda} />
+            <div style={{ marginTop: 16 }}>
+              <div className="text-[13px] font-medium">Legenda</div>
+              <LegendaEditor legendaInicial={legendaAtual} onSalvar={salvarLegenda} />
+            </div>
           )}
 
           {temPrimeiroComentario && (
             <div style={{ marginTop: 16 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, padding: "0 0 6px" }}>Primeiro comentário</div>
+              <div className="text-[13px] font-medium">Primeiro comentário</div>
               <LegendaEditor
                 legendaInicial={primeiroComentario}
                 onSalvar={salvarPrimeiroComentario}
