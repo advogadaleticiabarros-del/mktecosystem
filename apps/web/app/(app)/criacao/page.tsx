@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { BotaoBaixar, Programar } from "./programar";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
 type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; formato?: string; paginas?: number; tipo_peca?: string; usa_foto: boolean; campos: Campo[] };
@@ -79,6 +80,7 @@ export default function CriacaoPage() {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aprovada, setAprovada] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
@@ -91,7 +93,7 @@ export default function CriacaoPage() {
   }
 
   function abrir(p: Peca) {
-    setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado");
+    setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado"); setAviso(null);
     if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
   }
 
@@ -130,13 +132,14 @@ export default function CriacaoPage() {
     if (p) setPeca({ ...peca, fotos: p.fotos });
   }
 
-  async function aprovar() {
-    if (!peca) return;
+  async function aprovar(): Promise<boolean> {
+    if (!peca) return false;
     const ok = await rodar("aprovar", async () => {
       await chamar(`/criacao/${peca.id}/redesenhar`, { method: "POST", body: JSON.stringify({ textos }) });
       return chamar(`/content/${peca.id}`, { method: "PATCH", body: JSON.stringify({ status: "aprovado" }) });
     });
     if (ok) setAprovada(true);
+    return !!ok;
   }
 
   const estilo = estilos.find((e) => e.id === (peca?.corpo.estilo ?? estiloId));
@@ -311,22 +314,26 @@ export default function CriacaoPage() {
                 </div>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                <BotaoBaixar id={peca.id} onErro={setErro} />
                 {estilo?.tipo_peca === "capa_reels" ? (
-                  <>
-                    <a href={peca.corpo.imagem} target="_blank" rel="noreferrer" download
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Baixar a capa</a>
-                    <span className="text-xs text-muted-foreground">A capa não vai sozinha para o feed: use como capa do Reels na hora de publicar o vídeo.</span>
-                  </>
+                  <span className="text-xs text-muted-foreground">A capa não vai sozinha para o feed: baixe e use como capa do Reels na hora de publicar o vídeo.</span>
                 ) : aprovada ? (
-                  <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça entrou na grade do Instagram (veja no Calendário).</p>
+                  <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça está na grade do Instagram (veja no Calendário).</p>
+                ) : estilo?.tipo_peca === "story" ? (
+                  <Button onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="aprovar" /><Check /> Aprovar</Button>
                 ) : (
                   <>
-                    <Button onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="aprovar" /><Check /> Aprovar e agendar</Button>
+                    <Button variant="ghost" onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0} title="Vai para o primeiro dia sem post do feed">
+                      <Carregando de="aprovar" />Aprovar no próximo dia livre</Button>
                     {bloqueios.length > 0 && <span className="text-xs text-destructive">Corrija o que bloqueia antes de aprovar.</span>}
                   </>
                 )}
-                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); }}>Nova peça</Button>
+                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); }}>Nova peça</Button>
               </div>
+              {aviso && <p className="mt-2 flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> {aviso}</p>}
+              {(estilo?.tipo_peca === "estatico" || estilo?.tipo_peca === "carrossel") && bloqueios.length === 0 && (
+                <Programar peca={{ id: peca.id, rotulo: "", aprovada }} aprovarDepois={aprovar} onPronto={setAviso} />
+              )}
             </Card>
           ) : (
             <Card className="flex min-h-[320px] items-center justify-center p-5 text-center text-sm text-muted-foreground hover:translate-y-0">

@@ -12,6 +12,7 @@ from app.routers import (
     calendario,
     content,
     criacao,
+    producao,
     dashboard,
     desempenho,
     email,
@@ -72,6 +73,7 @@ app.include_router(tiktok.router)
 app.include_router(desempenho.router)
 app.include_router(ferramentas.router)
 app.include_router(criacao.router)
+app.include_router(producao.router)
 
 
 @app.get("/health")

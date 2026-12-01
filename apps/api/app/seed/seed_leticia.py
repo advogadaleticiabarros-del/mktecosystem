@@ -79,7 +79,17 @@ REGRAS_COMPLIANCE = {
     ],
 }
 
-CANAIS = {"blog": True, "instagram": "@adv.leticiabarros2"}
+# Grade semanal do feed (docs/EDITORIAL_DO_FEED.md, 11/11/2026): o "previsto" de cada dia na escolha de data da Criação.
+GRADE_SEMANAL = {
+    "seg": {"12:00": "Carrossel", "19:00": "Reels Mito ou Lei"},
+    "ter": {"12:00": "Manchete", "19:00": "Reels Flagrante"},
+    "qua": {"12:00": "Carrossel", "19:00": "Reels Mito ou Lei"},
+    "qui": {"12:00": "Pergunta clara", "19:00": "Frase em papel claro"},
+    "sex": {"12:00": "Manchete ou pergunta clara", "19:00": "Reels Flagrante"},
+    "sáb": {"12:00": "Peça de marca", "19:00": "Reels Mito ou Lei"},
+    "dom": {"12:00": "Frase em papel claro", "15:30": "Reels da Dra."},
+}
+CANAIS = {"blog": True, "instagram": "@adv.leticiabarros2", "grade_semanal": GRADE_SEMANAL}
 
 
 async def seed_leticia() -> None:

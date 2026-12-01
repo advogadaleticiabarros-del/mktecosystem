@@ -1477,6 +1477,10 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
 - **Carrossel pelo Claude (01/12/2026):** `/criacao/montar` aceita `fotos_extras` (miolo, guardadas em
   `fotos_opcoes` para os ajustes) e o MCP `orbit_criar_peca` tem `fotos_miolo` e mostra todas as páginas numa
   prancha numerada. Relatório `docs/contexto/relatorios/2026-12-01-carrossel-pelo-claude.md`.
+- **Data escolhida vendo o editorial + baixar (01/12/2026):** `services/editorial.py` + `routers/producao.py` +
+  `criacao/programar.tsx`. Dia ocupado: a Jessica decide na hora ("substituir" guarda a antiga com `corpo.sem_data`,
+  sem apagar; "junto" = outro horário no mesmo dia). Previsto de cada dia vem de `TenantConfig.canais.grade_semanal`.
+  Download = .zip (páginas + textos.txt). Relatório `docs/contexto/relatorios/2026-12-01-editorial-e-baixar.md`.
 - **Acervo oficial na Criação (01/12/2026):** a Jessica marcou num Artifact ("Acervo de estilos do feed",
   https://claude.ai/artifact/CNakWacZ7oWrw5jjrFNg6y) os estilos oficiais e pediu "todos os estilos no órbit ... com
   excelência". A Criação passou a 74 estilos em 11 famílias. Cada modelo foi portado do gerador original de
