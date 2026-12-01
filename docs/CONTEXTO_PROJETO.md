@@ -1631,3 +1631,15 @@ cada vez**.
   Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.
+- **Planejamento → Criação (01/12/2026):** a pauta do Planejamento vira peça.
+  - O botão **"Produzir conteúdo"** abre `/criacao?pauta=<id>` (antes ia para a Aprovação, que desde `ace6699` não gera
+    nada, e a pauta ficava parada).
+  - A Criação lê `GET /criacao/assuntos/{id}`: assunto, área e a apuração do Jornalista já viram a pesquisa (sem gastar
+    IA). O rascunho vai com `pauta_id`, a peça fica ligada à pauta e a pauta passa a "Em produção".
+  - A rota agora devolve também `formatos` (pergunta/frase/carrossel sugeridos pelo Jornalista). A tela mostra os três
+    e escolhe o estilo: pergunta → `manchete_papel`, frase → `feed_frase`, carrossel → `car_v2`.
+  - No Planejamento, cada pauta mostra quantas peças já saíram dela e quantas foram aprovadas, com link para
+    `/aprovacao?pautaId=`. "Nova peça" na Criação vira "Outra peça desta pauta".
+  - Junto foram para o git as rotas `/criacao/assuntos` e `/criacao/pesquisar` guardando a pesquisa como pauta
+    (estavam prontas e testadas, sem commit).
+  - Pendente, se ela quiser: produzir em lote todos os formatos sugeridos (pesa na cota grátis do Gemini).

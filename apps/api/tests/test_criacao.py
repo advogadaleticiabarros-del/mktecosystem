@@ -214,6 +214,55 @@ async def test_montar_guarda_texto_de_fora_sem_chamar_ia(client, logado, tmp_pat
 
 
 @pytest.mark.anyio
+async def test_assuntos_do_planejamento_e_pesquisados_viram_post(client, db_session, logado, tmp_path):
+    from sqlalchemy import select
+
+    from app.models.pauta import Pauta
+
+    tenant_id = (await db_session.execute(select(Tenant.id))).scalar_one()
+    jornalista = Pauta(tenant_id=tenant_id, titulo="Nova regra da escala 5x2", angulo="direitos", area="Trabalhista",
+                       origem="jornalista", fonte="TST", relevante_para_conteudo=True, status="sugerida",
+                       apuracao={"gancho": "Decreto assinado.", "fatos": "Vale em 2027.",
+                                 "fontes": [{"nome": "TST", "url": "https://tst.jus.br/x"}],
+                                 "verificacao": {"nivel": "oficial"},
+                                 "formatos": {"pergunta": "A escala 5x2 já vale?", "frase": "Descanso é direito."}})
+    descartada = Pauta(tenant_id=tenant_id, titulo="Velha", angulo="direitos", area="X", origem="manual",
+                       fonte="m", relevante_para_conteudo=True, status="descartada")
+    db_session.add_all([jornalista, descartada])
+    await db_session.commit()
+
+    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA])
+    app.dependency_overrides[get_estudio] = lambda: Estudio(ia, BuscadorFalso(), FotosFalsas(), DesenhistaFalso(),
+                                                            tmp_path, "https://api/media")
+    plan = (await client.get("/criacao/assuntos?grupo=planejamento", headers=logado)).json()
+    assert [a["titulo"] for a in plan] == ["Nova regra da escala 5x2"] and plan[0]["rotulo"] == "Jornalista"
+
+    detalhe = (await client.get(f"/criacao/assuntos/{plan[0]['id']}", headers=logado)).json()
+    assert detalhe["pesquisa"]["resumo"] == "Decreto assinado. Vale em 2027."
+    assert detalhe["pesquisa"]["fontes"][0] == {"titulo": "TST", "url": "https://tst.jus.br/x", "trecho": ""}
+    # formatos sugeridos pelo Jornalista seguem para a Criação (ela propõe o estilo de cada um)
+    assert detalhe["formatos"] == {"pergunta": "A escala 5x2 já vale?", "frase": "Descanso é direito."}
+
+    # gerar a partir da pauta do Planejamento: não pesquisa de novo e liga a peça à pauta
+    r = await client.post("/criacao/rascunho", headers=logado, json={
+        "tema": "Nova regra da escala 5x2", "estilo": "palavra_de_ouro", "pauta_id": plan[0]["id"]})
+    assert r.status_code == 201, r.text
+    assert len(ia.prompts) == 1 and "Decreto assinado" in ia.prompts[0]  # só a escrita chamou a IA
+    await db_session.refresh(jornalista)
+    assert jornalista.status == "em_producao"
+    plan = (await client.get("/criacao/assuntos?grupo=planejamento", headers=logado)).json()
+    assert plan[0]["pecas"] == 1
+
+    # pesquisa feita na Criação fica guardada em "pesquisados"
+    ia.respostas = [PESQUISA_IA]
+    p = (await client.post("/criacao/pesquisar", headers=logado, json={"tema": "Atraso e justa causa"})).json()
+    pesq = (await client.get("/criacao/assuntos?grupo=pesquisados&busca=atraso", headers=logado)).json()
+    assert [a["id"] for a in pesq] == [p["pauta_id"]]
+    reaberta = (await client.get(f"/criacao/assuntos/{p['pauta_id']}", headers=logado)).json()["pesquisa"]
+    assert reaberta["resumo"] == "Justa causa é falta grave." and reaberta["fontes"][0]["url"].startswith("https://planalto")
+
+
+@pytest.mark.anyio
 async def test_rota_recusa_estilo_desconhecido(client, logado, tmp_path):
     app.dependency_overrides[get_estudio] = lambda: Estudio(IAFalsa([]), None, None, DesenhistaFalso(),
                                                             tmp_path, "https://api/media")

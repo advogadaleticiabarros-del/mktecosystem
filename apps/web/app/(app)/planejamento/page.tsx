@@ -15,8 +15,10 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -217,6 +219,20 @@ function Detalhe({
 }) {
   const a = pauta.apuracao;
   const formatos = a?.formatos ?? {};
+  // Quantas peças já saíram desta pauta (rascunho, ajuste ou aprovada)
+  const [pecas, setPecas] = useState<{ status: string }[] | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    setPecas(null);
+    apiFetch(`/content?pauta_id=${pauta.id}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((l: { status: string }[]) => vivo && setPecas(l))
+      .catch(() => vivo && setPecas([]));
+    return () => {
+      vivo = false;
+    };
+  }, [pauta.id]);
+  const aprovadas = pecas?.filter((p) => p.status === "aprovado" || p.status === "publicado").length ?? 0;
   return (
     <Card className="gap-0 p-0 hover:translate-y-0">
       <div className="border-b p-6">
@@ -307,8 +323,18 @@ function Detalhe({
 
       <div className="flex flex-wrap items-center gap-2 border-t bg-accent/40 p-4">
         <Button onClick={onGerar}>
-          {pauta.status === "em_producao" ? "Revisar conteúdo" : "Aprovar pauta e revisar"} <ArrowRight className="h-4 w-4" />
+          <Sparkles className="h-4 w-4" /> {pecas?.length ? "Produzir outra peça" : "Produzir conteúdo"}
         </Button>
+        {!!pecas?.length && (
+          <Link
+            href={`/aprovacao?pautaId=${pauta.id}`}
+            className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-primary hover:bg-primary/10"
+          >
+            {pecas.length} {pecas.length === 1 ? "peça" : "peças"}
+            {aprovadas > 0 && <span className="text-muted-foreground">· {aprovadas} aprovada{aprovadas > 1 ? "s" : ""}</span>}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
         {pauta.status !== "guardada" && (
           <Button variant="ghost" size="sm" onClick={() => onStatus("guardada")}>
             <Archive className="h-4 w-4" /> Guardar para depois
@@ -422,7 +448,7 @@ export default function PlanejamentoPage() {
 
   async function gerar(p: Pauta) {
     if (p.status === "sugerida" || p.status === "guardada") await mudarStatus(p.id, "aprovada");
-    router.push(`/aprovacao?pautaId=${p.id}`);
+    router.push(`/criacao?pauta=${p.id}`);
   }
 
   const contagem = useMemo(() => {

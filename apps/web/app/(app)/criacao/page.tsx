@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, Loader2, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Check, Loader2, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,15 @@ type Peca = {
   };
   fotos: Foto[];
 };
+
+type Assunto = { id: string; titulo: string; area: string; rotulo: string; status: string };
+type Formatos = { pergunta?: string; frase?: string; carrossel?: string };
+/** Estilo que cada formato sugerido pelo Jornalista usa (feed claro; carrossel no modelo oficial). */
+const ESTILO_DO_FORMATO: { chave: keyof Formatos; rotulo: string; estilo: string }[] = [
+  { chave: "pergunta", rotulo: "Pergunta", estilo: "manchete_papel" },
+  { chave: "frase", rotulo: "Frase", estilo: "feed_frase" },
+  { chave: "carrossel", rotulo: "Carrossel", estilo: "car_v2" },
+];
 
 const AREAS = ["Direito Trabalhista", "Direito Previdenciário", "Direito de Família", "Direito Constitucional", "Direito Empresarial"];
 const FOCOS = [{ v: "50% 15%", r: "Topo" }, { v: "50% 40%", r: "Centro" }, { v: "50% 80%", r: "Base" }];
@@ -81,10 +91,27 @@ export default function CriacaoPage() {
   const [erro, setErro] = useState<string | null>(null);
   const [aprovada, setAprovada] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  // Pauta vinda do Planejamento (/criacao?pauta=<id>): a peça fica ligada a ela
+  const [assunto, setAssunto] = useState<Assunto | null>(null);
+  const [formatos, setFormatos] = useState<Formatos>({});
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
     chamar<Peca[]>("/criacao").then(setRecentes).catch(() => undefined);
+    const pautaId = new URLSearchParams(window.location.search).get("pauta");
+    if (pautaId) {
+      chamar<{ assunto: Assunto; pesquisa: Pesquisa; formatos: Formatos }>(`/criacao/assuntos/${pautaId}`)
+        .then(({ assunto: a, pesquisa: pq, formatos: f }) => {
+          setAssunto(a); setTema(a.titulo); setPesquisa(pq); setFormatos(f ?? {});
+          const chave = a.area.toLowerCase().replace(/^direito (de |do |da )?/, "").slice(0, 5);
+          const daLista = chave ? AREAS.find((x) => x.toLowerCase().includes(chave)) : undefined;
+          if (daLista) setArea(daLista);
+          else if (a.area) setArea(a.area);
+          const primeiro = ESTILO_DO_FORMATO.find((x) => f?.[x.chave]);
+          if (primeiro) setEstiloId(primeiro.estilo);
+        })
+        .catch((e) => setErro(e.message));
+    }
   }, []);
 
   async function rodar<T>(rotulo: string, f: () => Promise<T>): Promise<T | undefined> {
@@ -107,7 +134,7 @@ export default function CriacaoPage() {
 
   async function gerar() {
     const p = await rodar("gerar", () => chamar<Peca>("/criacao/rascunho", {
-      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa }),
+      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id }),
     }));
     if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
   }
@@ -152,12 +179,26 @@ export default function CriacaoPage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="space-y-4">
           <Passo n={1} titulo="Assunto">
+            {assunto && (
+              <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                  <Newspaper className="h-3.5 w-3.5" /> Pauta do Planejamento · {assunto.rotulo}
+                </p>
+                <p className="mt-1 font-medium">{assunto.titulo}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  A apuração já está abaixo, sem gastar pesquisa nova. Cada peça gerada aqui fica ligada a esta pauta.
+                </p>
+                <Link href="/planejamento" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                  <ArrowLeft className="h-3 w-3" /> Voltar ao Planejamento
+                </Link>
+              </div>
+            )}
             <form onSubmit={pesquisar} className="space-y-2">
               <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ex.: assédio moral na festa da firma" />
               <div className="flex flex-wrap gap-2">
                 <select value={area} onChange={(e) => setArea(e.target.value)}
                   className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
-                  {AREAS.map((a) => <option key={a}>{a}</option>)}
+                  {(AREAS.includes(area) ? AREAS : [area, ...AREAS]).map((a) => <option key={a}>{a}</option>)}
                 </select>
                 <Button type="submit" disabled={!!ocupado || tema.trim().length < 3}>
                   {ocupado === "pesquisar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search />} Pesquisar
@@ -203,7 +244,7 @@ export default function CriacaoPage() {
                 ))}
                 {pesquisa.cuidados.length > 0 && <p className="text-muted-foreground">Cuidado: {pesquisa.cuidados.join(" ")}</p>}
                 {pesquisa.fontes.length > 0 && (
-                  <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} fontes consultadas</summary>
+                  <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} {pesquisa.fontes.length === 1 ? "fonte consultada" : "fontes consultadas"}</summary>
                     <ul className="mt-1 space-y-1">{pesquisa.fontes.map((f) => (
                       <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a>{f.oficial && <span className="ml-1 text-xs text-emerald-700">oficial</span>}{f.data && <span className="ml-1 text-xs text-muted-foreground">{f.data}</span>}</li>))}</ul>
                   </details>
@@ -213,6 +254,21 @@ export default function CriacaoPage() {
           </Passo>
 
           <Passo n={2} titulo="Estilo" apagado={!pesquisa && !peca}>
+            {!peca && ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
+              <div className="mb-3">
+                <p className="mb-1.5 text-xs font-medium text-muted-foreground">O Jornalista sugeriu (toque para usar o estilo):</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {ESTILO_DO_FORMATO.filter((x) => formatos[x.chave]).map((x) => (
+                    <button key={x.chave} type="button" onClick={() => setEstiloId(x.estilo)} disabled={!!ocupado}
+                      className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
+                        estiloId === x.estilo ? "border-primary bg-primary/5" : "border-border")}>
+                      <span className="text-[11px] font-medium text-muted-foreground">{x.rotulo}</span>
+                      <p className="mt-1 text-sm leading-snug">{formatos[x.chave]}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="space-y-2">
               {familias(estilos).map(([familia, lista]) => {
                 const atual = peca?.corpo.estilo ?? estiloId;
@@ -328,7 +384,8 @@ export default function CriacaoPage() {
                     {bloqueios.length > 0 && <span className="text-xs text-destructive">Corrija o que bloqueia antes de aprovar.</span>}
                   </>
                 )}
-                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); }}>Nova peça</Button>
+                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); }}>
+                  {assunto ? "Outra peça desta pauta" : "Nova peça"}</Button>
               </div>
               {aviso && <p className="mt-2 flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> {aviso}</p>}
               {(estilo?.tipo_peca === "estatico" || estilo?.tipo_peca === "carrossel") && bloqueios.length === 0 && (

@@ -59,6 +59,7 @@ class PesquisarIn(BaseModel):
 class RascunhoIn(PesquisarIn):
     estilo: str
     pesquisa: dict | None = None
+    pauta_id: uuid.UUID | None = None  # assunto escolhido (Planejamento ou pesquisado): a peça fica ligada a ele
 
 
 class RedesenharIn(BaseModel):
@@ -171,9 +172,73 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     return _saida(peca)
 
 
+ROTULO_ORIGEM = {"criacao": "Pesquisado aqui", "jornalista": "Jornalista", "jornalista_manchete": "Jornalista",
+                 "radar_juridico": "Radar Jurídico", "referencia_instagram": "Referência", "manual": "Manual",
+                 "search_console": "Google"}
+
+
+def pesquisa_da_pauta(pauta: Pauta) -> dict:
+    """A pesquisa de uma pauta no formato da Criação, venha ela da Criação, do Jornalista ou do Radar."""
+    ap = pauta.apuracao or {}
+    if "resumo" in ap:  # pesquisa feita na Criação
+        return {**ap, "tema": ap.get("tema") or pauta.titulo}
+    resumo = " ".join(p for p in (ap.get("gancho"), ap.get("fatos"), ap.get("o_que_muda")) if p)
+    fontes = [{"titulo": f.get("titulo") or f.get("nome", ""), "url": f.get("url", ""), "trecho": ""}
+              for f in ap.get("fontes") or [] if isinstance(f, dict)]
+    verif = (ap.get("verificacao") or {}).get("nivel")
+    return {"tema": pauta.titulo, "resumo": resumo or (pauta.conteudo_bruto or "")[:1500], "base_legal": [],
+            "pontos": [], "cuidados": [f"Verificação das fontes: {verif}."] if verif else [], "fontes": fontes,
+            "aviso": "" if fontes or resumo else "Esta pauta não tem pesquisa guardada; pesquise de novo."}
+
+
+def _assunto(p: Pauta, pecas: int) -> dict:
+    return {"id": str(p.id), "titulo": p.titulo, "area": p.area, "origem": p.origem,
+            "rotulo": ROTULO_ORIGEM.get(p.origem, p.origem), "status": p.status, "relevancia": p.relevancia,
+            "urgencia": p.urgencia, "data": (p.data_editorial or p.criado_em.date()).isoformat(), "pecas": pecas,
+            "resumo": (pesquisa_da_pauta(p)["resumo"] or "")[:220]}
+
+
+@router.get("/assuntos")
+async def assuntos(db: Banco, user: Usuario, grupo: str = "pesquisados", busca: str = "", limite: int = 40) -> list[dict]:
+    """Assuntos para começar uma peça: os pesquisados na Criação ou tudo que está no Planejamento
+    (Radar, Jornalista, manuais, referências, Search Console), menos o descartado."""
+    from sqlalchemy import func
+
+    if grupo not in ("pesquisados", "planejamento"):
+        raise HTTPException(status_code=422, detail="grupo deve ser pesquisados ou planejamento")
+    q = select(Pauta).where(Pauta.tenant_id == user.tenant_id, Pauta.status != "descartada")
+    q = q.where(Pauta.origem == "criacao") if grupo == "pesquisados" else q.where(Pauta.origem != "criacao")
+    if busca.strip():
+        q = q.where(Pauta.titulo.ilike(f"%{busca.strip()}%"))
+    q = q.order_by(Pauta.criado_em.desc())
+    pautas = (await db.execute(q.limit(max(1, min(limite, 100))))).scalars().all()
+    contagem = dict((await db.execute(select(ContentPiece.pauta_id, func.count()).where(
+        ContentPiece.pauta_id.in_([p.id for p in pautas])).group_by(ContentPiece.pauta_id))).all()) if pautas else {}
+    return [_assunto(p, contagem.get(p.id, 0)) for p in pautas]
+
+
+@router.get("/assuntos/{pauta_id}")
+async def assunto(pauta_id: uuid.UUID, db: Banco, user: Usuario) -> dict:
+    pauta = (await db.execute(select(Pauta).where(Pauta.id == pauta_id, Pauta.tenant_id == user.tenant_id))
+             ).scalar_one_or_none()
+    if pauta is None:
+        raise HTTPException(status_code=404, detail="Assunto não encontrado")
+    formatos = (pauta.apuracao or {}).get("formatos")
+    return {"assunto": _assunto(pauta, 0), "pesquisa": pesquisa_da_pauta(pauta),
+            "formatos": formatos if isinstance(formatos, dict) else {}}
+
+
 @router.post("/pesquisar")
-async def pesquisar(payload: PesquisarIn, estudio: EstudioDep, _user: Usuario) -> dict:
-    return await estudio.pesquisar(payload.tema, payload.area or "Direito")
+async def pesquisar(payload: PesquisarIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    """Pesquisa e guarda o assunto (pauta da Criação), para reabrir depois sem pesquisar de novo."""
+    area = payload.area or "Direito"
+    pesquisa = await estudio.pesquisar(payload.tema, area)
+    pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
+                  origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="sugerida",
+                  conteudo_bruto=pesquisa.get("resumo") or None, apuracao=pesquisa)
+    db.add(pauta)
+    await db.commit()
+    return {**pesquisa, "pauta_id": str(pauta.id)}
 
 
 @router.post("/rascunho", status_code=201)
@@ -185,9 +250,16 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
     except ValueError as erro:
         raise HTTPException(status_code=422, detail=str(erro)) from erro
     tenant, cfg = await _config(db, user.tenant_id)
-    area = payload.area or "Direito"
+    pauta = None
+    if payload.pauta_id:
+        pauta = (await db.execute(select(Pauta).where(Pauta.id == payload.pauta_id,
+                                                      Pauta.tenant_id == user.tenant_id))).scalar_one_or_none()
+        if pauta is None:
+            raise HTTPException(status_code=404, detail="Assunto não encontrado")
+    area = payload.area or (pauta.area if pauta else "") or "Direito"
     marca = marca_do_cliente(tenant, cfg, payload.area)
-    pesquisa = payload.pesquisa or await estudio.pesquisar(payload.tema, area)
+    pesquisa = payload.pesquisa or (pesquisa_da_pauta(pauta) if pauta else None) \
+        or await estudio.pesquisar(payload.tema, area)
     textos = await estudio.escrever(payload.tema, area, estilo.id, pesquisa, cfg.voz if cfg else {},
                                     await memorias_de_edicao(db, user.tenant_id), marca["nome"])
     fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
@@ -195,11 +267,14 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
     arte = await estudio.desenhar_peca(estilo.id, textos, marca, foto["url"] if foto else None,
                                        extras=[f["url"] for f in fotos[1:3]])
 
-    pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
-                  origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="em_producao",
-                  conteudo_bruto=pesquisa.get("resumo") or None)
-    db.add(pauta)
-    await db.flush()
+    if pauta is None:
+        pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
+                      origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="em_producao",
+                      conteudo_bruto=pesquisa.get("resumo") or None, apuracao=pesquisa)
+        db.add(pauta)
+        await db.flush()
+    elif pauta.status in ("sugerida", "aprovada", "guardada"):
+        pauta.status = "em_producao"  # mesmo caminho do gerar antigo
     peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo=estilo.tipo_peca, status="rascunho", versao=1,
                         corpo={
                             "origem": "criacao", "estilo": estilo.id, "textos": textos, "marca": marca,
