@@ -1564,4 +1564,4 @@ cada vez**.
   Caderno, Google e site, LinkedIn, TikTok, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência) e Editorial (`(editorial)`, ainda com `data-theme="dourado"` no layout e
   `editorial.css` próprio).
-- **Ainda não publicado na VPS:** o rebuild do web só acontece quando a Jessica autorizar.
+- **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.

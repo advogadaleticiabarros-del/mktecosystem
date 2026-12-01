@@ -33,7 +33,11 @@ system da SATELIS". Decisões da Jessica:
   - casca com o menu em Configurações, nos temas claro e escuro.
 - **Não verificado:**
   - as telas internas com dados reais da API (as fotos foram tiradas sem backend);
-  - a publicação na VPS (não feita).
+  - (publicação feita depois: veja a seção Publicado abaixo).
+
+## Publicado
+- Com o ok da Jessica ("pode publicar"): push `4157efc` e rebuild do painel na VPS. A cópia anterior está em `/root/backup-orbit-web-20261201`.
+- `https://orbit.advogadaleticiabarros.com.br/login/` respondeu 200; a foto mostra o login novo.
 
 ## Decisões e porquês
 - Os tokens do caderno foram ligados aos nomes do shadcn (`--primary` = ação Noite, `--accent` = fundo do hover), para
@@ -45,7 +49,6 @@ system da SATELIS". Decisões da Jessica:
 
 ## Pendente
 - As outras telas, uma por vez, na ordem da lista do CONTEXTO_PROJETO. A Jessica confere cada uma.
-- Publicar na VPS (`npm run build` + copiar `out/` para `/var/www/orbit-web`) depende do ok da Jessica.
 - Escolha de aparência na tela Configurações (vai junto com essa tela).
 
 ## Próxima sessão
