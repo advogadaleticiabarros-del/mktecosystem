@@ -1603,6 +1603,7 @@ cada vez**.
   - Saíram a barra de abas (com "Ajustes", que não fazia nada), `dia-card`, `dia-list`, `peca-card` e o tema dourado.
     `/editorial/dia` leva para `/editorial`.
   - O manifesto do app instalado passou a usar o nome e os ícones da Satelis.
+- **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site e Editorial (até `bb1e3aa`).
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Planejamento, Criação, Aprovação, Calendário, Estúdio de criativos,

@@ -25,6 +25,9 @@ responsiva e no padrão Satelis.
     agendar, publicar e apagar post), porque mexem no Perfil real;
   - a tela do LinkedIn, que usa as mesmas peças.
 
+## Publicado
+- Com o ok da Jessica ("pode publicar"): push `bb1e3aa` (inclui `648bce0`) e rebuild do painel na VPS. `/presenca/` e `/editorial/` responderam 200.
+
 ## Decisões e porquês
 - Na aba Site e IAs, "Pronto para as IAs?" subiu para o topo, por ser a checagem que pede ação.
 - As melhorias saem ordenadas por prioridade (alta, média, baixa).

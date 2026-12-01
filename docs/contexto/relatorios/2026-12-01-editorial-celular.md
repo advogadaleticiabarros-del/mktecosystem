@@ -31,6 +31,9 @@
   - a miniatura do Reels pelo primeiro quadro, porque o teste não tinha o endereço do vídeo;
   - o app instalado no celular da Dra., que pode guardar o ícone antigo até ser reinstalado.
 
+## Publicado
+- Com o ok da Jessica ("pode publicar"): push `bb1e3aa` (inclui `648bce0`) e rebuild do painel na VPS. `/presenca/` e `/editorial/` responderam 200.
+
 ## Decisões e porquês
 - Um dia passou a ser a data editorial, e só entram pautas com peça. Havia 261 linhas para 22 dias com peça.
 - O Feed esconde as pautas do TikTok, que não têm arte, e mostra quantas são no cabeçalho do dia.
