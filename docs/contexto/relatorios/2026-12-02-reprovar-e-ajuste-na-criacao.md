@@ -42,5 +42,9 @@
     mostra "Corrigida.";
   - sem erro na página.
 
-## Pendente
-Publicar (API e painel) quando a Jessica pedir. Depois, conferir com uma peça real.
+## No ar (02/12/2026, "PODE PUBLICAR")
+API e painel publicados (`8c35e4c`). Backups: banco em `/root/orbit-backups/orbit-20261202-153049.sql.gz`, painel em
+`/root/backup-orbit-web-20261202-153049`.
+Conferido: `/health` 200; `GET /criacao/{piece_id}` no ar (401 sem login); `/programacao/`, `/criacao/` e `/login/`
+200; sem erro no log da API.
+Falta: conferir logada com uma peça real (reprovar e corrigir).
