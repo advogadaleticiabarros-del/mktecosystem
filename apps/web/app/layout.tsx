@@ -6,7 +6,7 @@ import { SCRIPT_APARENCIA, ThemeProvider } from "@/components/theme-provider";
 
 // Tipografia do caderno Satelis: Sora nos títulos, Instrument Sans no texto,
 // IBM Plex Mono nos números e Cormorant Garamond só em telas de marca (login).
-const sora = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "600"] });
+const sora = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600"] });
 const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"] });
 const cormorant = Cormorant_Garamond({
