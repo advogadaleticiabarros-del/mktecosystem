@@ -1772,7 +1772,7 @@ cada vez**.
 ## Orbit com outros clientes: Rafaela Diniz e ProSystem (02/12/2026, em andamento)
 Pedido da Jessica: cadastrar **Rafaela Diniz** (esteticista, projeto em
 `Desktop\PROJETOS\RAFA DINIZ - ESTETICA`) e **ProSystem Sistemas** (ERP para farmácias e padarias,
-`prosystemcomercial@gmail.com`, projeto em `Documents\mkt reuniao 1`), "cada um com seu estilo, cada um com seus motores
+projeto em `Documents\mkt reuniao 1`), "cada um com seu estilo, cada um com seus motores
 de produção" e "são nichos diferentes, se atente a isso". Decisões dela: o **Orbit assume a publicação** das duas
 (desligar o `EDITORIAL/publicador.py` da Rafa e o `instagram/publicar.mjs` da ProSystem só quando o Orbit delas
 estiver aprovado, para não postar em dobro); ela troca de cliente por um **seletor no menu** (papel de administradora);
