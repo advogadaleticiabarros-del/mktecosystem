@@ -16,22 +16,23 @@ function conectar(caminho: string) {
   window.location.href = `${API}/integracoes/${caminho}/iniciar?token=${encodeURIComponent(token)}`;
 }
 
-const linkCls = "text-[13px] font-medium underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink";
-const linkSecCls = "text-[13px] text-ink-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink";
+const linkCls = "text-[13px] font-medium underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-ink";
+const linkSecCls = "text-[13px] text-ink-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-ink";
 
+/** Situação do canal em texto com ponto: sem pílula, o verde só marca o que está ligado. */
 function Situacao({ ligado, texto }: { ligado: boolean; texto?: string }) {
   return (
-    <span
-      className={
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium before:size-1.5 before:rounded-full before:bg-current " +
-        (ligado ? "bg-positivo-soft text-positivo" : "bg-surface-sunken text-ink-muted")
-      }
-    >
+    <span className={"inline-flex items-center gap-1.5 text-xs leading-4 " + (ligado ? "text-positivo" : "text-ink-muted")}>
+      <span className={"size-1.5 rounded-full " + (ligado ? "bg-positivo" : "bg-line-strong")} />
       {texto ?? (ligado ? "Conectado" : "Não conectado")}
     </span>
   );
 }
 
+/**
+ * Um canal por linha, nas mesmas colunas: nome e conta | números | situação | ações.
+ * No celular as colunas viram blocos empilhados na mesma ordem.
+ */
 function Cartao({
   nome,
   icone: Icone,
@@ -50,27 +51,23 @@ function Cartao({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-3 rounded-xl border border-line bg-surface-raised p-5 shadow-[var(--shadow-sm)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="flex items-center justify-between gap-2">
-        <b className="flex items-center gap-2 font-display text-[15px] font-semibold leading-[22px]">
-          <Icone className="size-[18px] text-ink-muted" strokeWidth={1.5} />
-          {nome}
-        </b>
-        <Situacao ligado={ligado} texto={situacao} />
+    <li className="grid gap-3 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_128px_minmax(0,1.2fr)] lg:items-center lg:gap-6">
+      <div className="grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5">
+        <Icone className="size-[18px] text-ink-muted" strokeWidth={1.5} />
+        <span className="text-sm font-medium leading-5">{nome}</span>
+        <span className="col-start-2 truncate text-[13px] leading-5 text-ink-muted" title={conta}>{conta}</span>
       </div>
-      <span className="truncate text-[13px] leading-[18px] text-ink-muted" title={conta}>{conta}</span>
-      {metricas.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(72px,1fr))] gap-3 border-t border-line pt-3">
-          {metricas.map(([v, r]) => (
-            <div key={r} className="grid gap-0.5">
-              <b className="font-display text-xl font-semibold leading-[26px] tabular-nums">{v}</b>
-              <span className="text-xs leading-4 text-ink-muted">{r}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">{children}</div>
-    </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-1 pl-[30px] lg:pl-0">
+        {metricas.map(([v, r]) => (
+          <span key={r} className="inline-flex items-baseline gap-1.5 text-[13px] text-ink-muted">
+            <span className="font-display text-base font-medium tabular-nums text-ink">{v}</span>
+            {r}
+          </span>
+        ))}
+      </div>
+      <div className="pl-[30px] lg:pl-0"><Situacao ligado={ligado} texto={situacao} /></div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-[30px] lg:justify-end lg:pl-0">{children}</div>
+    </li>
   );
 }
 
@@ -147,7 +144,7 @@ export function Canais({
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+    <ul className="m-0 grid list-none p-0">
       <Cartao
         nome="Instagram"
         icone={Camera}
@@ -167,7 +164,7 @@ export function Canais({
           </>
         )}
         {colarToken && !ig && (
-          <div className="grid w-full gap-2">
+          <div className="grid w-full max-w-[420px] gap-2 lg:justify-self-end">
             <Input placeholder="Token do usuário do sistema (EAA…)" value={token} onChange={(e) => setToken(e.target.value)} />
             <Button size="sm" className="justify-self-start" disabled={enviando || !token.trim()} onClick={conectarComToken}>
               {enviando && <Loader2 className="animate-spin" />} {enviando ? "Conectando" : "Conectar com o token"}
@@ -237,6 +234,6 @@ export function Canais({
       >
         <Link href="/emails" className={linkCls}>Abrir E-mails</Link>
       </Cartao>
-    </div>
+    </ul>
   );
 }

@@ -32,7 +32,7 @@ export function GraficoSemanas({ dados }: { dados: Resumo["producao_semanal"] })
   });
 
   return (
-    <div ref={ref} className="overflow-x-auto">
+    <div ref={ref} className="self-end overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[520px]" role="img" aria-label="Pautas e conteúdos por semana" onMouseLeave={() => setFoco(null)}>
         {linhas.map((t) => (
           <g key={t}>
@@ -94,7 +94,7 @@ export function Etapas({ porStatus }: { porStatus: Record<string, number> }) {
   const destaque = itens.find((e) => e.chave === foco);
 
   return (
-    <div ref={ref} className="grid items-center gap-6 sm:grid-cols-[150px_minmax(0,1fr)]">
+    <div ref={ref} className="grid items-center gap-6 sm:grid-cols-[150px_minmax(0,1fr)] xl:grid-cols-1">
       <div className="relative mx-auto size-[150px]">
         <svg viewBox="0 0 140 140" className="size-full -rotate-90" role="img" aria-label="Conteúdos por etapa">
           <circle cx={70} cy={70} r={R} fill="none" stroke="var(--surface-sunken)" strokeWidth={16} />
@@ -114,39 +114,22 @@ export function Etapas({ porStatus }: { porStatus: Record<string, number> }) {
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <b className="font-display text-[26px] font-semibold leading-8 tabular-nums">{numero(destaque?.v ?? total)}</b>
+          <b className="font-display text-[28px] font-medium leading-8 tracking-[-0.02em] tabular-nums">{numero(destaque?.v ?? total)}</b>
           <span className="text-xs text-ink-muted">{destaque ? destaque.rotulo.toLowerCase() : "conteúdos"}</span>
         </div>
       </div>
-      <ul className="m-0 grid list-none gap-1 p-0">
+      <ul className="m-0 -mx-2 grid list-none gap-0.5 p-0">
         {itens.map((e) => (
           <li key={e.chave} onMouseEnter={() => setFoco(e.chave)} onMouseLeave={() => setFoco(null)}
-            className={cn("grid grid-cols-[12px_minmax(0,1fr)_auto_44px] items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors duration-150",
+            className={cn("grid grid-cols-[8px_minmax(0,1fr)_48px_40px] items-center gap-3 rounded-md px-2 py-1.5 text-[13px] leading-5 transition-colors duration-150",
               foco === e.chave && "bg-surface-sunken")}>
-            <i className="size-2.5 rounded-full" style={{ background: e.cor }} />
+            <i className="size-2 rounded-full" style={{ background: e.cor }} />
             <span>{e.rotulo}</span>
-            <b className="font-medium tabular-nums">{numero(e.v)}</b>
+            <span className="text-right tabular-nums">{numero(e.v)}</span>
             <span className="text-right font-mono text-xs tabular-nums text-ink-muted">{Math.round((e.v / total) * 100)}%</span>
           </li>
         ))}
       </ul>
     </div>
-  );
-}
-
-/** Linha pequena com área, para mostrar a tendência de uma série real (desenha-se uma vez). */
-export function Minigrafico({ valores, rotulo }: { valores: number[]; rotulo: string }) {
-  const { ref, ativo, reduzir } = useApareceu<SVGSVGElement>();
-  if (valores.length < 2) return null;
-  const W = 120, H = 32, maior = Math.max(1, ...valores), menor = Math.min(...valores);
-  const pts = valores.map((v, i) => [(i / (valores.length - 1)) * W, H - 3 - ((v - menor) / Math.max(1, maior - menor)) * (H - 8)]);
-  const linha = pts.map(([x, yy], i) => `${i ? "L" : "M"}${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
-  return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="h-8 w-full" preserveAspectRatio="none" role="img" aria-label={rotulo}>
-      <path d={`${linha} L${W},${H} L0,${H} Z`} fill="var(--cobre-suave)" style={{ opacity: ativo ? 1 : 0, transition: reduzir ? "none" : "opacity 500ms ease 300ms" }} />
-      <path d={linha} fill="none" stroke="var(--cobre)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-        pathLength={1} strokeDasharray="1" strokeDashoffset={ativo ? 0 : 1}
-        style={{ transition: reduzir ? "none" : "stroke-dashoffset 800ms var(--ease-out)" }} />
-    </svg>
   );
 }

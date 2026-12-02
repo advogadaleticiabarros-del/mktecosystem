@@ -1,0 +1,45 @@
+# Visão geral: disposição, alinhamento e fontes (02/12/2026)
+
+## Pedido
+"Vamos melhorar a disposição dessa tela, alinhamento, fontes e tirar a cara de IA; use alguma skill.sh para fazer isso
+mas junto com a que já usamos." Veio com um print da Visão geral publicada (`16ff595`).
+
+## Feito
+- Skills: **unslop** (a que já usamos no painel Satelis) + **impeccable** (skills.sh; usada a referência `craft-floor`
+  e o `detect`).
+- `apps/web/app/(app)/visao-geral/page.tsx`:
+  - as duas linhas principais usam a mesma divisão (`LINHA`: conteúdo | 380 px), então as bordas batem;
+  - à direita, "Precisa de você" e "O que melhorar" empilhados, o que fecha o buraco que ficava embaixo das pendências;
+  - os 5 cartões com ícone e o minigráfico viraram uma faixa só, com células separadas por fio (rótulo, número, período);
+  - títulos dos painéis sem ícone, Sora 16 px peso 500, contagens em texto discreto (sem pílula);
+  - "O que melhorar" sem a ilustração de barras e sem fundo quente;
+  - "Canais conectados" virou o painel "Canais", com um canal por linha.
+- `_components/agenda.tsx`:
+  - abertura sem os brilhos radiais, com a frase em Cormorant numa linha só no computador;
+  - "Próxima às 12:00, pronta" em texto com ponto;
+  - situação da agenda em texto ("Pronto" discreto, só erro e publicado com cor), sem a borda cobre de 3 px;
+  - pendências sem ícone em círculo, com o número alinhado à direita numa coluna.
+- `_components/producao.tsx`: pesos 600 → 500, legenda das etapas em colunas fixas, rosca em cima da legenda no
+  computador; `Minigrafico` removido (não era usado em mais nenhum lugar).
+- `_components/canais.tsx`: cartões viraram linhas (nome e conta | números | situação | ações), situação com ponto em
+  vez de pílula, sem o hover que levantava o cartão. As ações (conectar, colar token, desconectar com confirmação) são
+  as mesmas.
+
+## Verificado
+- `tsc` passou; `impeccable detect` na pasta não achou nada.
+- Prints com Playwright (Python) no `next dev`, com a API simulada (números do print dela): 1600 claro, 390 celular,
+  1440 escuro. O único erro na página é o aviso de hidratação de uma camada acima da tela, que já existia.
+- `npm run build` e a VPS: **não verificados**, nada foi publicado.
+
+## Decisões e porquês
+- Mantido o que ela aprovou na versão anterior: papel quente na abertura, frase em Cormorant, linha do tempo, rosca,
+  movimento de entrada.
+- Minigráfico tirado: repetia a série do gráfico de produção logo abaixo, e o unslop o trata como enfeite.
+- Seguidores sem histórico na API, então o detalhe é "no perfil", sem variação inventada.
+
+## Pendente
+- Publicar na VPS, quando a Jessica pedir.
+
+## Próxima sessão
+- Se ela aprovar: `npm run build` em `apps/web` e o deploy de sempre (ver "Parte 1 publicada na VPS" no
+  `docs/CONTEXTO_PROJETO.md`). Skills: `unslop`, `impeccable`.

@@ -2,7 +2,7 @@
 
 > Este arquivo é a "consciência" do projeto: o que existe, o que está em andamento,
 > o que falta. Deve ser atualizado ao final de toda mudança/implementação relevante
-> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-12-01** (painel no design system Satelis, parte 1; ver seção no fim). Anterior: **2026-11-05**
+> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-12-02** (painel no design system Satelis, parte 1; ver seção no fim). Anterior: **2026-11-05**
 > (skill `leticia-linkedin` com verificador `conferir_post.py`, a partir do Hat Tip LinkedIn OS; primeira revisão em
 > `producao/linkedin/revisao-2026-11-05-fila-10-a-19-nov.md`, sem mudar a fila, com correções esperando a Jessica;
 > 04/11: pesquisa de vocabulário de design premium em `docs/PESQUISA_VOCABULARIO_DESIGN_PREMIUM.md`:
@@ -1696,6 +1696,12 @@ cada vez**.
   - **Skills novas no projeto** (MIT, de `emilkowalski/skills`, commit `cdc447a`): `animate`, `choreograph`,
     `review-animations` e `find-animation-opportunities`. A `design-taste-frontend` (`leonxlnx/taste-skill`) foi
     avaliada e recusada: é para sites de vitrine e instala um gancho que roda Node ao fim de cada resposta.
+
+- **Visão geral, terceira versão (02/12/2026, no repositório, ainda não publicada; pedido: "disposição, alinhamento,
+  fontes e tirar a cara de IA", skills unslop + impeccable):** as duas linhas principais com a mesma divisão
+  (conteúdo | 380 px); números numa faixa só (saíram os 5 cartões com ícone e o minigráfico); à direita "Precisa de você"
+  + "O que melhorar"; títulos sem ícone, peso 500; situações em texto com ponto em vez de pílula; canais em linhas num
+  painel "Canais". Relatório: `docs/contexto/relatorios/2026-12-02-visao-geral-alinhamento.md`.
 
 - **Cache do painel (02/12/2026, no ar):** o nginx do `orbit-web` não mandava `Cache-Control`. Depois de um deploy, o
   Chrome entregava o `index.txt` antigo, e o Next 15 abria o `.txt` cru (`doMpaNavigation` quando o build id não
