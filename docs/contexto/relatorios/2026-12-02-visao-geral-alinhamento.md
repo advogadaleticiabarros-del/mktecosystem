@@ -58,7 +58,10 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
   respondem 200, e o código no ar tem as mudanças.
 - Canais em cartões publicados em 02/12/2026 ("pode publicar"), commit `c59a99e`. Backup anterior:
   `/root/backup-orbit-web-20261202-132137`. `/visao-geral/` responde 200.
-- Não verificado: a tela logada com os dados reais.
+- Fontes Imprensa clássica + logotipos publicados em 02/12/2026 ("pode subir tudo"), commit `75de1cb`. Backup anterior:
+  `/root/backup-orbit-web-20261202-134429`. `/visao-geral/`, `/login/` e `/configuracoes/` respondem 200 e o CSS no ar
+  carrega a Libre Franklin. Prints locais conferidos: Visão geral, Canais com logotipos e login.
+- Não verificado: a tela logada com os dados reais; as outras telas só pela montagem (mesma base de fontes).
 
 ## Decisões e porquês
 - Mantido o que ela aprovou na versão anterior: papel quente na abertura, frase em Cormorant, linha do tempo, rosca,
