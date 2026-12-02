@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user
+from app.core.deps import ADMIN, get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db import get_db
+from app.models.tenant import Tenant
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse, TrocarSenhaRequest
 
@@ -31,9 +32,28 @@ async def trocar_senha(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> dict[str, str]:
-    if not verify_password(payload.senha_atual, current_user.hashed_password):
+    # Relido do banco: a administradora vendo outro cliente recebe um usuário fora da sessão (core/deps.py).
+    user = (await db.execute(select(User).where(User.id == current_user.id))).scalar_one()
+    if not verify_password(payload.senha_atual, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha atual incorreta")
 
-    current_user.hashed_password = hash_password(payload.senha_nova)
+    user.hashed_password = hash_password(payload.senha_nova)
     await db.commit()
     return {"status": "ok"}
+
+
+def _cliente(t: Tenant) -> dict:
+    return {"id": str(t.id), "nome": t.nome, "slug": t.slug, "nicho": t.nicho, "ativo": t.ativo}
+
+
+@router.get("/eu")
+async def eu(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict:
+    """Quem entrou, o cliente em uso e, para a administradora, todos os clientes (seletor do menu)."""
+    admin = current_user.role == ADMIN
+    atual = (await db.execute(select(Tenant).where(Tenant.id == current_user.tenant_id))).scalar_one()
+    todos = (await db.execute(select(Tenant).order_by(Tenant.nome))).scalars().all() if admin else [atual]
+    return {"nome": current_user.nome, "email": current_user.email, "admin": admin,
+            "cliente": _cliente(atual), "clientes": [_cliente(t) for t in todos]}

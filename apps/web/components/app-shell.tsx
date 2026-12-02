@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SatelisProduto } from "@/components/satelis-logo";
+import { SeletorCliente } from "@/components/seletor-cliente";
+import { CHAVE_CLIENTE } from "@/lib/api";
 
 type ItemMenu = { href: string; label: string; icon: LucideIcon; matchPrefix?: string };
 
@@ -129,6 +131,7 @@ function Conta() {
     try {
       localStorage.removeItem("token");
       localStorage.removeItem("satelis-email");
+      localStorage.removeItem(CHAVE_CLIENTE);
     } catch {
       /* sem armazenamento */
     }
@@ -186,6 +189,7 @@ export function AppShell({
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
           <Menu_ pathname={pathname} />
         </div>
+        <SeletorCliente />
         <Conta />
       </aside>
 
@@ -228,6 +232,7 @@ export function AppShell({
             <div className="min-h-0 flex-1 overflow-y-auto">
               <Menu_ pathname={pathname} aoNavegar={() => setMenuAberto(false)} />
             </div>
+            <SeletorCliente />
             <Conta />
           </div>
         </div>
