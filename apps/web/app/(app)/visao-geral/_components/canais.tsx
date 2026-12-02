@@ -30,8 +30,8 @@ function Situacao({ ligado, texto }: { ligado: boolean; texto?: string }) {
 }
 
 /**
- * Um canal por linha, nas mesmas colunas: nome e conta | números | situação | ações.
- * No celular as colunas viram blocos empilhados na mesma ordem.
+ * Um cartão por canal, 3 por linha no computador (6 canais = 2 linhas cheias). Todos com a mesma altura:
+ * nome e situação no topo, conta, números (ou o que falta) e as ações sempre no pé do cartão.
  */
 function Cartao({
   nome,
@@ -40,6 +40,7 @@ function Cartao({
   situacao,
   conta,
   metricas = [],
+  vazio,
   children,
 }: {
   nome: string;
@@ -48,25 +49,36 @@ function Cartao({
   situacao?: string;
   conta: string;
   metricas?: [string, string][];
+  /** frase curta no lugar dos números, quando o canal não tem números para mostrar */
+  vazio?: string;
   children: React.ReactNode;
 }) {
   return (
-    <li className="grid gap-3 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_128px_minmax(0,1.2fr)] lg:items-center lg:gap-6">
-      <div className="grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5">
-        <Icone className="size-[18px] text-ink-muted" strokeWidth={1.5} />
-        <span className="text-sm font-medium leading-5">{nome}</span>
-        <span className="col-start-2 truncate text-[13px] leading-5 text-ink-muted" title={conta}>{conta}</span>
-      </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-1 pl-[30px] lg:pl-0">
-        {metricas.map(([v, r]) => (
-          <span key={r} className="inline-flex items-baseline gap-1.5 text-[13px] text-ink-muted">
-            <span className="font-display text-base font-medium tabular-nums text-ink">{v}</span>
-            {r}
+    <li className="grid min-w-0 grid-rows-[auto_auto_1fr_auto] gap-4 rounded-xl border border-line bg-surface-raised p-5 sm:p-6">
+      <div className="grid gap-1">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex min-w-0 items-center gap-2.5 text-[15px] font-medium leading-6">
+            <Icone className="size-[18px] shrink-0 text-ink-muted" strokeWidth={1.5} />
+            {nome}
           </span>
-        ))}
+          <Situacao ligado={ligado} texto={situacao} />
+        </div>
+        <span className="truncate text-[13px] leading-5 text-ink-muted" title={conta}>{conta}</span>
       </div>
-      <div className="pl-[30px] lg:pl-0"><Situacao ligado={ligado} texto={situacao} /></div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-[30px] lg:justify-end lg:pl-0">{children}</div>
+      <div className="border-t border-line" />
+      {metricas.length > 0 ? (
+        <div className="grid grid-cols-3 gap-4">
+          {metricas.map(([v, r]) => (
+            <div key={r} className="grid content-start gap-0.5">
+              <span className="font-display text-2xl font-medium leading-8 tracking-[-0.02em] tabular-nums">{v}</span>
+              <span className="text-xs leading-4 text-ink-muted">{r}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="m-0 text-[13px] leading-5 text-ink-muted">{vazio ?? ""}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">{children}</div>
     </li>
   );
 }
@@ -144,7 +156,7 @@ export function Canais({
   }
 
   return (
-    <ul className="m-0 grid list-none p-0">
+    <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
       <Cartao
         nome="Instagram"
         icone={Camera}
@@ -164,7 +176,7 @@ export function Canais({
           </>
         )}
         {colarToken && !ig && (
-          <div className="grid w-full max-w-[420px] gap-2 lg:justify-self-end">
+          <div className="grid w-full gap-2">
             <Input placeholder="Token do usuário do sistema (EAA…)" value={token} onChange={(e) => setToken(e.target.value)} />
             <Button size="sm" className="justify-self-start" disabled={enviando || !token.trim()} onClick={conectarComToken}>
               {enviando && <Loader2 className="animate-spin" />} {enviando ? "Conectando" : "Conectar com o token"}
@@ -192,7 +204,8 @@ export function Canais({
         {gb && <Desconectar aoConfirmar={() => desconectar("google-business", "google_business")} />}
       </Cartao>
 
-      <Cartao nome="LinkedIn" icone={Briefcase} ligado={!!li} conta={li ? li.nome_conta : "Posts com aprovação antes de sair"}>
+      <Cartao nome="LinkedIn" icone={Briefcase} ligado={!!li} conta={li ? li.nome_conta : "Posts com aprovação antes de sair"}
+        vazio={li ? "Posts da página saem pela fila, com aprovação antes. A conexão vale 60 dias." : undefined}>
         {li && <Link href="/linkedin" className={linkCls}>Abrir fila</Link>}
         <button type="button" className={li ? linkSecCls : linkCls} onClick={() => conectar("linkedin")} title="A conexão do LinkedIn vale 60 dias; reconectar renova o prazo">
           {li ? "Reconectar" : "Conectar"}
@@ -220,6 +233,7 @@ export function Canais({
         ligado={!!gb}
         situacao={gb ? "Pelo Google" : "Não conectado"}
         conta="Acessos do site, posição no Google e visitas vindas de IAs"
+        vazio={gb ? "Usa a mesma conexão do Perfil no Google." : "Conecte o Perfil no Google para ver os dados do site."}
       >
         <Link href="/presenca#site" className={linkCls}>Abrir Google e site</Link>
       </Cartao>

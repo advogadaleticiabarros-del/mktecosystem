@@ -1701,7 +1701,8 @@ cada vez**.
   fontes e tirar a cara de IA", skills unslop + impeccable):** as duas linhas principais com a mesma divisão
   (conteúdo | 380 px); números numa faixa só (saíram os 5 cartões com ícone e o minigráfico); à direita "Precisa de você"
   + "O que melhorar"; títulos sem ícone, peso 500; situações em texto com ponto em vez de pílula; canais em linhas num
-  painel "Canais". Relatório: `docs/contexto/relatorios/2026-12-02-visao-geral-alinhamento.md`.
+  canais em cartões, 3 por linha (escolha dela entre 3 opções; a versão em linhas não agradou). Relatório:
+  `docs/contexto/relatorios/2026-12-02-visao-geral-alinhamento.md`.
 - **Fontes do painel (02/12/2026, no ar):** títulos de painel e seção em **Instrument Sans 500** (`font-sans`, inclusive o
   `CardTitle`); a **Sora** fica só no título da página e nos números (carregada em 400/500/600, antes faltava o 500); a
   **Cormorant** aparece na frase da abertura e no total da Produção. Título novo segue essa regra.

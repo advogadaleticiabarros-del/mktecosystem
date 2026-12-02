@@ -32,6 +32,10 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
   passaram de Sora 600 para Instrument Sans 500 (`font-sans font-medium`), incluindo o `CardTitle` de
   `components/ui/card.tsx`; números (`tabular-nums`) e título da página continuam em Sora; o total da Produção em
   Cormorant 44 px.
+- Canais (pedido: "na seção de Canais não gostei muito do jeito que está"; ela escolheu "Cartões em grade" entre 3
+  opções): voltaram a ser cartões, 3 por linha no computador (2 no tablet, 1 no celular), mesma altura, com o número
+  grande em cima e as ações no pé. Saiu o painel em volta (cartão dentro de cartão). Canais sem números mostram uma
+  frase curta (LinkedIn, Site).
 
 ## Verificado
 - `tsc` passou; `impeccable detect` na pasta não achou nada.

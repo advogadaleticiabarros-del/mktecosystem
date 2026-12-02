@@ -263,10 +263,12 @@ export default function VisaoGeralPage() {
         </Revelar>
 
         {/* Canais */}
-        <Revelar>
-          <Painel titulo="Canais" extra={<span className={meta}>{conectados} {conectados === 1 ? "conectado" : "conectados"}</span>}>
-            <Canais resumo={resumo} conexoes={conexoes} setConexoes={setConexoes} tiktok={tiktok} />
-          </Painel>
+        <Revelar className="grid gap-4">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="m-0 font-sans text-base font-medium leading-6">Canais</h2>
+            <span className={meta}>{conectados} {conectados === 1 ? "conectado" : "conectados"}</span>
+          </header>
+          <Canais resumo={resumo} conexoes={conexoes} setConexoes={setConexoes} tiktok={tiktok} />
         </Revelar>
       </div>
     </AppShell>
