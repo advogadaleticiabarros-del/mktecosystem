@@ -1677,7 +1677,7 @@ cada vez**.
 - **`/content/gerar` aceita `tipos`** (1 pedido de IA por tipo em vez de 8; tipo desconhecido → 422; o Jornal só sai
   sem `tipos`). O material do prompt (`material_da_pauta`) agora inclui a base legal e os fatos com fonte da pesquisa
   da Criação.
-- **Visão geral, segunda versão (01/12/2026, pedido: "mais elegante, fluida, com movimento, sem poluir"):**
+- **Visão geral, segunda versão (01/12/2026, pedido: "mais elegante, fluida, com movimento, sem poluir"), no ar desde 02/12/2026:**
   - **Abertura** em papel quente (`bg-cobre-suave` com dois brilhos suaves), com a frase do dia em Cormorant
     (`font-editorial`), a etiqueta "Próxima às HH:MM · pronta" e o botão Ver agenda.
   - **Números em cartões:** ícone fino e número que conta até o valor. Minigráfico só no de conteúdos, com a série real

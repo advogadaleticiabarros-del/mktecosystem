@@ -31,6 +31,6 @@ de número com minigráfico, agenda em linha do tempo, rosca por etapa).
   navegador (números da imagem de referência, no formato real de `/dashboard/resumo`). Sem erros na página.
 
 ## Pendente
-- Publicar na VPS quando a Jessica pedir.
+- Nada. Publicado na VPS em 02/12/2026 a pedido da Jessica ("PODE PUBLICAR"), commit `16ff595`; backup do painel anterior em `/root/backup-orbit-web-20261202-113831`.
 - Se ela quiser os minigráficos nos outros números: a API precisa guardar o histórico diário de seguidores, alcance e
   Google.
