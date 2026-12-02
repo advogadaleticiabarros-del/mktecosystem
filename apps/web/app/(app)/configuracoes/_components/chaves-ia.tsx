@@ -78,7 +78,7 @@ function ChaveServico({ status, onMudou }: { status: StatusChave; onMudou: () =>
 
       {status.configurada && !editando && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="font-mono text-muted-foreground">
+          <span className="font-codigo text-muted-foreground">
             {status.final ? `…${status.final}` : "guardada no servidor"}
           </span>
           {status.validada_em && (
@@ -113,7 +113,7 @@ function ChaveServico({ status, onMudou }: { status: StatusChave; onMudou: () =>
                   placeholder={`Cole aqui o ${rotulo}`}
                   value={partes[i] ?? ""}
                   onChange={(e) => setPartes((atual) => atual.map((v, j) => (j === i ? e.target.value : v)))}
-                  className="font-mono"
+                  className="font-codigo"
                   required
                 />
               </label>
@@ -132,7 +132,7 @@ function ChaveServico({ status, onMudou }: { status: StatusChave; onMudou: () =>
                 placeholder="Cole aqui a chave"
                 value={chave}
                 onChange={(e) => setChave(e.target.value)}
-                className="pr-10 font-mono"
+                className="pr-10 font-codigo"
                 required
               />
               <button

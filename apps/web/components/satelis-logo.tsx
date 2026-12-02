@@ -21,7 +21,7 @@ export function SatelisProduto({ produto = "conteúdo", altura = 24, className }
     <span className={"inline-flex items-center text-foreground " + (className ?? "")} style={{ gap: altura * 0.4 }}>
       <SatelisLogo className="block w-auto" style={{ height: altura }} />
       <span
-        className="font-editorial text-muted-foreground"
+        className="font-marca text-muted-foreground"
         style={{ fontSize: altura * 0.95, lineHeight: 1, fontWeight: 500, paddingLeft: altura * 0.4, borderLeft: "1px solid var(--line-strong)" }}
       >
         {produto}

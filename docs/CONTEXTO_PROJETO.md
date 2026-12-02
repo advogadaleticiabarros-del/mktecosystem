@@ -1703,9 +1703,17 @@ cada vez**.
   + "O que melhorar"; títulos sem ícone, peso 500; situações em texto com ponto em vez de pílula; canais em linhas num
   canais em cartões, 3 por linha (escolha dela entre 3 opções; a versão em linhas não agradou). Relatório:
   `docs/contexto/relatorios/2026-12-02-visao-geral-alinhamento.md`.
-- **Fontes do painel (02/12/2026, no ar):** títulos de painel e seção em **Instrument Sans 500** (`font-sans`, inclusive o
-  `CardTitle`); a **Sora** fica só no título da página e nos números (carregada em 400/500/600, antes faltava o 500); a
-  **Cormorant** aparece na frase da abertura e no total da Produção. Título novo segue essa regra.
+- **Fontes do painel: padrão "Imprensa clássica" (02/12/2026, escolha da Jessica para TODAS as telas: "Esse é o
+  padrão"):** **Libre Franklin** na interface inteira (títulos, textos, números e horários; `font-sans`, `font-display`
+  e `font-mono` apontam para ela em `globals.css`, com algarismos tabulares) e **Libre Caslon Text** nas frases
+  editoriais (`font-editorial`: frase do dia, total da Produção, títulos do login; só pesos 400/700, então
+  `font-normal`). **Cormorant Garamond** só no logotipo (`font-marca`, `components/satelis-logo.tsx`). Chaves de API
+  em `font-codigo` (mono do sistema). Saíram Sora, Instrument Sans e IBM Plex Mono do kit Satelis: a impeccable
+  (`new-work.md`) lista Instrument Sans, IBM Plex e Cormorant como escolhas típicas de IA. O painel deixa de seguir o
+  kit Satelis nas fontes; as cores continuam as do caderno. Comparação no artifact
+  https://claude.ai/artifact/Xtti1F1iYc4HTcoTrfgqNa.
+- **Logotipos das redes (02/12/2026):** cartões de Canais com os desenhos oficiais em uma cor
+  (`visao-geral/_components/marcas.tsx`, Simple Icons 9.21.0, CC0).
 
 - **Cache do painel (02/12/2026, no ar):** o nginx do `orbit-web` não mandava `Cache-Control`. Depois de um deploy, o
   Chrome entregava o `index.txt` antigo, e o Next 15 abria o `.txt` cru (`doMpaNavigation` quando o build id não

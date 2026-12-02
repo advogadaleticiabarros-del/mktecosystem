@@ -1,20 +1,16 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, IBM_Plex_Mono, Instrument_Sans, Sora } from "next/font/google";
+import { Cormorant_Garamond, Libre_Caslon_Text, Libre_Franklin } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SCRIPT_APARENCIA, ThemeProvider } from "@/components/theme-provider";
 
-// Tipografia do caderno Satelis: Sora nos títulos, Instrument Sans no texto,
-// IBM Plex Mono nos números e Cormorant Garamond só em telas de marca (login).
-const sora = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600"] });
-const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"] });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-editorial",
-  weight: ["500"],
-  style: ["normal", "italic"],
-});
+// Tipografia do painel, padrão "Imprensa clássica" escolhido pela Jessica em 02/12/2026 para todas as telas:
+// Libre Franklin na interface inteira (títulos, textos, números e horários, com algarismos tabulares) e
+// Libre Caslon Text nas frases editoriais. A Cormorant Garamond fica só no logotipo (marca Satelis).
+// Saíram Sora, Instrument Sans e IBM Plex Mono (do kit Satelis), que a impeccable lista como escolhas típicas de IA.
+const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin", weight: ["400", "500", "600"] });
+const caslon = Libre_Caslon_Text({ subsets: ["latin"], variable: "--font-editorial", weight: ["400", "700"], style: ["normal", "italic"] });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-marca", weight: ["500"] });
 
 export const metadata: Metadata = {
   title: "Satelis Conteúdo",
@@ -40,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={cn("font-sans", sora.variable, instrumentSans.variable, plexMono.variable, cormorant.variable)}
+      className={cn("font-sans", franklin.variable, caslon.variable, cormorant.variable)}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARENCIA }} />

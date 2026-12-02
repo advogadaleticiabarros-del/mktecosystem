@@ -53,9 +53,9 @@ export function Abertura({ agenda, agora }: { agenda: Agendamento[]; agora: Date
   return (
     // Papel quente liso: sem brilhos. A frase em Cormorant é o momento da tela; o resto fica quieto.
     <section className="grid gap-5 rounded-xl border border-line bg-cobre-suave px-5 py-6 sm:px-8 sm:py-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10">
-      <div className="grid max-w-[760px] gap-2">
+      <div className="grid max-w-[860px] gap-2">
         <span className="text-[13px] leading-5 text-cobre-texto">{dataPorExtenso(agora)}</span>
-        <h2 className="m-0 font-editorial text-[30px] font-medium leading-[1.15] text-balance sm:text-[38px]">{titulo}</h2>
+        <h2 className="m-0 font-editorial text-[28px] font-normal leading-[1.2] text-balance sm:text-[34px]">{titulo}</h2>
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">{detalhe}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">

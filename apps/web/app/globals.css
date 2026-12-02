@@ -169,11 +169,13 @@
 }
 
 @theme inline {
-  --font-heading: var(--font-display);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-heading: var(--font-franklin);
+  --font-display: var(--font-franklin);
+  --font-sans: var(--font-franklin);
+  /* "mono" virou papel de dado (horário, eixo, contagem): mesma Franklin com algarismos tabulares */
+  --font-mono: var(--font-franklin);
   --font-editorial: var(--font-editorial);
+  --font-marca: var(--font-marca);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
@@ -287,3 +289,6 @@ body {
 .caderno th { background: var(--muted); font-weight: 600; }
 .caderno img { display: inline-block; width: 150px; aspect-ratio: 3/4; object-fit: cover; margin: 0 .4rem .4rem 0; border-radius: .35rem; }
 .caderno blockquote { border-left: 3px solid var(--border); padding-left: .9rem; font-style: italic; }
+
+/* Códigos de verdade (chaves de API): letras de largura fixa do próprio sistema */
+.font-codigo { font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace; }

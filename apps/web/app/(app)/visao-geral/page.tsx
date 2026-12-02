@@ -240,7 +240,7 @@ export default function VisaoGeralPage() {
           >
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <div className="grid gap-0.5">
-                <Contador valor={produzidos} className="font-editorial text-[44px] font-medium leading-10 tabular-nums lining-nums" />
+                <Contador valor={produzidos} className="font-editorial text-[44px] font-normal leading-10 tabular-nums lining-nums" />
                 <span className="text-[13px] text-ink-muted">conteúdos nas últimas {semanas.length} semanas</span>
               </div>
               {ultima && anterior && (

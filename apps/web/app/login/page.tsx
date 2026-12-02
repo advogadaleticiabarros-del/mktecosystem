@@ -87,7 +87,7 @@ export default function LoginPage() {
 
       <div className="relative z-10 mx-auto mt-12 grid w-full max-w-[1100px] flex-1 items-start gap-12 sm:mt-16 lg:mt-24 lg:grid-cols-[1fr_320px] lg:gap-16">
         <div>
-          <h1 className="font-editorial text-[44px] font-medium leading-[48px] tracking-[-0.01em] sm:text-[64px] sm:leading-[66px]">
+          <h1 className="font-editorial text-[44px] font-normal leading-[48px] tracking-[-0.01em] sm:text-[64px] sm:leading-[66px]">
             Cada marca
             <br />
             na sua <em className="text-cobre-texto">órbita</em>
@@ -99,7 +99,7 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="grid gap-6" noValidate={false}>
-          <h2 className="font-editorial text-[34px] font-medium leading-10">Entrar</h2>
+          <h2 className="font-editorial text-[34px] font-normal leading-10">Entrar</h2>
 
           <div className="grid gap-2">
             <label htmlFor="email" className="text-[11px] font-medium leading-[14px] text-cobre-texto">

@@ -43,6 +43,10 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
   (`new-work.md`) lista Cormorant, IBM Plex e Instrument Sans como escolhas típicas de IA. Opções para ela escolher no
   artifact https://claude.ai/artifact/Xtti1F1iYc4HTcoTrfgqNa: Atual, A Redação (Schibsted Grotesk + Source Serif 4,
   recomendada), B Imprensa clássica (Libre Franklin + Libre Caslon), C Do sistema.
+- Ela escolheu "B · Imprensa clássica para todas as telas - Esse é o padrão" e aprovou os logotipos ("pode subir
+  tudo"). `app/layout.tsx` carrega Libre Franklin (`--font-franklin`), Libre Caslon Text (`--font-editorial`) e
+  Cormorant só para o logotipo (`--font-marca`); `globals.css` aponta sans/display/mono para a Franklin e cria
+  `.font-codigo`; frase do dia ajustada para 34 px (a Caslon é mais larga).
 
 ## Verificado
 - `tsc` passou; `impeccable detect` na pasta não achou nada.
@@ -63,7 +67,6 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
 - Seguidores sem histórico na API, então o detalhe é "no perfil", sem variação inventada.
 
 ## Pendente
-- Ela escolher a fonte no artifact; depois aplicar no `layout.tsx`/`globals.css` e publicar junto com os logotipos.
 - Abrir a Visão geral e a Programação logada e conferir com os dados reais.
 
 ## Próxima sessão
