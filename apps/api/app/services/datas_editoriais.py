@@ -59,13 +59,15 @@ def _moveis(ano: int) -> list[DataEditorial]:
     ]
 
 
-def datas_do_periodo(inicio: date, fim: date, feriados: list[Feriado]) -> list[DataEditorial]:
+def datas_do_periodo(inicio: date, fim: date, feriados: list[Feriado], juridico: bool = True) -> list[DataEditorial]:
+    """`juridico=False` (cliente de outro ramo): só os feriados nacionais, sem ideia de pauta da advocacia."""
     datas: list[DataEditorial] = []
     for f in feriados:
         area, ideia = next(((a, i) for chave, (a, i) in IDEIA_FERIADO.items() if chave.lower() in f.nome.lower()),
                            ("trabalhista", "Trabalho em feriado: folga ou pagamento em dobro"))
-        datas.append(DataEditorial(f.data, f.nome, "feriado", area, ideia))
-    for ano in range(inicio.year, fim.year + 1):
+        datas.append(DataEditorial(f.data, f.nome, "feriado", area, ideia) if juridico
+                     else DataEditorial(f.data, f.nome, "feriado", "", ""))
+    for ano in (range(inicio.year, fim.year + 1) if juridico else ()):
         datas += [DataEditorial(date(ano, m, d), n, t, a, i) for m, d, n, t, a, i in FIXAS]
         datas += _moveis(ano)
     vistas: set[tuple[date, str]] = set()

@@ -120,6 +120,15 @@ def _catalogo() -> dict[str, Estilo]:
 ESTILOS: dict[str, Estilo] = _catalogo()
 
 
+# De que ramo é cada estilo. Os de hoje foram feitos para a Dra. Letícia; cada cliente novo ganha os seus.
+NICHO_DOS_ESTILOS: dict[str, str] = {e: "juridico" for e in ESTILOS}
+
+
+def estilos_do_nicho(nicho: str) -> dict[str, Estilo]:
+    """Os estilos que um cliente pode usar: só os do ramo dele (cliente novo começa vazio)."""
+    return {k: e for k, e in ESTILOS.items() if NICHO_DOS_ESTILOS.get(k) == nicho}
+
+
 def obter(estilo_id: str) -> Estilo:
     try:
         return ESTILOS[estilo_id]

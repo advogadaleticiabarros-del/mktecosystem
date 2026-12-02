@@ -47,7 +47,15 @@ def _falha(erro: Exception) -> HTTPException:
 
 
 @router.get("/datas")
-async def datas(user: Usuario, transporte: Transporte, inicio: date | None = None, fim: date | None = None) -> dict:
+async def datas(user: Usuario, transporte: Transporte, db: Annotated[AsyncSession, Depends(get_db)],
+                inicio: date | None = None, fim: date | None = None) -> dict:
+    from sqlalchemy import select
+
+    from app.models.tenant import Tenant
+    from app.nicho import nicho_do_cliente
+
+    tenant = (await db.execute(select(Tenant).where(Tenant.id == user.tenant_id))).scalar_one_or_none()
+    juridico = nicho_do_cliente(tenant.nicho if tenant else None).id == "juridico"
     inicio = inicio or date.today()
     fim = fim or inicio + timedelta(days=60)
     if fim < inicio or (fim - inicio).days > 400:
@@ -60,7 +68,7 @@ async def datas(user: Usuario, transporte: Transporte, inicio: date | None = Non
         aviso = "Não deu para buscar os feriados agora; as outras datas estão abaixo."
     return {"aviso": aviso, "datas": [
         {"data": d.data.isoformat(), "nome": d.nome, "tipo": d.tipo, "area": d.area, "ideia": d.ideia}
-        for d in datas_do_periodo(inicio, fim, feriados)]}
+        for d in datas_do_periodo(inicio, fim, feriados, juridico)]}
 
 
 @router.get("/cep/{cep}")

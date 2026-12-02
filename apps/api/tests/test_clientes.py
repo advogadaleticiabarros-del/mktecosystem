@@ -65,3 +65,38 @@ async def test_cliente_inexistente_da_404_e_troca_de_senha_vale_mesmo_vendo_outr
     db_session.expire_all()
     salvo = (await db_session.execute(select(User).where(User.id == admin_id))).scalar_one()
     assert verify_password("outra-senha-456", salvo.hashed_password) and salvo.tenant_id != rafa_id
+
+
+@pytest.mark.anyio
+async def test_cliente_novo_entra_vazio_sem_os_estilos_da_leticia(client, db_session):
+    _, leticia = await _cliente(db_session, "Letícia", "leticia-barros", "juridico", "l@example.com")
+    _, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
+    h_rafa, h_leticia = _h(rafa), _h(leticia)
+    from app.criacao.estudio import Estudio
+    from app.main import app
+    from app.routers.criacao import get_estudio
+    from tests.test_criacao import DesenhistaFalso, IAFalsa
+    app.dependency_overrides[get_estudio] = lambda: Estudio(IAFalsa([]), None, None, DesenhistaFalso(), "media", "x")
+
+    assert (await client.get("/criacao/estilos", headers=h_rafa)).json() == []
+    assert (await client.get("/criacao/guia", headers=h_rafa)).json()["estilos"] == []
+    assert (await client.get("/criacao/estilos/manchete_foto/previa", headers=h_rafa)).status_code == 404
+    resp = await client.post("/criacao/rascunho", headers=h_rafa, json={"tema": "melasma", "estilo": "manchete_foto"})
+    assert resp.status_code == 422
+    for rota in ("/content", "/pautas", "/calendario", "/criacao/assuntos", "/email/contacts"):
+        assert (await client.get(rota, headers=h_rafa)).json() == [], rota
+
+    assert len((await client.get("/criacao/estilos", headers=h_leticia)).json()) > 20  # a Letícia segue com todos
+    app.dependency_overrides.pop(get_estudio)
+
+
+def test_datas_de_outro_ramo_sao_so_feriados():
+    from datetime import date
+
+    from app.integrations.brasil import Feriado
+    from app.services.datas_editoriais import datas_do_periodo
+
+    natal = [Feriado(date(2026, 12, 25), "Natal")]
+    outras = datas_do_periodo(date(2026, 12, 1), date(2026, 12, 31), natal, juridico=False)
+    assert [(d.nome, d.ideia) for d in outras] == [("Natal", "")]
+    assert len(datas_do_periodo(date(2026, 12, 1), date(2026, 12, 31), natal)) == 3

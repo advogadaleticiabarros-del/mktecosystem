@@ -55,5 +55,9 @@ async def eu(
     admin = current_user.role == ADMIN
     atual = (await db.execute(select(Tenant).where(Tenant.id == current_user.tenant_id))).scalar_one()
     todos = (await db.execute(select(Tenant).order_by(Tenant.nome))).scalars().all() if admin else [atual]
+    from app.models.tenant import TenantConfig
+
+    cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == atual.id))).scalar_one_or_none()
+    areas = list(((cfg.voz if cfg else None) or {}).get("areas") or [])
     return {"nome": current_user.nome, "email": current_user.email, "admin": admin,
-            "cliente": _cliente(atual), "clientes": [_cliente(t) for t in todos]}
+            "cliente": {**_cliente(atual), "areas": areas}, "clientes": [_cliente(t) for t in todos]}

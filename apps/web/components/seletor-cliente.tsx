@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch, CHAVE_CLIENTE } from "@/lib/api";
+import { CHAVE_CLIENTE } from "@/lib/api";
+import { buscarEu } from "@/lib/cliente";
 
 type Cliente = { id: string; nome: string; slug: string; nicho: string; ativo: boolean };
 type Eu = { admin: boolean; cliente: Cliente; clientes: Cliente[] };
@@ -13,7 +14,7 @@ export function SeletorCliente() {
 
   useEffect(() => {
     let vivo = true;
-    apiFetch("/auth/eu")
+    buscarEu()
       .then(async (r) => {
         if (r.status === 404) {
           // cliente guardado não existe mais: volta para o cliente do próprio login

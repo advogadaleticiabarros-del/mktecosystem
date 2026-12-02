@@ -11,6 +11,8 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { SoDaLeticia } from "@/components/so-da-leticia";
+import { SLUG_LETICIA, useEu } from "@/lib/cliente";
 
 type Situacao = "ok" | "melhorar" | "refazer" | "conferir";
 
@@ -65,16 +67,18 @@ function Copiavel({ titulo, texto }: { titulo: string; texto: string }) {
 
 export default function AuditoriaPerfilPage() {
   const router = useRouter();
+  const eu = useEu();
   return (
     <AppShell
       title="Auditoria do perfil"
-      description="@adv.leticiabarros2 · 09/10/2026 · 415 seguidores, 443 seguindo, 298 posts"
+      description={eu?.cliente.slug === SLUG_LETICIA ? "@adv.leticiabarros2 · 09/10/2026 · 415 seguidores, 443 seguindo, 298 posts" : undefined}
       headerActions={
         <Button variant="outline" size="sm" onClick={() => router.push("/crescimento")}>
           <ChevronLeft className="h-4 w-4" /> Voltar ao crescimento
         </Button>
       }
     >
+      <SoDaLeticia oQue="A auditoria do perfil">
       <div className="mx-auto max-w-4xl space-y-6">
         <Card className="p-5">
           <h2 className="font-sans text-base font-medium">Placar das 9 partes do perfil</h2>
@@ -136,6 +140,7 @@ export default function AuditoriaPerfilPage() {
           </p>
         </Card>
       </div>
+      </SoDaLeticia>
     </AppShell>
   );
 }

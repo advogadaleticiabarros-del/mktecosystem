@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAreas } from "@/lib/cliente";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Loader2, Plus, RefreshCw, Search, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -363,6 +364,11 @@ export function NovaPauta({ onCriada }: { onCriada: () => void }) {
   const [aberto, setAberto] = useState(false);
   const [titulo, setTitulo] = useState("");
   const [area, setArea] = useState("Trabalhista");
+  const areas = useAreas(AREAS);
+  useEffect(() => {
+    if (areas.length && AREAS.includes(area) && !areas.includes(area)) setArea(areas[0]);
+  }, [areas, area]);
+
   const [angulo, setAngulo] = useState("direitos");
   const [salvando, setSalvando] = useState(false);
   const select = "h-10 rounded-md border border-line-strong bg-surface-raised px-3 text-[15px] text-ink";
@@ -391,7 +397,7 @@ export function NovaPauta({ onCriada }: { onCriada: () => void }) {
     >
       <Input aria-label="Tema da pauta" placeholder="Tema da pauta" value={titulo} onChange={(e) => setTitulo(e.target.value)} required autoFocus className="min-w-[220px] flex-1" />
       <select aria-label="Área" value={area} onChange={(e) => setArea(e.target.value)} className={select}>
-        {AREAS.map((a) => <option key={a}>{a}</option>)}
+        {areas.map((a) => <option key={a}>{a}</option>)}
       </select>
       <select aria-label="Ângulo" value={angulo} onChange={(e) => setAngulo(e.target.value)} className={select}>
         <option value="direitos">Ângulo: direitos</option>

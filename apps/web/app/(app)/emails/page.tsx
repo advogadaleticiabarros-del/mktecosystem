@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useAreas } from "@/lib/cliente";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -96,10 +97,14 @@ function Acao({ icone, titulo, texto, children }: { icone: ReactNode; titulo: st
 }
 
 function SeletorArea({ valor, onChange }: { valor: string; onChange: (v: string) => void }) {
+  const areas = useAreas(AREAS);
+  useEffect(() => {
+    if (areas.length && AREAS.includes(valor) && !areas.includes(valor)) onChange(areas[0]);
+  }, [areas, valor, onChange]);
   return (
     <select value={valor} onChange={(e) => onChange(e.target.value)}
       className="h-8 w-full rounded-lg border border-border bg-background px-2 text-sm">
-      {AREAS.map((a) => <option key={a}>{a}</option>)}
+      {areas.map((a) => <option key={a}>{a}</option>)}
     </select>
   );
 }

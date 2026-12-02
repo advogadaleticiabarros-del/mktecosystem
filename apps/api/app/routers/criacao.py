@@ -120,17 +120,28 @@ def _saida(peca: ContentPiece, fotos: list[dict] | None = None) -> dict:
             "fotos": fotos if fotos is not None else (peca.corpo or {}).get("fotos_opcoes", [])}
 
 
+def estilos_de(tenant: Tenant | None, cfg: TenantConfig | None) -> dict:
+    return cat.estilos_do_nicho(nicho_de(tenant, cfg).id)
+
+
+async def _estilo_do_cliente(db: AsyncSession, tenant_id: uuid.UUID, estilo_id: str):
+    """O estilo, se for do ramo do cliente; senão 422 (cliente novo não usa os estilos da Dra. Letícia)."""
+    if estilo_id not in estilos_de(*await _config(db, tenant_id)):
+        raise HTTPException(status_code=422, detail="Este estilo não está disponível para este cliente.")
+    return cat.obter(estilo_id)
+
+
 @router.get("/estilos")
-async def listar_estilos(_user: Usuario) -> list[dict]:
-    return [e.resumo() for e in cat.ESTILOS.values()]
+async def listar_estilos(db: Banco, user: Usuario) -> list[dict]:
+    return [e.resumo() for e in estilos_de(*await _config(db, user.tenant_id)).values()]
 
 
 @router.get("/estilos/{estilo_id}/previa")
 async def previa_do_estilo(estilo_id: str, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
     """O modelo com o texto e a foto de exemplo, para ver antes de gerar a peça."""
-    if estilo_id not in cat.ESTILOS:
-        raise HTTPException(status_code=404, detail="Estilo não encontrado")
     tenant, cfg = await _config(db, user.tenant_id)
+    if estilo_id not in estilos_de(tenant, cfg):
+        raise HTTPException(status_code=404, detail="Estilo não encontrado")
     return await estudio.previa(estilo_id, marca_do_cliente(tenant, cfg))
 
 
@@ -140,7 +151,7 @@ async def guia(db: Banco, user: Usuario) -> dict:
     tenant, cfg = await _config(db, user.tenant_id)
     voz = (cfg.voz if cfg else None) or {}
     return {"marca": marca_do_cliente(tenant, cfg), "voz": {k: voz.get(k) for k in ("principios", "proibicoes", "oab")},
-            "regras": nicho_de(tenant, cfg).regras_escrita, "nicho": nicho_de(tenant, cfg).id, "estilos": [e.resumo() for e in cat.ESTILOS.values()]}
+            "regras": nicho_de(tenant, cfg).regras_escrita, "nicho": nicho_de(tenant, cfg).id, "estilos": [e.resumo() for e in estilos_de(tenant, cfg).values()]}
 
 
 class MontarIn(BaseModel):
@@ -163,10 +174,7 @@ class MontarIn(BaseModel):
 
 @router.post("/montar", status_code=201)
 async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
-    try:
-        estilo = cat.obter(payload.estilo)
-    except ValueError as erro:
-        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    estilo = await _estilo_do_cliente(db, user.tenant_id, payload.estilo)
     tenant, cfg = await _config(db, user.tenant_id)
     marca = marca_do_cliente(tenant, cfg, payload.area)
     textos = {c.nome: payload.textos.get(c.nome, "") for c in estilo.campos}
@@ -270,10 +278,7 @@ async def pesquisar(payload: PesquisarIn, db: Banco, user: Usuario, estudio: Est
 async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
     from app.services.cerebro import memorias_de_edicao
 
-    try:
-        estilo = cat.obter(payload.estilo)
-    except ValueError as erro:
-        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    estilo = await _estilo_do_cliente(db, user.tenant_id, payload.estilo)
     tenant, cfg = await _config(db, user.tenant_id)
     pauta = None
     if payload.pauta_id:
@@ -324,10 +329,7 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
     nicho = nicho_de(*await _config(db, user.tenant_id))
     corpo = dict(peca.corpo or {})
     estilo_id = payload.estilo or corpo["estilo"]
-    try:
-        estilo = cat.obter(estilo_id)
-    except ValueError as erro:
-        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    estilo = await _estilo_do_cliente(db, user.tenant_id, estilo_id)
     textos = {**corpo.get("textos", {}), **(payload.textos or {})}
     if payload.foto_url is not None:
         opcoes = corpo.get("fotos_opcoes") or []

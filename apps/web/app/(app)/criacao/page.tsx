@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useAreas } from "@/lib/cliente";
 import Link from "next/link";
 import { ArrowLeft, Check, Loader2, MessageSquareText, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -85,6 +86,10 @@ export default function CriacaoPage() {
   const [estilos, setEstilos] = useState<Estilo[]>([]);
   const [tema, setTema] = useState("");
   const [area, setArea] = useState(AREAS[0]);
+  const areas = useAreas(AREAS);
+  useEffect(() => {
+    if (areas.length && AREAS.includes(area) && !areas.includes(area)) setArea(areas[0]);
+  }, [areas, area]);
   const [pesquisa, setPesquisa] = useState<Pesquisa | null>(null);
   const [estiloId, setEstiloId] = useState("manchete_foto");
   const [peca, setPeca] = useState<Peca | null>(null);
@@ -253,7 +258,7 @@ export default function CriacaoPage() {
             className="min-w-[220px] flex-1" aria-label="Assunto" />
           <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área"
             className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
-            {(AREAS.includes(area) ? AREAS : [area, ...AREAS]).map((a) => <option key={a}>{a}</option>)}
+            {(areas.includes(area) || !areas.length ? areas : [area, ...areas]).map((a) => <option key={a}>{a}</option>)}
           </select>
           <Button type="submit" variant="outline" disabled={!!ocupado || tema.trim().length < 3}>
             {ocupado === "pesquisar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search />} Pesquisar
@@ -287,6 +292,11 @@ export default function CriacaoPage() {
             Estilo{estilo ? <>: <b className="font-medium text-foreground">{estilo.nome}</b></> : null}. Toque na miniatura para ver o
             modelo grande; toque no nome para escolher{peca ? " (a arte é refeita no estilo novo)" : ""}.
           </p>
+          {!estilos.length && (
+            <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+              Os modelos de arte deste cliente ainda não foram criados.
+            </p>
+          )}
           <div className="flex gap-4 overflow-x-auto pb-2">
             {familias(estilos).map(([familia, lista]) => (
               <div key={familia} className="flex-none">
