@@ -2,11 +2,14 @@
 
 /* A peça aberta: a mesma em todas as vistas. Na vista Aprovar ela fica na página; nas outras abre no painel ao lado
    (PainelLateral), sem sair do lugar. Aprovar, pedir ajuste, mudar a data (o editorial de criacao/programar.tsx),
-   baixar, editar a legenda e o primeiro comentário e marcar como postada (o que era do Editorial, unificado aqui). */
+   baixar, editar a legenda e o primeiro comentário e marcar como postada (o que era do Editorial, unificado aqui).
+   Pedir ajuste de peça feita na Criação abre a Criação, onde ela escreve a correção e a IA refaz (02/12/2026);
+   Reprovar tira da agenda e guarda em Reprovadas, sem apagar. */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Copy, Download, Loader2, MessageSquareText, X } from "lucide-react";
-import { aprovarPeca, marcarPostadaPeca, pedirAlteracaoPeca, salvarTextoPeca } from "@/lib/pecas";
+import { CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Copy, Download, Loader2, MessageSquareText, Undo2, X, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { aprovarPeca, marcarPostadaPeca, pedirAlteracaoPeca, reprovarPeca, salvarTextoPeca, voltarParaAprovarPeca } from "@/lib/pecas";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,8 +28,11 @@ type Props = {
 };
 
 export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprovar = "Aprovar", onDataMudou }: Props) {
+  const router = useRouter();
   const [slide, setSlide] = useState(0);
   const [escrevendo, setEscrevendo] = useState(false);
+  const [reprovando, setReprovando] = useState(false);
+  const [motivo, setMotivo] = useState("");
   const [mudandoData, setMudandoData] = useState(false);
   const [pedido, setPedido] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -36,6 +42,8 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
   useEffect(() => {
     setSlide(0);
     setEscrevendo(false);
+    setReprovando(false);
+    setMotivo("");
     setMudandoData(false);
     setPedido("");
     setErro(null);
@@ -50,6 +58,10 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
   const ajuste = peca.corpo.pedido_alteracao as { texto?: string } | undefined;
   const html = typeof peca.corpo.html === "string" ? peca.corpo.html : null;
   const aberta = peca.status === "rascunho" || peca.status === "ajuste";
+  const reprovada = peca.status === "rejeitado";
+  const reprovacao = peca.corpo.reprovacao as { texto?: string } | undefined;
+  // Peça feita na Criação se corrige lá, com a IA; as outras (Reels editados, peças de fora) seguem com o pedido escrito.
+  const daCriacao = peca.corpo.origem === "criacao" && typeof peca.corpo.estilo === "string";
 
   async function aprovar(): Promise<boolean> {
     setSalvando(true);
@@ -81,6 +93,32 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
 
   async function salvarTexto(chave: string, texto: string) {
     onAtualizar(await salvarTextoPeca<Peca>(peca.id, peca.corpo, chave, texto));
+  }
+
+  async function reprovar() {
+    setSalvando(true);
+    setErro(null);
+    try {
+      onAtualizar(await reprovarPeca<Peca>(peca.id, peca.corpo, motivo));
+      setReprovando(false);
+      setMotivo("");
+    } catch {
+      setErro("Não foi possível reprovar. Tente de novo.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function desfazerReprovacao() {
+    setSalvando(true);
+    setErro(null);
+    try {
+      onAtualizar(await voltarParaAprovarPeca<Peca>(peca.id));
+    } catch {
+      setErro("Não foi possível devolver para aprovação. Tente de novo.");
+    } finally {
+      setSalvando(false);
+    }
   }
 
   async function pedirAjuste() {
@@ -156,8 +194,41 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
         </p>
       )}
 
-      {peca.status !== "publicado" &&
-        (escrevendo ? (
+      {reprovada && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 p-3 text-sm">
+          <p>
+            <span className="font-semibold">Reprovada.</span> Fora da agenda, guardada aqui.
+            {reprovacao?.texto && <span className="text-muted-foreground"> Motivo: “{reprovacao.texto}”</span>}
+          </p>
+          <Button variant="outline" size="sm" disabled={salvando} onClick={desfazerReprovacao}>
+            <Undo2 /> Voltar para aprovação
+          </Button>
+        </div>
+      )}
+
+      {peca.status !== "publicado" && !reprovada &&
+        (reprovando ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm">Reprovar esta peça? Ela sai da agenda e fica guardada em Reprovadas (nada é apagado).</p>
+            <textarea
+              autoFocus
+              rows={2}
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              placeholder="Por quê? (opcional) Ex.: tema fora do momento, já falamos disso."
+              className="w-full rounded-md border border-border bg-background p-3 text-sm outline-none focus:border-primary"
+            />
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" disabled={salvando} onClick={() => setReprovando(false)}>
+                Cancelar
+              </Button>
+              <Button variant="destructive" className="flex-1" disabled={salvando} onClick={reprovar}>
+                {salvando ? <Loader2 className="animate-spin" /> : <XCircle />}
+                Reprovar
+              </Button>
+            </div>
+          </div>
+        ) : escrevendo ? (
           <div className="flex flex-col gap-2">
             <textarea
               autoFocus
@@ -185,9 +256,16 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
                 {rotuloAprovar}
               </Button>
             )}
-            <Button variant="outline" disabled={salvando} onClick={() => setEscrevendo(true)}>
-              <MessageSquareText /> Pedir ajuste
-            </Button>
+            {daCriacao ? (
+              <Button variant="outline" onClick={() => router.push(`/criacao/?peca=${peca.id}`)}
+                title="Abre a peça na Criação: escreva a correção e a IA refaz ali mesmo">
+                <MessageSquareText /> Pedir ajuste
+              </Button>
+            ) : (
+              <Button variant="outline" disabled={salvando} onClick={() => setEscrevendo(true)}>
+                <MessageSquareText /> Pedir ajuste
+              </Button>
+            )}
             <Button variant={mudandoData ? "secondary" : "outline"} onClick={() => setMudandoData((v) => !v)}>
               <CalendarDays /> {peca.status === "aprovado" ? "Mudar data" : "Escolher data"}
             </Button>
@@ -197,6 +275,9 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
               </Button>
             )}
             {imagens.length > 0 && <BotaoBaixar id={peca.id} onErro={setErro} />}
+            <Button variant="ghost" disabled={salvando} onClick={() => setReprovando(true)} className="text-destructive hover:text-destructive">
+              <XCircle /> Reprovar
+            </Button>
             {m.tipo === "video" && (
               <a href={m.url} download className={buttonVariants({ variant: "outline" })}>
                 <Download /> Baixar
@@ -207,7 +288,7 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
       {erro && <p className="text-sm text-destructive">{erro}</p>}
       {aviso && <p className="text-sm text-primary">{aviso}</p>}
 
-      {mudandoData && peca.status !== "publicado" && (
+      {mudandoData && peca.status !== "publicado" && !reprovada && (
         <Programar
           peca={{ id: peca.id, rotulo: titulo(peca, pautas), aprovada: peca.status === "aprovado" }}
           aprovarDepois={aprovar}
@@ -229,7 +310,7 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
           />
         </details>
       )}
-      {peca.status === "publicado" ? (
+      {peca.status === "publicado" || reprovada ? (
         <>
           {legenda && <Bloco titulo="Legenda" texto={legenda} />}
           {comentario && <Bloco titulo="Primeiro comentário" texto={comentario} />}

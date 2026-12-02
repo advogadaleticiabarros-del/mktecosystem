@@ -1740,3 +1740,10 @@ cada vez**.
   com a apuração de 845 pautas). Agora a API comprime respostas acima de 1 KB (`GZipMiddleware` em `app/main.py`; o
   nginx só comprimia HTML) e há `GET /pautas/titulos` (id, título, área), usado pela Programação. Relatório:
   `docs/contexto/relatorios/2026-12-02-programacao-mais-leve.md`.
+
+- **Reprovar e Pedir ajuste pela Criação (02/12/2026):** na Programação, "Reprovar" usa o status `rejeitado` (a API
+  tira da agenda) com motivo em `corpo.reprovacao`; fica no Acervo, em "Reprovadas", com "Voltar para aprovação".
+  "Pedir ajuste" de peça da Criação abre `/criacao/?peca=<id>` (`GET /criacao/{id}`), onde "O que corrigir?" chama
+  `/criacao/{id}/reescrever` com `pedido`: a IA corrige em cima do texto atual, `ajuste` volta para `rascunho` e o
+  pedido fica em `corpo.ajustes`. Peças de fora da Criação seguem com o pedido escrito. Relatório:
+  `docs/contexto/relatorios/2026-12-02-reprovar-e-ajuste-na-criacao.md`.

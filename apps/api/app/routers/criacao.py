@@ -5,6 +5,7 @@ A aprovação usa o caminho que já existe (PATCH /content/{id} com status "apro
 Módulo novo e separado: não altera nenhuma rota ou serviço anterior.
 """
 import re
+from datetime import UTC, datetime
 import uuid
 from typing import Annotated
 
@@ -60,6 +61,10 @@ class RascunhoIn(PesquisarIn):
     estilo: str
     pesquisa: dict | None = None
     pauta_id: uuid.UUID | None = None  # assunto escolhido (Planejamento ou pesquisado): a peça fica ligada a ele
+
+
+class ReescreverIn(BaseModel):
+    pedido: str | None = Field(default=None, max_length=2000)
 
 
 class RedesenharIn(BaseModel):
@@ -333,18 +338,31 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
     return _saida(peca)
 
 
+@router.get("/{piece_id}")
+async def abrir_peca(piece_id: uuid.UUID, db: Banco, user: Usuario) -> dict:
+    """Abre na Criação uma peça feita aqui (o "Pedir ajuste" da Programação Editorial traz para cá)."""
+    return _saida(await _peca(db, piece_id, user.tenant_id))
+
+
 @router.post("/{piece_id}/reescrever")
-async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
-    """Pede à IA outro texto para a mesma peça (mesmo estilo, mesma pesquisa e foto) e desenha de novo."""
+async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: EstudioDep,
+                     payload: ReescreverIn | None = None) -> dict:
+    """Pede à IA outro texto para a mesma peça (mesmo estilo, mesma pesquisa e foto) e desenha de novo.
+    Com `pedido`, a IA corrige o texto atual conforme o pedido; a peça corrigida volta para aprovar."""
     peca = await _peca(db, piece_id, user.tenant_id)
     corpo = dict(peca.corpo or {})
+    pedido = (payload.pedido or "").strip() if payload else ""
     pauta = (await db.execute(select(Pauta).where(Pauta.id == peca.pauta_id))).scalar_one_or_none()
     _tenant, cfg = await _config(db, user.tenant_id)
     marca = corpo.get("marca") or {}
     textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else "Direito",
                                     corpo["estilo"], corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
-                                    "", marca.get("nome", ""))
+                                    "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {})
     foto = corpo.get("foto") or {}
+    if pedido:
+        corpo["ajustes"] = [*(corpo.get("ajustes") or []), {"texto": pedido, "em": datetime.now(UTC).isoformat()}]
+        if peca.status == "ajuste":
+            peca.status = "rascunho"
     corpo.update({
         "textos": textos, "legenda": textos.get("legenda", ""), "alt": textos.get("alt", ""),
         "primeiro_comentario": textos.get("primeiro_comentario", ""),

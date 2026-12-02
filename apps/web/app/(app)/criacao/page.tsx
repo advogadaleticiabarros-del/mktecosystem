@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, Loader2, MessageSquareText, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -96,12 +96,21 @@ export default function CriacaoPage() {
   const [assunto, setAssunto] = useState<Assunto | null>(null);
   const [formatos, setFormatos] = useState<Formatos>({});
   const [vendo, setVendo] = useState<Estilo | null>(null); // prévia aberta do modelo, antes de escolher
+  // Peça aberta pelo "Pedir ajuste" da Programação (/criacao?peca=<id>): corrige aqui, com a IA, mesmo já aprovada
+  const [ajustando, setAjustando] = useState(false);
+  const [correcao, setCorrecao] = useState("");
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
     chamar<Peca[]>("/criacao").then(setRecentes).catch(() => undefined);
     const params = new URLSearchParams(window.location.search);
     const pautaId = params.get("pauta");
+    const pecaId = params.get("peca");
+    if (pecaId) {
+      chamar<Peca>(`/criacao/${pecaId}`)
+        .then((p) => { abrir(p); setAjustando(true); })
+        .catch((e) => setErro(e.message));
+    }
     // Atalho de outras telas (ex.: E-mails): /criacao?tema=...&area=... já preenche o assunto
     const temaFora = params.get("tema");
     if (!pautaId && temaFora) {
@@ -157,10 +166,19 @@ export default function CriacaoPage() {
     if (p) abrir(p);
   }
 
-  async function reescrever() {
+  async function reescrever(pedido?: string) {
     if (!peca) return;
-    const p = await rodar("reescrever", () => chamar<Peca>(`/criacao/${peca.id}/reescrever`, { method: "POST" }));
-    if (p) abrir(p);
+    const p = await rodar(pedido ? "corrigir" : "reescrever", () => chamar<Peca>(`/criacao/${peca.id}/reescrever`, {
+      method: "POST", ...(pedido ? { body: JSON.stringify({ pedido }) } : {}),
+    }));
+    if (p) {
+      abrir(p);
+      if (pedido) {
+        setCorrecao("");
+        setAviso(p.status === "aprovado" ? "Corrigida. Continua na agenda, já com a arte nova."
+          : "Corrigida. Ela está em Aprovar, na Programação Editorial.");
+      }
+    }
   }
 
   async function maisFotos() {
@@ -180,6 +198,7 @@ export default function CriacaoPage() {
   }
 
   const fecharPrevia = useCallback(() => setVendo(null), []);
+  const travada = aprovada && !ajustando; // vinda da Programação, dá para corrigir mesmo aprovada
   const estilo = estilos.find((e) => e.id === (peca?.corpo.estilo ?? estiloId));
   const bloqueios = (peca?.corpo.avisos ?? []).filter((a) => a.nivel === "bloqueia");
   const Carregando = ({ de }: { de: string }) => (ocupado === de ? <Loader2 className="h-4 w-4 animate-spin" /> : null);
@@ -190,6 +209,20 @@ export default function CriacaoPage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="space-y-4">
           <Passo n={1} titulo="Assunto">
+            {ajustando && peca && (
+              <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                  <MessageSquareText className="h-3.5 w-3.5" /> Ajuste pedido na Programação Editorial
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Escreva em &quot;O que corrigir&quot; e a IA refaz o texto e a arte. Foto, enquadramento e estilo se trocam
+                  ao lado. A versão anterior fica guardada.
+                </p>
+                <Link href="/programacao/?visao=aprovar" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                  <ArrowLeft className="h-3 w-3" /> Voltar à Programação Editorial
+                </Link>
+              </div>
+            )}
             {assunto && (
               <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
@@ -325,6 +358,18 @@ export default function CriacaoPage() {
           {peca && estilo && (
             <Passo n={3} titulo="Textos">
               <div className="space-y-2">
+                <div className="rounded-lg border border-border bg-muted/40 p-3">
+                  <label className="block text-sm font-medium" htmlFor="correcao">O que corrigir?</label>
+                  <textarea id="correcao" value={correcao} onChange={(ev) => setCorrecao(ev.target.value)} rows={3}
+                    autoFocus={ajustando} disabled={!!ocupado || travada}
+                    placeholder="Ex.: título mais curto; trocar “atraso” por “falta”; legenda mais direta, sem pergunta no fim."
+                    className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button onClick={() => reescrever(correcao.trim())} disabled={!!ocupado || travada || correcao.trim().length < 3}>
+                      <Carregando de="corrigir" /><Wand2 /> Corrigir com a IA</Button>
+                    {ocupado === "corrigir" && <span className="text-xs text-muted-foreground">Corrigindo e desenhando de novo…</span>}
+                  </div>
+                </div>
                 {estilo.campos.map((c) => {
                   const tam = (textos[c.nome] ?? "").replace(/\*/g, "").length;
                   return (
@@ -343,8 +388,8 @@ export default function CriacaoPage() {
                   <textarea value={textos.primeiro_comentario ?? ""} onChange={(ev) => setTextos({ ...textos, primeiro_comentario: ev.target.value })}
                     rows={3} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={() => redesenhar()} disabled={!!ocupado || aprovada}><Carregando de="redesenhar" /><RefreshCw /> Aplicar na arte</Button>
-                  <Button variant="outline" onClick={reescrever} disabled={!!ocupado || aprovada}><Carregando de="reescrever" /><Wand2 /> Reescrever com a IA</Button>
+                  <Button onClick={() => redesenhar()} disabled={!!ocupado || travada}><Carregando de="redesenhar" /><RefreshCw /> Aplicar na arte</Button>
+                  <Button variant="outline" onClick={() => reescrever()} disabled={!!ocupado || travada}><Carregando de="reescrever" /><Wand2 /> Reescrever com a IA</Button>
                 </div>
               </div>
             </Passo>
@@ -377,11 +422,11 @@ export default function CriacaoPage() {
                     <span className="text-sm font-medium">Foto</span>
                     <div className="flex gap-1">{FOCOS.map((f) => (
                       <Button key={f.v} size="xs" variant={(peca.corpo.foco ?? "50% 40%") === f.v ? "default" : "outline"}
-                        onClick={() => redesenhar({ foco: f.v })} disabled={!!ocupado || aprovada}>{f.r}</Button>))}
-                      <Button size="xs" variant="outline" onClick={maisFotos} disabled={!!ocupado || aprovada}><Carregando de="fotos" />Mais fotos</Button></div>
+                        onClick={() => redesenhar({ foco: f.v })} disabled={!!ocupado || travada}>{f.r}</Button>))}
+                      <Button size="xs" variant="outline" onClick={maisFotos} disabled={!!ocupado || travada}><Carregando de="fotos" />Mais fotos</Button></div>
                   </div>
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">{peca.fotos.map((f) => (
-                    <button key={f.url} type="button" onClick={() => redesenhar({ foto_url: f.url })} disabled={!!ocupado || aprovada}
+                    <button key={f.url} type="button" onClick={() => redesenhar({ foto_url: f.url })} disabled={!!ocupado || travada}
                       className={cn("aspect-[3/4] overflow-hidden rounded border-2", peca.corpo.foto?.url === f.url ? "border-primary" : "border-transparent")}>
                       <img src={f.url.includes("pexels.com") ? `${f.url}?auto=compress&w=240` : f.url} alt="" className="h-full w-full object-cover" loading="lazy" />
                     </button>))}</div>

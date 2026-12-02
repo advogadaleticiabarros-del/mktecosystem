@@ -114,7 +114,7 @@ class Estudio:
         return await Pesquisadora(self._ia, self._buscador, self._noticias).pesquisar(tema, area)
 
     async def escrever(self, tema: str, area: str, estilo_id: str, pesquisa: dict, voz: dict | None = None,
-                       licoes: str = "", marca: str = "") -> dict:
+                       licoes: str = "", marca: str = "", pedido: str = "", atuais: dict | None = None) -> dict:
         estilo = cat.obter(estilo_id)
         voz = voz or {}
         voz_txt = ""
@@ -134,6 +134,12 @@ class Estudio:
             exemplo=json.dumps(estilo.exemplo, ensure_ascii=False), chaves=chaves, foto_dica=estilo.foto_dica,
             licoes=("\nLIÇÕES DE EDIÇÕES ANTERIORES (evite repetir):\n" + licoes) if licoes else "",
         )
+        if pedido.strip():
+            # Correção pedida pela usuária (Pedir ajuste): a IA corrige em cima do texto atual, sem recomeçar.
+            prompt += ("\n\nCORREÇÃO PEDIDA PELA USUÁRIA (aplique com prioridade, mude só o que ela pede e mantenha "
+                       "as regras da OAB, a voz e os limites de caracteres):\n" + pedido.strip()
+                       + "\nTEXTO ATUAL DA PEÇA (corrija em cima dele):\n"
+                       + json.dumps(atuais or {}, ensure_ascii=False, indent=1))
         bruto = await self._ia.generate_json(prompt)
         textos = {c.nome: str(bruto.get(c.nome) or "").strip() for c in estilo.campos}
         for chave in ("legenda", "primeiro_comentario", "alt", "busca_foto"):

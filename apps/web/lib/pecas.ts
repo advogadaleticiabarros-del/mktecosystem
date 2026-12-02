@@ -15,6 +15,7 @@ export const STATUS_PECA: Record<string, string> = {
   ajuste: "Alteração pedida",
   aprovado: "Aprovado",
   publicado: "Publicado",
+  rejeitado: "Reprovada",
 };
 
 export function midiaDaPeca(corpo: Record<string, unknown>): Midia {
@@ -49,6 +50,16 @@ export function salvarTextoPeca<T>(id: string, corpo: Record<string, unknown>, c
 /** Para quando a peça foi postada à mão, fora do Orbit. */
 export function marcarPostadaPeca<T>(id: string): Promise<T> {
   return patch<T>(id, { status: "publicado" });
+}
+
+/** Reprovar: a peça sai da agenda (a API cancela o que ainda não saiu) e fica guardada, com o motivo, em Reprovadas. */
+export function reprovarPeca<T>(id: string, corpo: Record<string, unknown>, motivo: string): Promise<T> {
+  return patch<T>(id, { status: "rejeitado", corpo: { ...corpo, reprovacao: { texto: motivo.trim(), em: new Date().toISOString() } } });
+}
+
+/** Desfaz a reprovação: volta para a fila de aprovação. */
+export function voltarParaAprovarPeca<T>(id: string): Promise<T> {
+  return patch<T>(id, { status: "rascunho" });
 }
 
 export function pedirAlteracaoPeca<T>(id: string, corpo: Record<string, unknown>, texto: string): Promise<T> {

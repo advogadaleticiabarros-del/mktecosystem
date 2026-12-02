@@ -289,3 +289,48 @@ async def test_previa_do_estilo_usa_o_exemplo_e_fica_guardada(client, logado, tm
 
     r = await client.get("/criacao/estilos/nenhum/previa", headers=logado)
     assert r.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_ajuste_pedido_na_programacao_e_corrigido_na_criacao(client, db_session, logado, tmp_path):
+    """Pedido de 02/12/2026: "Pedir ajuste" leva à Criação, onde ela escreve a correção e a IA refaz ali mesmo."""
+    corrigido = {**TEXTOS_IA, "palavra": "FALTA", "legenda": "Faltou uma vez? Calma."}
+    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA, corrigido])
+    app.dependency_overrides[get_estudio] = lambda: Estudio(ia, BuscadorFalso(), FotosFalsas(), DesenhistaFalso(),
+                                                            tmp_path, "https://api/media")
+    peca = (await client.post("/criacao/rascunho", headers=logado, json={
+        "tema": "Atraso dá justa causa?", "area": "Trabalhista", "estilo": "palavra_de_ouro"})).json()
+
+    # a Programação abre a peça na Criação pelo id
+    aberta = await client.get(f"/criacao/{peca['id']}", headers=logado)
+    assert aberta.status_code == 200
+    assert aberta.json()["corpo"]["textos"]["palavra"] == "ATRASO" and len(aberta.json()["fotos"]) == 3
+
+    await client.patch(f"/content/{peca['id']}", headers=logado, json={"status": "ajuste"})
+    foto_antes = aberta.json()["corpo"]["foto"]["url"]
+    r = await client.post(f"/criacao/{peca['id']}/reescrever", headers=logado,
+                          json={"pedido": "Trocar ATRASO por FALTA e deixar a legenda mais curta"})
+    assert r.status_code == 200, r.text
+    novo = r.json()
+    assert "Trocar ATRASO por FALTA" in ia.prompts[-1]
+    assert '"palavra": "ATRASO"' in ia.prompts[-1]  # a IA vê o texto atual e corrige em cima dele
+    assert novo["corpo"]["textos"]["palavra"] == "FALTA" and novo["corpo"]["legenda"].startswith("Faltou")
+    assert novo["corpo"]["foto"]["url"] == foto_antes  # a foto fica
+    assert novo["status"] == "rascunho"  # corrigida, volta para aprovar
+    assert novo["corpo"]["ajustes"][-1]["texto"].startswith("Trocar ATRASO")
+
+
+@pytest.mark.anyio
+async def test_peca_de_fora_da_criacao_nao_abre_na_criacao(client, db_session, logado):
+    from app.models.pauta import Pauta
+
+    user_tenant = (await db_session.execute(__import__("sqlalchemy").select(Tenant))).scalars().first()
+    pauta = Pauta(tenant_id=user_tenant.id, titulo="Reels", angulo="direitos", area="Família", origem="manual",
+                  fonte="x", status="em_producao")
+    db_session.add(pauta)
+    await db_session.flush()
+    reels = ContentPiece(tenant_id=user_tenant.id, pauta_id=pauta.id, tipo="reels", status="rascunho", versao=1,
+                         corpo={"video": "https://x/v.mp4", "legenda": "oi"})
+    db_session.add(reels)
+    await db_session.commit()
+    assert (await client.get(f"/criacao/{reels.id}", headers=logado)).status_code == 404

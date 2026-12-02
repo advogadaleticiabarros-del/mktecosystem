@@ -15,10 +15,11 @@ export const FILTROS_SITUACAO: [string, string][] = [
   ["agenda", "Na agenda"],
   ["reserva", "Guardadas sem data"],
   ["publicado", "Publicadas"],
+  ["rejeitado", "Reprovadas"],
 ];
 
 function passa(p: Peca, situacao: string): boolean {
-  if (situacao === "todos") return true;
+  if (situacao === "todos") return p.status !== "rejeitado"; // reprovadas só no filtro delas
   if (situacao === "agenda") return p.status === "aprovado" && !reserva(p);
   if (situacao === "reserva") return p.status === "aprovado" && !!reserva(p);
   return p.status === situacao;
