@@ -68,6 +68,18 @@ async def pedir_ao_jornalista(
     return await apurar(db, current_user.tenant_id, buscador, redator, hoje_brasilia(), foco=payload.foco.strip())
 
 
+@router.get("/titulos")
+async def titulos_das_pautas(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> list[dict]:
+    """Só id, título e área: o que a Programação Editorial usa para nomear as peças (sem a apuração, que pesa)."""
+    result = await db.execute(
+        select(Pauta.id, Pauta.titulo, Pauta.area).where(Pauta.tenant_id == current_user.tenant_id)
+    )
+    return [{"id": str(i), "titulo": t, "area": a} for i, t, a in result.all()]
+
+
 @router.get("", response_model=list[PautaOut])
 async def listar_pautas(
     db: Annotated[AsyncSession, Depends(get_db)],

@@ -109,7 +109,7 @@ export function segundaDa(iso: string): string {
   return somarDias(iso, -((d.getDay() + 6) % 7));
 }
 
-/** Carrega as peças e as pautas uma vez para todas as vistas; `atualizar` troca a peça que mudou. */
+/** Carrega as peças e os títulos das pautas (só id, título e área) uma vez para todas as vistas; `atualizar` troca a peça que mudou. */
 export function usePecas() {
   const router = useRouter();
   const [pecas, setPecas] = useState<Peca[] | null>(null);
@@ -118,7 +118,7 @@ export function usePecas() {
 
   const recarregar = useCallback(async () => {
     try {
-      const [r1, r2] = await Promise.all([apiFetch("/content"), apiFetch("/pautas")]);
+      const [r1, r2] = await Promise.all([apiFetch("/content"), apiFetch("/pautas/titulos")]);
       if (r1.status === 401) {
         router.push("/login");
         return;

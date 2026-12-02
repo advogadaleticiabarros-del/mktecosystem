@@ -187,3 +187,56 @@ async def test_criar_pauta_de_radar_com_conteudo_bruto(client, db_session):
     assert body["origem"] == "radar_juridico_manchete"
     assert body["fonte"] == "chatgpt-radar"
     assert body["conteudo_bruto"] == "STF confirma suspensão temporária das multas da NR-1..."
+
+
+@pytest.mark.anyio
+async def test_titulos_das_pautas_traz_so_o_que_a_programacao_usa(client, db_session):
+    """A Programação Editorial só precisa do título e da área; a apuração inteira pesava ~1,7 MB."""
+    tenant, user = await _make_tenant_and_user(db_session)
+    outro = Tenant(nome="Outro", slug="outro", nicho="juridico")
+    db_session.add(outro)
+    await db_session.flush()
+    from app.models.pauta import Pauta
+
+    db_session.add_all(
+        [
+            Pauta(
+                tenant_id=tenant.id, titulo="Pensão atrasada", angulo="direitos", area="Família",
+                origem="buscada", fonte="CNJ", status="aprovada", apuracao={"fatos": ["texto longo"] * 50},
+            ),
+            Pauta(
+                tenant_id=outro.id, titulo="De outro cliente", angulo="direitos", area="Família",
+                origem="buscada", fonte="CNJ", status="aprovada",
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    r = await client.get("/pautas/titulos", headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body) == 1
+    assert set(body[0]) == {"id", "titulo", "area"}
+    assert body[0]["titulo"] == "Pensão atrasada" and body[0]["area"] == "Família"
+
+
+@pytest.mark.anyio
+async def test_respostas_grandes_da_api_vao_comprimidas(client, db_session):
+    tenant, user = await _make_tenant_and_user(db_session)
+    from app.models.pauta import Pauta
+
+    db_session.add_all(
+        [
+            Pauta(tenant_id=tenant.id, titulo=f"Pauta {i} " + "x" * 80, angulo="direitos", area="Trabalhista",
+                  origem="buscada", fonte="CNJ", status="sugerida")
+            for i in range(30)
+        ]
+    )
+    await db_session.commit()
+
+    r = await client.get(
+        "/pautas", headers={"Authorization": f"Bearer {create_access_token(user.id)}", "Accept-Encoding": "gzip"},
+    )
+    assert r.status_code == 200
+    assert r.headers.get("content-encoding") == "gzip"
+    assert len(r.json()) == 30

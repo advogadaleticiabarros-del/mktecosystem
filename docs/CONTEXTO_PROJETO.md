@@ -1735,3 +1735,8 @@ cada vez**.
   (salvam ao sair do campo) e "Marcar como postado" nas aprovadas. `/editorial` e `/editorial/dia` redirecionam para
   `/programacao/?visao=semana`. O grupo `app/(editorial)` foi removido; `uploadMidia` foi para `lib/midia.ts`.
   Relatório: `docs/contexto/relatorios/2026-12-02-editorial-unificado.md`.
+
+- **Programação Editorial mais leve (02/12/2026):** abria baixando ~3 MB sem compressão (`/content` inteiro e `/pautas`
+  com a apuração de 845 pautas). Agora a API comprime respostas acima de 1 KB (`GZipMiddleware` em `app/main.py`; o
+  nginx só comprimia HTML) e há `GET /pautas/titulos` (id, título, área), usado pela Programação. Relatório:
+  `docs/contexto/relatorios/2026-12-02-programacao-mais-leve.md`.
