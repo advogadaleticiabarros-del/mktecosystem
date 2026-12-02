@@ -19,6 +19,10 @@
 - Conferido: `tsc` sem erro, `npm run build` ok, prints em 1920, 1366 e 400 px com dados de exemplo (sem rolagem
   lateral, sem erro no console).
 
+## No ar (02/12/2026, "pode publicar")
+Só o painel (`e73d076`); API e banco não mudaram. Backup do painel anterior em
+`/root/backup-orbit-web-20261202-164234`. Conferido: `/criacao/`, `/programacao/` e `/login/` 200, servindo o
+`criacao/page-bec002808d1524c0.js` novo.
+
 ## Falta
-- Publicar o painel na VPS (só com o "pode publicar" da Jessica).
 - Conferir logada com uma peça real.
