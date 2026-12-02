@@ -108,7 +108,25 @@ def test_marca_do_cliente_tira_titulo_e_usa_oab():
     tenant = Tenant(nome="Advogada Letícia Barros", slug="l", nicho="juridico")
     cfg = TenantConfig(voz={"oab": "OAB/ES 39.948"}, identidade_visual={})
     assert marca_do_cliente(tenant, cfg, "Trabalhista") == {"nome": "Letícia Barros", "registro": "OAB/ES 39.948",
-                                                              "area": "Trabalhista", "retrato": ""}
+                                                              "area": "Trabalhista", "retrato": "", "logo": ""}
+
+
+def test_marca_do_cliente_leva_o_logotipo_cadastrado():
+    tenant = Tenant(nome="Advogada Letícia Barros", slug="l", nicho="juridico")
+    cfg = TenantConfig(voz={}, identidade_visual={"marca": {"logo": "logo-leticia.png"}})
+    assert marca_do_cliente(tenant, cfg)["logo"] == "logo-leticia.png"
+
+
+def test_assinatura_usa_o_logotipo_oficial_e_sem_ele_as_iniciais():
+    """Pedido de 02/12/2026: o círculo com "LB" digitado não é o logotipo da Dra."""
+    com = montar_html("classico_pergunta_foto", {}, {**MARCA, "logo": "logo-leticia.png"}, "https://x/foto.jpg")
+    assert 'class="mono logo"' in com and "data:image/png;base64," in com
+    assert ">LB<" not in com
+    sem = montar_html("classico_pergunta_foto", {}, MARCA, "https://x/foto.jpg")
+    assert ">LB<" in sem and 'class="mono logo"' not in sem
+    # endereço da web também vale; arquivo que não existe cai nas iniciais
+    assert 'src="https://site/logo.png"' in montar_html("ref_citacao", {}, {**MARCA, "logo": "https://site/logo.png"})
+    assert ">LB<" in montar_html("ref_citacao", {}, {**MARCA, "logo": "nao-existe.png"})
 
 
 @pytest.mark.anyio

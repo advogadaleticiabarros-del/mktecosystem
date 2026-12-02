@@ -62,6 +62,31 @@ def foto_leve(url: str | None) -> str | None:
     return url
 
 
+@lru_cache(maxsize=8)
+def _logo_local(arquivo: str) -> str:
+    """Logotipo guardado em app/assets, reduzido a 320 px e embutido (a arte não depende de internet)."""
+    from PIL import Image
+
+    caminho = (AQUI.parent / "assets" / arquivo).resolve()
+    if caminho.parent != (AQUI.parent / "assets").resolve() or not caminho.is_file():
+        return ""
+    img = Image.open(caminho).convert("RGBA")
+    img = img.crop(img.getbbox() or (0, 0, img.width, img.height))
+    img.thumbnail((320, 320))
+    saida = io.BytesIO()
+    img.save(saida, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(saida.getvalue()).decode()
+
+
+def logo_da_marca(valor: str | None) -> str:
+    """`marca.logo` do cliente: endereço da web vale como está; nome de arquivo vira imagem embutida."""
+    if not valor:
+        return ""
+    if valor.startswith(("http://", "https://", "data:image/")):
+        return valor
+    return _logo_local(valor)
+
+
 def montar_html(estilo_id: str, textos: dict, marca: dict, foto_url: str | None = None,
                 foco: str = "50% 40%", extras: list[str] | tuple = ()) -> str:
     estilo = obter(estilo_id)
@@ -70,7 +95,7 @@ def montar_html(estilo_id: str, textos: dict, marca: dict, foto_url: str | None 
         W=largura, H=altura, N=estilo.paginas,
         t={c.nome: textos.get(c.nome, "") for c in estilo.campos},
         marca={"nome": marca.get("nome", ""), "registro": marca.get("registro", ""), "area": marca.get("area", ""),
-               "retrato": foto_leve(marca.get("retrato")) or ""},
+               "retrato": foto_leve(marca.get("retrato")) or "", "logo": logo_da_marca(marca.get("logo"))},
         foto=foto_leve(foto_url) if estilo.usa_foto else None,
         # carrossel: as outras fotos escolhidas (miolo); sem elas o modelo repete a da capa
         extras=[foto_leve(u) for u in extras if u] if estilo.usa_foto else [],

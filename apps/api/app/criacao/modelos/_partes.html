@@ -33,5 +33,6 @@
 <div class="abs" style="left:0;right:0;top:{{ y }}px;text-align:center;font:500 24px Inter;letter-spacing:.12em;color:{{ cor }}">LEIA A LEGENDA</div>
 {%- endmacro %}
 {% macro mono(tam=84) -%}
-{% set p = (marca.nome or "?").split() %}<span class="mono" style="width:{{ tam }}px;height:{{ tam }}px;font-size:{{ (tam * 0.42) | int }}px">{{ (p[0][0] ~ (p[-1][0] if p | length > 1 else "")) | upper }}</span>
+{% if marca.logo %}<img class="mono logo" src="{{ marca.logo }}" alt="" style="width:{{ tam }}px;height:{{ tam }}px">{% else -%}
+{% set p = (marca.nome or "?").split() %}<span class="mono" style="width:{{ tam }}px;height:{{ tam }}px;font-size:{{ (tam * 0.42) | int }}px">{{ (p[0][0] ~ (p[-1][0] if p | length > 1 else "")) | upper }}</span>{% endif %}
 {%- endmacro %}

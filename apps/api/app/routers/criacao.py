@@ -97,7 +97,8 @@ def marca_do_cliente(tenant: Tenant | None, cfg: TenantConfig | None, area: str 
     nome = propria.get("nome") or re.sub(r"^(Advogad[oa]|Dra?\.)\s+", "", tenant.nome if tenant else "")
     registro = propria.get("registro") or ((cfg.voz if cfg else None) or {}).get("oab", "")
     return {"nome": nome, "registro": registro, "area": area or propria.get("area", ""),
-            "retrato": propria.get("retrato", "")}  # fecho do carrossel: retrato real da profissional
+            "retrato": propria.get("retrato", ""),  # fecho do carrossel: retrato real da profissional
+            "logo": propria.get("logo", "")}  # arquivo em app/assets ou endereço; sem ele, iniciais no círculo
 
 
 async def _peca(db: AsyncSession, piece_id: uuid.UUID, tenant_id: uuid.UUID) -> ContentPiece:
