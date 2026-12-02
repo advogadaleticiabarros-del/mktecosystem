@@ -67,17 +67,19 @@ function familias(estilos: Estilo[]): [string, Estilo[]][] {
   return Array.from(grupos.entries());
 }
 
-function Passo({ n, titulo, children, apagado }: { n: number; titulo: string; children: React.ReactNode; apagado?: boolean }) {
+function Painel({ titulo, children, className }: { titulo?: string; children: React.ReactNode; className?: string }) {
   return (
-    <Card className={cn("p-5 hover:translate-y-0", apagado && "opacity-50")}>
-      <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">{n}</span>
-        {titulo}
-      </h2>
+    <Card className={cn("p-4 hover:translate-y-0", className)}>
+      {titulo && <h2 className="mb-3 text-base font-semibold">{titulo}</h2>}
       {children}
     </Card>
   );
 }
+
+/* Disposição "mesa" (pedido de 02/12/2026, opção A): em tela larga (2xl) três colunas lado a lado: apuração | arte |
+   edição. Em notebook (lg) a arte fica parada à esquerda e a direita vira abas (Apuração / Textos e publicar).
+   No celular, uma coluna só com as mesmas abas. Cada bloco é desenhado uma vez; a grade só muda onde ele fica. */
+type Aba = "apuracao" | "peca";
 
 export default function CriacaoPage() {
   const [estilos, setEstilos] = useState<Estilo[]>([]);
@@ -99,6 +101,7 @@ export default function CriacaoPage() {
   // Peça aberta pelo "Pedir ajuste" da Programação (/criacao?peca=<id>): corrige aqui, com a IA, mesmo já aprovada
   const [ajustando, setAjustando] = useState(false);
   const [correcao, setCorrecao] = useState("");
+  const [aba, setAba] = useState<Aba>("apuracao"); // só vale abaixo de 2xl; em tela larga as duas aparecem
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
@@ -140,6 +143,7 @@ export default function CriacaoPage() {
 
   function abrir(p: Peca) {
     setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado"); setAviso(null);
+    setAba("peca");
     if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
   }
 
@@ -148,7 +152,7 @@ export default function CriacaoPage() {
     if (tema.trim().length < 3) return;
     const r = await rodar("pesquisar", () =>
       chamar<Pesquisa>("/criacao/pesquisar", { method: "POST", body: JSON.stringify({ tema, area }) }));
-    if (r) setPesquisa(r);
+    if (r) { setPesquisa(r); setAba("apuracao"); }
   }
 
   async function gerar() {
@@ -203,206 +207,122 @@ export default function CriacaoPage() {
   const bloqueios = (peca?.corpo.avisos ?? []).filter((a) => a.nivel === "bloqueia");
   const Carregando = ({ de }: { de: string }) => (ocupado === de ? <Loader2 className="h-4 w-4 animate-spin" /> : null);
 
+  const atual = peca?.corpo.estilo ?? estiloId;
+
   return (
     <AppShell title="Criação" description="Do assunto à peça pronta: pesquisa com fontes, texto no estilo da marca, arte e legenda. Depois é só aprovar, e a peça entra na grade.">
       {erro && <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{erro}</p>}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div className="space-y-4">
-          <Passo n={1} titulo="Assunto">
-            {ajustando && peca && (
-              <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
-                  <MessageSquareText className="h-3.5 w-3.5" /> Ajuste pedido na Programação Editorial
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Escreva em &quot;O que corrigir&quot; e a IA refaz o texto e a arte. Foto, enquadramento e estilo se trocam
-                  ao lado. A versão anterior fica guardada.
-                </p>
-                <Link href="/programacao/?visao=aprovar" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                  <ArrowLeft className="h-3 w-3" /> Voltar à Programação Editorial
-                </Link>
-              </div>
-            )}
-            {assunto && (
-              <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
-                  <Newspaper className="h-3.5 w-3.5" /> Pauta do Planejamento · {assunto.rotulo}
-                </p>
-                <p className="mt-1 font-medium">{assunto.titulo}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  A apuração já está abaixo, sem gastar pesquisa nova. Cada peça gerada aqui fica ligada a esta pauta.
-                </p>
-                <Link href="/planejamento" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                  <ArrowLeft className="h-3 w-3" /> Voltar ao Planejamento
-                </Link>
-              </div>
-            )}
-            <form onSubmit={pesquisar} className="space-y-2">
-              <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ex.: assédio moral na festa da firma" />
-              <div className="flex flex-wrap gap-2">
-                <select value={area} onChange={(e) => setArea(e.target.value)}
-                  className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
-                  {(AREAS.includes(area) ? AREAS : [area, ...AREAS]).map((a) => <option key={a}>{a}</option>)}
-                </select>
-                <Button type="submit" disabled={!!ocupado || tema.trim().length < 3}>
-                  {ocupado === "pesquisar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search />} Pesquisar
-                </Button>
-              </div>
-            </form>
-            {pesquisa && (
-              <div className="mt-4 space-y-3 text-sm">
-                {pesquisa.profundidade && (
-                  <p className={cn("text-xs", pesquisa.profundidade.nivel === "rasa" ? "text-amber-600" : "text-muted-foreground")}>
-                    Pesquisa {pesquisa.profundidade.nivel}: {pesquisa.profundidade.fatos_concretos} fatos concretos com fonte,{" "}
-                    {pesquisa.profundidade.fontes} fontes ({pesquisa.profundidade.fontes_oficiais} oficiais).
-                  </p>
-                )}
-                {pesquisa.aviso && <p className="text-amber-600">{pesquisa.aviso}</p>}
-                <p>{pesquisa.resumo}</p>
-                {!!pesquisa.fatos?.length && (
-                  <div><p className="font-medium">Fatos com fonte</p>
-                    <ul className="list-disc pl-5">{pesquisa.fatos.map((f) => (
-                      <li key={f.fato}>{f.fato}{f.url && <> <a href={f.url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">fonte</a></>}</li>))}</ul></div>
-                )}
-                {pesquisa.base_legal.length > 0 && (
-                  <div><p className="font-medium">Base legal</p>
-                    <ul className="list-disc pl-5">{pesquisa.base_legal.map((b) => <li key={b.lei}><b>{b.lei}</b>: {b.o_que_diz}</li>)}</ul></div>
-                )}
-                {!!pesquisa.jurisprudencia?.length && (
-                  <div><p className="font-medium">Tribunais</p>
-                    <ul className="list-disc pl-5">{pesquisa.jurisprudencia.map((j) => <li key={j.referencia}><b>{j.referencia}</b>: {j.o_que_decide}</li>)}</ul></div>
-                )}
-                {!!pesquisa.novidades?.length && (
-                  <div><p className="font-medium">Novidades</p><ul className="list-disc pl-5">{pesquisa.novidades.map((n) => <li key={n}>{n}</li>)}</ul></div>
-                )}
-                {!!pesquisa.mitos?.length && (
-                  <div><p className="font-medium">Mitos</p>
-                    <ul className="list-disc pl-5">{pesquisa.mitos.map((m) => <li key={m.mito}><s>{m.mito}</s> {m.verdade}</li>)}</ul></div>
-                )}
-                {[{ t: "Ângulos", l: pesquisa.pontos }, { t: "Situações reais", l: pesquisa.situacoes ?? [] },
-                  { t: "Perguntas do público", l: pesquisa.perguntas ?? [] }].filter((g) => g.l.length > 0).map((g) => (
-                  <div key={g.t}><p className="font-medium">{g.t} <span className="text-xs font-normal text-muted-foreground">(clique para usar como assunto)</span></p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">{g.l.map((p) => (
-                      <button key={p} type="button" onClick={() => setTema(p)}
-                        className="rounded-full border border-border px-2.5 py-1 text-left text-xs hover:bg-muted">{p}</button>))}</div></div>
-                ))}
-                {pesquisa.cuidados.length > 0 && <p className="text-muted-foreground">Cuidado: {pesquisa.cuidados.join(" ")}</p>}
-                {pesquisa.fontes.length > 0 && (
-                  <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} {pesquisa.fontes.length === 1 ? "fonte consultada" : "fontes consultadas"}</summary>
-                    <ul className="mt-1 space-y-1">{pesquisa.fontes.map((f) => (
-                      <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a>{f.oficial && <span className="ml-1 text-xs text-emerald-700">oficial</span>}{f.data && <span className="ml-1 text-xs text-muted-foreground">{f.data}</span>}</li>))}</ul>
-                  </details>
-                )}
-              </div>
-            )}
-          </Passo>
 
-          <Passo n={2} titulo="Estilo" apagado={!pesquisa && !peca}>
-            {!peca && ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
-              <div className="mb-3">
-                <p className="mb-1.5 text-xs font-medium text-muted-foreground">O Jornalista sugeriu (toque para usar o estilo):</p>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {ESTILO_DO_FORMATO.filter((x) => formatos[x.chave]).map((x) => (
-                    <button key={x.chave} type="button" onClick={() => setEstiloId(x.estilo)} disabled={!!ocupado}
-                      className={cn("rounded-lg border p-3 text-left transition-colors hover:bg-muted",
-                        estiloId === x.estilo ? "border-primary bg-primary/5" : "border-border")}>
-                      <span className="text-[11px] font-medium text-muted-foreground">{x.rotulo}</span>
-                      <p className="mt-1 text-sm leading-snug">{formatos[x.chave]}</p>
-                    </button>
+      {/* Faixa de cima: de onde veio a peça (ajuste ou pauta), assunto e estilos */}
+      {(ajustando && peca) || assunto ? (
+        <div className="mb-3 grid gap-2 md:grid-cols-2">
+          {ajustando && peca && (
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                <MessageSquareText className="h-3.5 w-3.5" /> Ajuste pedido na Programação Editorial
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Escreva em &quot;O que corrigir&quot; e a IA refaz o texto e a arte. Foto, enquadramento e estilo se trocam
+                aqui mesmo. A versão anterior fica guardada.
+              </p>
+              <Link href="/programacao/?visao=aprovar" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                <ArrowLeft className="h-3 w-3" /> Voltar à Programação Editorial
+              </Link>
+            </div>
+          )}
+          {assunto && (
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                <Newspaper className="h-3.5 w-3.5" /> Pauta do Planejamento · {assunto.rotulo}
+              </p>
+              <p className="mt-1 font-medium">{assunto.titulo}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                A apuração já está na tela, sem gastar pesquisa nova. Cada peça gerada aqui fica ligada a esta pauta.
+              </p>
+              <Link href="/planejamento" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                <ArrowLeft className="h-3 w-3" /> Voltar ao Planejamento
+              </Link>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      <Card className="mb-4 space-y-3 p-4 hover:translate-y-0">
+        <form onSubmit={pesquisar} className="flex flex-wrap items-center gap-2">
+          <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Assunto. Ex.: assédio moral na festa da firma"
+            className="min-w-[220px] flex-1" aria-label="Assunto" />
+          <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área"
+            className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
+            {(AREAS.includes(area) ? AREAS : [area, ...AREAS]).map((a) => <option key={a}>{a}</option>)}
+          </select>
+          <Button type="submit" variant="outline" disabled={!!ocupado || tema.trim().length < 3}>
+            {ocupado === "pesquisar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search />} Pesquisar
+          </Button>
+          {!peca && (
+            <Button type="button" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}>
+              {ocupado === "gerar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles />} Gerar peça
+            </Button>
+          )}
+        </form>
+        {ocupado === "gerar" && <p className="text-xs text-muted-foreground">Escrevendo, escolhendo a foto e desenhando. Leva uns 30 segundos.</p>}
+
+        {!peca && ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">O Jornalista sugeriu (toque para usar o estilo):</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {ESTILO_DO_FORMATO.filter((x) => formatos[x.chave]).map((x) => (
+                <button key={x.chave} type="button" onClick={() => setEstiloId(x.estilo)} disabled={!!ocupado}
+                  className={cn("rounded-lg border p-2.5 text-left transition-colors hover:bg-muted",
+                    estiloId === x.estilo ? "border-primary bg-primary/5" : "border-border")}>
+                  <span className="text-[11px] font-medium text-muted-foreground">{x.rotulo}</span>
+                  <p className="mt-0.5 text-sm leading-snug">{formatos[x.chave]}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <p className="mb-1.5 text-xs text-muted-foreground">
+            Estilo{estilo ? <>: <b className="font-medium text-foreground">{estilo.nome}</b></> : null}. Toque na miniatura para ver o
+            modelo grande; toque no nome para escolher{peca ? " (a arte é refeita no estilo novo)" : ""}.
+          </p>
+          <div className="flex gap-4 overflow-x-auto pb-2">
+            {familias(estilos).map(([familia, lista]) => (
+              <div key={familia} className="flex-none">
+                <p className="mb-1 text-[11px] font-medium text-muted-foreground">{familia}</p>
+                <div className="flex gap-2">
+                  {lista.map((e) => (
+                    <div key={e.id} className={cn("flex w-[84px] flex-none flex-col items-center gap-1 rounded-lg border p-1.5 transition-colors hover:bg-muted",
+                      atual === e.id ? "border-primary bg-primary/5" : "border-transparent")}>
+                      <Miniatura id={e.id} vertical={e.formato === "vertical"} onAbrir={() => setVendo(e)} />
+                      <button type="button" onClick={() => (peca ? setVendo(e) : setEstiloId(e.id))} disabled={!!ocupado}
+                        title={e.descricao} className="w-full text-center text-[11px] leading-tight">
+                        {e.nome}
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
-            )}
-            <p className="mb-2 text-xs text-muted-foreground">Toque na miniatura para ver o modelo grande antes de escolher. Nenhuma imagem é gerada até você usar o modelo.</p>
-            <div className="space-y-2">
-              {familias(estilos).map(([familia, lista]) => {
-                const atual = peca?.corpo.estilo ?? estiloId;
-                return (
-                  <details key={familia} open={lista.some((e) => e.id === atual)} className="rounded-lg border border-border">
-                    <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">
-                      {familia} <span className="text-xs font-normal text-muted-foreground">· {lista.length} {lista.length === 1 ? "layout" : "layouts"}</span>
-                    </summary>
-                    <div className="grid gap-2 p-2 pt-0 2xl:grid-cols-2">
-                      {lista.map((e) => (
-                        <div key={e.id} className={cn("flex gap-3 rounded-lg border p-2 transition-colors hover:bg-muted",
-                          atual === e.id ? "border-primary bg-primary/5" : "border-border")}>
-                          <Miniatura id={e.id} vertical={e.formato === "vertical"} onAbrir={() => setVendo(e)} />
-                          <button type="button" onClick={() => (peca ? setVendo(e) : setEstiloId(e.id))}
-                            disabled={!!ocupado} className="min-w-0 flex-1 py-1 text-left">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-medium">{e.nome}</span>
-                              <span className={cn("rounded px-1.5 text-[11px]", e.tema === "escuro" ? "bg-ink text-surface" : "bg-surface-sunken text-ink")}>{e.tema}</span>
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">{e.descricao}</p>
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                );
-              })}
-            </div>
-            {vendo && (
-              <PreviaAberta estilo={vendo} atual={(peca?.corpo.estilo ?? estiloId) === vendo.id} ocupado={!!ocupado}
-                onFechar={fecharPrevia}
-                onUsar={() => { const id = vendo.id; setVendo(null); if (peca) redesenhar({ estilo: id }); else setEstiloId(id); }} />
-            )}
-            {!peca && (
-              <Button className="mt-3" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}>
-                {ocupado === "gerar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles />} Gerar peça
-              </Button>
-            )}
-            {ocupado === "gerar" && <p className="mt-2 text-xs text-muted-foreground">Escrevendo, escolhendo a foto e desenhando. Leva uns 30 segundos.</p>}
-          </Passo>
-
-          {peca && estilo && (
-            <Passo n={3} titulo="Textos">
-              <div className="space-y-2">
-                <div className="rounded-lg border border-border bg-muted/40 p-3">
-                  <label className="block text-sm font-medium" htmlFor="correcao">O que corrigir?</label>
-                  <textarea id="correcao" value={correcao} onChange={(ev) => setCorrecao(ev.target.value)} rows={3}
-                    autoFocus={ajustando} disabled={!!ocupado || travada}
-                    placeholder="Ex.: título mais curto; trocar “atraso” por “falta”; legenda mais direta, sem pergunta no fim."
-                    className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" />
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Button onClick={() => reescrever(correcao.trim())} disabled={!!ocupado || travada || correcao.trim().length < 3}>
-                      <Carregando de="corrigir" /><Wand2 /> Corrigir com a IA</Button>
-                    {ocupado === "corrigir" && <span className="text-xs text-muted-foreground">Corrigindo e desenhando de novo…</span>}
-                  </div>
-                </div>
-                {estilo.campos.map((c) => {
-                  const tam = (textos[c.nome] ?? "").replace(/\*/g, "").length;
-                  return (
-                    <label key={c.nome} className="block text-sm">
-                      <span className="flex justify-between"><span>{c.rotulo}</span>
-                        <span className={cn("text-xs", tam > c.limite ? "text-destructive" : "text-muted-foreground")}>{tam}/{c.limite}</span></span>
-                      <Input value={textos[c.nome] ?? ""} onChange={(ev) => setTextos({ ...textos, [c.nome]: ev.target.value })} title={c.dica} />
-                    </label>
-                  );
-                })}
-                <p className="text-xs text-muted-foreground">Palavra entre *asteriscos* sai em itálico.</p>
-                <label className="block text-sm">Legenda
-                  <textarea value={textos.legenda ?? ""} onChange={(ev) => setTextos({ ...textos, legenda: ev.target.value })}
-                    rows={7} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
-                <label className="block text-sm">Primeiro comentário
-                  <textarea value={textos.primeiro_comentario ?? ""} onChange={(ev) => setTextos({ ...textos, primeiro_comentario: ev.target.value })}
-                    rows={3} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
-                <div className="flex flex-wrap gap-2">
-                  <Button onClick={() => redesenhar()} disabled={!!ocupado || travada}><Carregando de="redesenhar" /><RefreshCw /> Aplicar na arte</Button>
-                  <Button variant="outline" onClick={() => reescrever()} disabled={!!ocupado || travada}><Carregando de="reescrever" /><Wand2 /> Reescrever com a IA</Button>
-                </div>
-              </div>
-            </Passo>
-          )}
+            ))}
+          </div>
         </div>
+        {vendo && (
+          <PreviaAberta estilo={vendo} atual={atual === vendo.id} ocupado={!!ocupado}
+            onFechar={fecharPrevia}
+            onUsar={() => { const id = vendo.id; setVendo(null); if (peca) redesenhar({ estilo: id }); else setEstiloId(id); }} />
+        )}
+      </Card>
 
-        <div className="space-y-4">
+      {/* Mesa: arte | abas (lg); apuração | arte | edição (2xl); uma coluna no celular */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] 2xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 2xl:col-start-2 2xl:row-span-1">
           {peca ? (
-            <Card className="p-5 hover:translate-y-0">
+            <Painel>
               {(peca.corpo.imagens?.length ?? 0) > 1 ? (
                 <div>
                   <div className="flex snap-x gap-2 overflow-x-auto pb-2">{peca.corpo.imagens!.map((src, i) => (
-                    <a key={src} href={src} target="_blank" rel="noreferrer" className="w-[70%] flex-none snap-start sm:w-[46%]">
+                    <a key={src} href={src} target="_blank" rel="noreferrer" className="w-[80%] flex-none snap-start">
                       <img src={src} alt={`Página ${i + 1}`} className="w-full rounded-md border border-border" loading="lazy" />
                     </a>))}</div>
                   <p className="text-xs text-muted-foreground">Carrossel de {peca.corpo.imagens!.length} páginas. Arraste para ver todas; toque numa página para abrir grande.</p>
@@ -433,13 +353,122 @@ export default function CriacaoPage() {
                   {peca.corpo.foto?.autor && <p className="mt-1 text-xs text-muted-foreground">Foto: {peca.corpo.foto.autor} ({peca.corpo.foto.fonte})</p>}
                 </div>
               )}
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            </Painel>
+          ) : (
+            <Card className="flex min-h-[320px] flex-col items-center justify-center gap-3 p-5 text-center text-sm text-muted-foreground hover:translate-y-0">
+              {ocupado === "gerar" ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
+              A arte aparece aqui depois de &quot;Gerar peça&quot;.
+            </Card>
+          )}
+        </div>
+
+        <div className="flex gap-1 rounded-lg border border-border bg-card p-1 lg:col-start-2 lg:row-start-1 2xl:hidden" role="tablist">
+          {([["apuracao", "Apuração"], ["peca", "Textos e publicar"]] as [Aba, string][]).map(([v, r]) => (
+            <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => setAba(v)}
+              className={cn("flex-1 rounded-md px-3 py-1.5 text-sm transition-colors",
+                aba === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted")}>{r}</button>
+          ))}
+        </div>
+
+        <Painel titulo="Apuração"
+          className={cn(aba === "apuracao" ? "block" : "hidden", "lg:col-start-2 lg:row-start-2 2xl:col-start-1 2xl:row-start-1 2xl:block")}>
+          {!pesquisa ? (
+            <p className="text-sm text-muted-foreground">Escreva o assunto lá em cima e toque em Pesquisar. A apuração (fatos com fonte, base legal, tribunais e ângulos) aparece aqui. Também dá para gerar direto, sem pesquisa.</p>
+          ) : (
+            <div className="space-y-3 text-sm">
+              {pesquisa.profundidade && (
+                <p className={cn("text-xs", pesquisa.profundidade.nivel === "rasa" ? "text-amber-600" : "text-muted-foreground")}>
+                  Pesquisa {pesquisa.profundidade.nivel}: {pesquisa.profundidade.fatos_concretos} fatos concretos com fonte,{" "}
+                  {pesquisa.profundidade.fontes} fontes ({pesquisa.profundidade.fontes_oficiais} oficiais).
+                </p>
+              )}
+              {pesquisa.aviso && <p className="text-amber-600">{pesquisa.aviso}</p>}
+              <p>{pesquisa.resumo}</p>
+              {!!pesquisa.fatos?.length && (
+                <div><p className="font-medium">Fatos com fonte</p>
+                  <ul className="list-disc pl-5">{pesquisa.fatos.map((f) => (
+                    <li key={f.fato}>{f.fato}{f.url && <> <a href={f.url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">fonte</a></>}</li>))}</ul></div>
+              )}
+              {pesquisa.base_legal.length > 0 && (
+                <div><p className="font-medium">Base legal</p>
+                  <ul className="list-disc pl-5">{pesquisa.base_legal.map((b) => <li key={b.lei}><b>{b.lei}</b>: {b.o_que_diz}</li>)}</ul></div>
+              )}
+              {!!pesquisa.jurisprudencia?.length && (
+                <div><p className="font-medium">Tribunais</p>
+                  <ul className="list-disc pl-5">{pesquisa.jurisprudencia.map((j) => <li key={j.referencia}><b>{j.referencia}</b>: {j.o_que_decide}</li>)}</ul></div>
+              )}
+              {!!pesquisa.novidades?.length && (
+                <div><p className="font-medium">Novidades</p><ul className="list-disc pl-5">{pesquisa.novidades.map((n) => <li key={n}>{n}</li>)}</ul></div>
+              )}
+              {!!pesquisa.mitos?.length && (
+                <div><p className="font-medium">Mitos</p>
+                  <ul className="list-disc pl-5">{pesquisa.mitos.map((m) => <li key={m.mito}><s>{m.mito}</s> {m.verdade}</li>)}</ul></div>
+              )}
+              {[{ t: "Ângulos", l: pesquisa.pontos }, { t: "Situações reais", l: pesquisa.situacoes ?? [] },
+                { t: "Perguntas do público", l: pesquisa.perguntas ?? [] }].filter((g) => g.l.length > 0).map((g) => (
+                <div key={g.t}><p className="font-medium">{g.t} <span className="text-xs font-normal text-muted-foreground">(clique para usar como assunto)</span></p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">{g.l.map((p) => (
+                    <button key={p} type="button" onClick={() => setTema(p)}
+                      className="rounded-full border border-border px-2.5 py-1 text-left text-xs hover:bg-muted">{p}</button>))}</div></div>
+              ))}
+              {pesquisa.cuidados.length > 0 && <p className="text-muted-foreground">Cuidado: {pesquisa.cuidados.join(" ")}</p>}
+              {pesquisa.fontes.length > 0 && (
+                <details><summary className="cursor-pointer text-muted-foreground">{pesquisa.fontes.length} {pesquisa.fontes.length === 1 ? "fonte consultada" : "fontes consultadas"}</summary>
+                  <ul className="mt-1 space-y-1">{pesquisa.fontes.map((f) => (
+                    <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{f.titulo || f.url}</a>{f.oficial && <span className="ml-1 text-xs text-emerald-700">oficial</span>}{f.data && <span className="ml-1 text-xs text-muted-foreground">{f.data}</span>}</li>))}</ul>
+                </details>
+              )}
+            </div>
+          )}
+        </Painel>
+
+        <Painel titulo="Textos e publicar"
+          className={cn(aba === "peca" ? "block" : "hidden", "lg:col-start-2 lg:row-start-2 2xl:col-start-3 2xl:row-start-1 2xl:block")}>
+          {!(peca && estilo) ? (
+            <p className="text-sm text-muted-foreground">Depois de &quot;Gerar peça&quot;, os textos da arte, a legenda e os botões de aprovar e programar ficam aqui, ao lado da arte.</p>
+          ) : (
+            <div className="space-y-2">
+              <div className="rounded-lg border border-border bg-muted/40 p-3">
+                <label className="block text-sm font-medium" htmlFor="correcao">O que corrigir?</label>
+                <textarea id="correcao" value={correcao} onChange={(ev) => setCorrecao(ev.target.value)} rows={3}
+                  autoFocus={ajustando} disabled={!!ocupado || travada}
+                  placeholder="Ex.: título mais curto; trocar “atraso” por “falta”; legenda mais direta, sem pergunta no fim."
+                  className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" />
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Button onClick={() => reescrever(correcao.trim())} disabled={!!ocupado || travada || correcao.trim().length < 3}>
+                    <Carregando de="corrigir" /><Wand2 /> Corrigir com a IA</Button>
+                  {ocupado === "corrigir" && <span className="text-xs text-muted-foreground">Corrigindo e desenhando de novo…</span>}
+                </div>
+              </div>
+              {estilo.campos.map((c) => {
+                const tam = (textos[c.nome] ?? "").replace(/\*/g, "").length;
+                return (
+                  <label key={c.nome} className="block text-sm">
+                    <span className="flex justify-between"><span>{c.rotulo}</span>
+                      <span className={cn("text-xs", tam > c.limite ? "text-destructive" : "text-muted-foreground")}>{tam}/{c.limite}</span></span>
+                    <Input value={textos[c.nome] ?? ""} onChange={(ev) => setTextos({ ...textos, [c.nome]: ev.target.value })} title={c.dica} />
+                  </label>
+                );
+              })}
+              <p className="text-xs text-muted-foreground">Palavra entre *asteriscos* sai em itálico.</p>
+              <label className="block text-sm">Legenda
+                <textarea value={textos.legenda ?? ""} onChange={(ev) => setTextos({ ...textos, legenda: ev.target.value })}
+                  rows={7} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
+              <label className="block text-sm">Primeiro comentário
+                <textarea value={textos.primeiro_comentario ?? ""} onChange={(ev) => setTextos({ ...textos, primeiro_comentario: ev.target.value })}
+                  rows={3} className="mt-1 w-full rounded-lg border border-border bg-background p-2 text-sm" /></label>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => redesenhar()} disabled={!!ocupado || travada}><Carregando de="redesenhar" /><RefreshCw /> Aplicar na arte</Button>
+                <Button variant="outline" onClick={() => reescrever()} disabled={!!ocupado || travada}><Carregando de="reescrever" /><Wand2 /> Reescrever com a IA</Button>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-border pt-4">
                 <BotaoBaixar id={peca.id} onErro={setErro} />
-                {estilo?.tipo_peca === "capa_reels" ? (
+                {estilo.tipo_peca === "capa_reels" ? (
                   <span className="text-xs text-muted-foreground">A capa não vai sozinha para o feed: baixe e use como capa do Reels na hora de publicar o vídeo.</span>
                 ) : aprovada ? (
                   <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça está na grade do Instagram (veja no Calendário).</p>
-                ) : estilo?.tipo_peca === "story" ? (
+                ) : estilo.tipo_peca === "story" ? (
                   <Button onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="aprovar" /><Check /> Aprovar</Button>
                 ) : (
                   <>
@@ -448,32 +477,28 @@ export default function CriacaoPage() {
                     {bloqueios.length > 0 && <span className="text-xs text-destructive">Corrija o que bloqueia antes de aprovar.</span>}
                   </>
                 )}
-                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); }}>
+                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); setAba("apuracao"); }}>
                   {assunto ? "Outra peça desta pauta" : "Nova peça"}</Button>
               </div>
               {aviso && <p className="mt-2 flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> {aviso}</p>}
-              {(estilo?.tipo_peca === "estatico" || estilo?.tipo_peca === "carrossel") && bloqueios.length === 0 && (
+              {(estilo.tipo_peca === "estatico" || estilo.tipo_peca === "carrossel") && bloqueios.length === 0 && (
                 <Programar peca={{ id: peca.id, rotulo: "", aprovada }} aprovarDepois={aprovar} onPronto={setAviso} />
               )}
-            </Card>
-          ) : (
-            <Card className="flex min-h-[320px] items-center justify-center p-5 text-center text-sm text-muted-foreground hover:translate-y-0">
-              A arte aparece aqui depois de &quot;Gerar peça&quot;.
-            </Card>
+            </div>
           )}
-
-          {recentes.length > 0 && (
-            <Card className="p-5 hover:translate-y-0">
-              <h2 className="mb-3 text-base font-semibold">Criadas recentemente</h2>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{recentes.map((r) => (
-                <button key={r.id} type="button" onClick={() => abrir(r)} className="text-left">
-                  <img src={r.corpo.imagem} alt="" className="aspect-[3/4] w-full rounded border border-border object-cover" loading="lazy" />
-                  <span className="text-[11px] text-muted-foreground">{r.status}</span>
-                </button>))}</div>
-            </Card>
-          )}
-        </div>
+        </Painel>
       </div>
+
+      {recentes.length > 0 && (
+        <Painel titulo="Criadas recentemente" className="mt-4">
+          <div className="flex gap-2 overflow-x-auto pb-2">{recentes.map((r) => (
+            <button key={r.id} type="button" onClick={() => abrir(r)}
+              className={cn("w-[84px] flex-none rounded-md p-0.5 text-left", peca?.id === r.id && "ring-2 ring-primary")}>
+              <img src={r.corpo.imagem} alt="" className="aspect-[3/4] w-full rounded border border-border object-cover" loading="lazy" />
+              <span className="text-[11px] text-muted-foreground">{r.status}</span>
+            </button>))}</div>
+        </Painel>
+      )}
     </AppShell>
   );
 }

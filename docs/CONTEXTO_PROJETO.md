@@ -1455,6 +1455,12 @@ antes: `/root/orbit-backups/antes-referencias-1811-20261118.sql.gz`. Artes em `/
 
 ## Módulo Criação: gerar conteúdo pelo painel (30/11/2026)
 
+- **Disposição "mesa" (02/12/2026, pedido: "qual é mais produtiva?" → opção A):** `criacao/page.tsx` tem no topo assunto,
+  área, Pesquisar, Gerar e a faixa de estilos (miniaturas por família, rolagem lateral). Embaixo, em tela 2xl, três
+  colunas: Apuração | arte (parada) com foto | Textos e publicar. Abaixo de 2xl a arte fica parada à esquerda e a
+  direita vira abas (Apuração / Textos e publicar); no celular, uma coluna. Recentes numa tira no pé. As 5 opções
+  desenhadas: https://claude.ai/artifact/YAfUw8UEdZ5xgcsoEQfEm9
+
 Pedido da Jessica: "quero que os usuários gerem os conteúdos por lá... os estilos, o design system, colocar os assuntos,
 pesquisar os assuntos, tudo isso que faço por aqui". Regras dela: **módulo novo, sem mudar os que já existem**; linguagens
 leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (Gemini; Claude por API foi recusado por custo).
