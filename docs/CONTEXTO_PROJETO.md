@@ -1696,3 +1696,9 @@ cada vez**.
   - **Skills novas no projeto** (MIT, de `emilkowalski/skills`, commit `cdc447a`): `animate`, `choreograph`,
     `review-animations` e `find-animation-opportunities`. A `design-taste-frontend` (`leonxlnx/taste-skill`) foi
     avaliada e recusada: é para sites de vitrine e instala um gancho que roda Node ao fim de cada resposta.
+
+- **Cache do painel (02/12/2026, no ar):** o nginx do `orbit-web` não mandava `Cache-Control`. Depois de um deploy, o
+  Chrome entregava o `index.txt` antigo, e o Next 15 abria o `.txt` cru (`doMpaNavigation` quando o build id não
+  bate). Correção (`deploy/vps/nginx-orbit-web.conf`): HTML e `.txt` com `no-cache`, `/_next/static/` imutável, e
+  `/x/index.txt` sem o cabeçalho `RSC` redireciona para `/x/`. Backup: `/root/orbit-web.nginx.bak-20261202-121036`.
+  Relatório: `docs/contexto/relatorios/2026-12-02-cache-do-painel.md`.
