@@ -16,8 +16,12 @@
 - Testes em `tests/test_criacao.py` (22 passando). Conferido desenhando 7 modelos com o logotipo.
 - Prévias dos modelos se refazem sozinhas (a assinatura delas inclui a marca).
 
-## Para entrar no ar
-- Publicar a API e gravar `identidade_visual.marca.logo = "logo-leticia.png"` no cliente da Dra. no banco da VPS.
+## No ar (02/12/2026, "publique")
+- A API já tinha sido publicada às 19h04 por outra sessão (fase 2 multicliente, `98fe104`), que inclui `0e01a91`.
+- Backup do banco: `/root/orbit-backups/orbit-20261202-190738.sql.gz`.
+- Gravado `identidade_visual.marca.logo = "logo-leticia.png"` só no cliente da Dra. (`ee0338d3-...`). Rafaela e
+  ProSystem seguem com as iniciais (sem logotipo cadastrado).
+- Conferido na API do ar: a assinatura da Dra. sai com o logotipo; `/health` 200.
 - Peças já criadas ficam como estão (material pronto nunca some); o logotipo novo vale para peças novas e para
   "Aplicar na arte".
 
