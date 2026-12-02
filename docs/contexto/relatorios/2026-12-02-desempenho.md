@@ -25,7 +25,9 @@ para baixo melhore, quero ver de todos os canais". Depois pediu, para "Os 5 post
 - Código novo da API rodado só leitura no banco de produção (dentro do container, sem trocar o que estava no ar):
   resposta completa, 93 posts do Instagram em 90 dias. As 5 capas vieram do Instagram.
 - Fotos da tela compilada com esses dados: computador, celular (390 px, sem rolagem lateral) e escuro, sem erro no console.
-- Publicação na VPS: ver o commit e o relatório de deploy abaixo.
+- Publicado na VPS em 02/12/2026 (commit `123be10`): API recompilada (`/desempenho` e `/desempenho/capas` respondem 401 sem login,
+  como esperado) e painel compilado e copiado para `/var/www/orbit-web` (`/desempenho/` responde 200).
+- Não verificado no ar com login: a tela aberta pela Jessica e a busca das capas pelo Instagram na rota publicada.
 
 ## Decisões e porquês
 - `painel` é uma chave nova; `secoes` ficou para não quebrar nada (a seção de Reels de teste ainda lê dela).

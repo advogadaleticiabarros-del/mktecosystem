@@ -1633,7 +1633,7 @@ cada vez**.
   - Código em `planejamento/_components/` (`comum.tsx`, `vista-painel.tsx`, `vista-quadro.tsx`). A API não mudou.
   - Em 01/12 eram 496 pautas novas acumuladas, 193 delas de referências importadas, com a primeira frase da notícia
     como título.
-- **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site (com Perfil e Buscas novos), Editorial e Planejamento (até `a6f8a75`).
+- **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site (com Perfil e Buscas novos), Editorial e Planejamento (até `a6f8a75`); Desempenho em 02/12 (`123be10`).
 - **Desempenho refeito (02/12/2026)**, versão A do artifact https://claude.ai/artifact/HqyhB6r1U7zvJNhaXdhzKu ("a seção
   Últimos 90 dias ficou perfeita, não mude; para baixo melhore, quero ver de todos os canais").
   - Topo: placar de 5 números (contam ao abrir, com variação escrita) e "Últimos 90 dias" com botões de métrica,
