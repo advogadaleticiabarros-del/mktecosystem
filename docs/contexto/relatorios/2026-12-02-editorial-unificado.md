@@ -31,5 +31,6 @@ Editorial, vamos deixar apenas ela."
 ## Não mexido
 `visao-geral/_components/canais.tsx` e `marcas.tsx` têm mudanças de outra sessão, fora deste commit.
 
-## Pendente
-Publicar na VPS quando a Jessica pedir (só o painel; a API não mudou).
+## No ar
+Publicado em 02/12/2026 junto com a Programação mais leve (`c301df8`). Backup do painel:
+`/root/backup-orbit-web-20261202-141333`.

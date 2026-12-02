@@ -21,6 +21,9 @@
   `/pautas` vem com `content-encoding: gzip`). Suíte inteira: 440 passaram.
 - `tsc --noEmit` e `npm run build` sem erros.
 
-## Pendente
-Publicar quando a Jessica pedir. Desta vez **API e painel**: backup do banco, `docker compose up -d --build api`,
-depois o build do painel.
+## No ar (02/12/2026, "coloque no ar")
+API e painel publicados (`c301df8`), junto com o Editorial unificado. Backups: banco em
+`/root/orbit-backups/orbit-20261202-141333.sql.gz`, painel em `/root/backup-orbit-web-20261202-141333`.
+Conferido depois: `/health` 200, `/pautas/titulos` existe (401 sem login), respostas com `content-encoding: gzip`
+(o `openapi.json` caiu de 77 KB para 8,6 KB), `/programacao/`, `/editorial/` e `/login/` 200, sem erro no log da API.
+Falta: abrir a Programação logada com os dados reais.
