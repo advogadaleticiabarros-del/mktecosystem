@@ -27,7 +27,8 @@ Maquete aprovada ("pode"): https://claude.ai/artifact/2M7d3J7KmgU4YL8PfD2z5A (co
 - A vista fica no endereço (`?visao=`) para os links antigos e da Visão geral caírem no lugar certo.
 
 ## Pendente
-- Publicar na VPS: depende do ok da Jessica.
+- Publicada na VPS em 02/12/2026 (`6d62272`), junto com a Visão geral, com o ok da Jessica. Backup:
+  `/root/backup-orbit-web-20261202-131129`.
 - Depois de publicado: conferir logada com os dados reais.
 
 ## Próxima sessão

@@ -1697,18 +1697,21 @@ cada vez**.
     `review-animations` e `find-animation-opportunities`. A `design-taste-frontend` (`leonxlnx/taste-skill`) foi
     avaliada e recusada: é para sites de vitrine e instala um gancho que roda Node ao fim de cada resposta.
 
-- **Visão geral, terceira versão (02/12/2026, no repositório, ainda não publicada; pedido: "disposição, alinhamento,
+- **Visão geral, terceira versão (02/12/2026, no ar desde `6d62272`; pedido: "disposição, alinhamento,
   fontes e tirar a cara de IA", skills unslop + impeccable):** as duas linhas principais com a mesma divisão
   (conteúdo | 380 px); números numa faixa só (saíram os 5 cartões com ícone e o minigráfico); à direita "Precisa de você"
   + "O que melhorar"; títulos sem ícone, peso 500; situações em texto com ponto em vez de pílula; canais em linhas num
   painel "Canais". Relatório: `docs/contexto/relatorios/2026-12-02-visao-geral-alinhamento.md`.
+- **Fontes do painel (02/12/2026, no ar):** títulos de painel e seção em **Instrument Sans 500** (`font-sans`, inclusive o
+  `CardTitle`); a **Sora** fica só no título da página e nos números (carregada em 400/500/600, antes faltava o 500); a
+  **Cormorant** aparece na frase da abertura e no total da Produção. Título novo segue essa regra.
 
 - **Cache do painel (02/12/2026, no ar):** o nginx do `orbit-web` não mandava `Cache-Control`. Depois de um deploy, o
   Chrome entregava o `index.txt` antigo, e o Next 15 abria o `.txt` cru (`doMpaNavigation` quando o build id não
   bate). Correção (`deploy/vps/nginx-orbit-web.conf`): HTML e `.txt` com `no-cache`, `/_next/static/` imutável, e
   `/x/index.txt` sem o cabeçalho `RSC` redireciona para `/x/`. Backup: `/root/orbit-web.nginx.bak-20261202-121036`.
   Relatório: `docs/contexto/relatorios/2026-12-02-cache-do-painel.md`.
-- **Programação Editorial (02/12/2026, no repositório, AINDA NÃO publicada; pedido: juntar Estúdio de criativos +
+- **Programação Editorial (02/12/2026, no ar desde `6d62272`, publicada junto com a Visão geral a pedido da Jessica; pedido: juntar Estúdio de criativos +
   Calendário "para não precisar de dois módulos", nome escolhido por ela):** `apps/web/app/(app)/programacao/` substitui
   Aprovação, Calendário editorial e Estúdio de criativos (um item só no menu). Vistas em `?visao=`: `semana` (entrada:
   "Esperando você" + 7 dias com feed, vagos da grade semanal, blog/e-mail e "+ planejar"), `aprovar` (fila com J/K/A,

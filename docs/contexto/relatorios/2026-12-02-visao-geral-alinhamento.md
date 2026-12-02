@@ -28,11 +28,20 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
 - Correção (`4b99003`): `app/layout.tsx` não carregava a Sora no peso 500, e os títulos e números novos caíam para 400.
   Agora carrega 400, 500 e 600.
 
+- Fontes no painel todo (`6d62272`, pedido: "ótimo, faça as alterações suba para VPS"): 44 títulos em 26 arquivos
+  passaram de Sora 600 para Instrument Sans 500 (`font-sans font-medium`), incluindo o `CardTitle` de
+  `components/ui/card.tsx`; números (`tabular-nums`) e título da página continuam em Sora; o total da Produção em
+  Cormorant 44 px.
+
 ## Verificado
 - `tsc` passou; `impeccable detect` na pasta não achou nada.
 - Prints com Playwright (Python) no `next dev`, com a API simulada (números do print dela): 1600 claro, 390 celular,
   1440 escuro. O único erro na página é o aviso de hidratação de uma camada acima da tela, que já existia.
-- `npm run build` e a VPS: **não verificados**, nada foi publicado.
+- `npm run build` passou no computador e na VPS.
+- **Publicado na VPS** em 02/12/2026 (`6d62272`, junto com a Programação Editorial, a pedido dela). Backup do painel
+  anterior: `/root/backup-orbit-web-20261202-131129`. `/visao-geral/`, `/programacao/`, `/aprovacao/` e `/login/`
+  respondem 200, e o código no ar tem as mudanças.
+- Não verificado: a tela logada com os dados reais.
 
 ## Decisões e porquês
 - Mantido o que ela aprovou na versão anterior: papel quente na abertura, frase em Cormorant, linha do tempo, rosca,
@@ -41,8 +50,8 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
 - Seguidores sem histórico na API, então o detalhe é "no perfil", sem variação inventada.
 
 ## Pendente
-- Publicar na VPS, quando a Jessica pedir.
+- Abrir a Visão geral e a Programação logada e conferir com os dados reais.
 
 ## Próxima sessão
-- Se ela aprovar: `npm run build` em `apps/web` e o deploy de sempre (ver "Parte 1 publicada na VPS" no
-  `docs/CONTEXTO_PROJETO.md`). Skills: `unslop`, `impeccable`.
+- Conferir logada; ajustes visuais com as skills `unslop` e `impeccable`. Para voltar atrás, copiar o backup de volta
+  para `/var/www/orbit-web`.
