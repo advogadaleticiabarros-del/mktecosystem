@@ -280,7 +280,7 @@ export function EditarVaga({
       <div className="relative grid w-full max-w-md gap-5 rounded-lg border border-line bg-surface-raised p-6 shadow-[var(--shadow-md)]">
         <div className="grid gap-1">
           <span className="text-[13px] font-medium text-cobre-texto">Na fila do TikTok</span>
-          <h2 id="editar-vaga-titulo" className="font-display text-[17px] font-semibold leading-6">
+          <h2 id="editar-vaga-titulo" className="font-sans text-[17px] font-medium leading-6">
             {tituloCurto(item.titulo)}
           </h2>
         </div>

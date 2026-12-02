@@ -57,7 +57,7 @@ export default function ConfiguracoesPage() {
       <Card className="p-6 hover:translate-y-0">
         <div className="mb-4 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-primary" />
-          <h2 className="font-display text-base font-semibold">Trocar senha</h2>
+          <h2 className="font-sans text-base font-medium">Trocar senha</h2>
         </div>
 
         <form onSubmit={trocarSenha} className="space-y-4">

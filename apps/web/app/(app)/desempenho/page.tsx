@@ -82,7 +82,7 @@ function BlocoCanal({ s }: { s: Secao }) {
     <Card className="p-5 hover:translate-y-0">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-semibold">{s.titulo}</h2>
+          <h2 className="font-sans text-base font-medium">{s.titulo}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{s.resumo}</p>
         </div>
         <Button size="sm" variant="outline" onClick={() => router.push(s.link)}>Detalhes</Button>

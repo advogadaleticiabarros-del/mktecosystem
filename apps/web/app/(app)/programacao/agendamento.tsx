@@ -105,7 +105,7 @@ export function EditarAgendamento({ item, onFechar, onSalvo }: { item: Agendamen
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onFechar}>
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">Item planejado</h2>
+          <h2 className="font-sans text-lg font-medium">Item planejado</h2>
           <Button variant="ghost" size="icon-sm" onClick={onFechar} aria-label="Fechar">
             <X />
           </Button>

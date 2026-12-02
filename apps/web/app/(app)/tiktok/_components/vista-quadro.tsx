@@ -148,7 +148,7 @@ export function VistaQuadro({ s, acoes }: { s: Situacao; acoes: Acoes }) {
                   {sel.tipo === "producao" &&
                     `${sel.item.status === "para_gravar" ? "Para a Dra. gravar" : "Corte para editar"}${sel.item.data_prevista ? ` · previsto para ${diaCurto(sel.item.data_prevista)}` : ""}`}
                 </span>
-                <h2 className="font-display text-[17px] font-semibold leading-6">{tituloCurto(sel.item.titulo)}</h2>
+                <h2 className="font-sans text-[17px] font-medium leading-6">{tituloCurto(sel.item.titulo)}</h2>
               </div>
               <Button size="icon-sm" variant="ghost" aria-label="Fechar" onClick={() => setSel(null)}>
                 <X />

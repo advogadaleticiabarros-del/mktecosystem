@@ -170,7 +170,7 @@ export function Jornalista({
       )}
     >
       <div className="grid gap-1">
-        <h2 className="font-display text-[17px] font-semibold leading-6">Jornalista do Orbit</h2>
+        <h2 className="font-sans text-[17px] font-medium leading-6">Jornalista do Orbit</h2>
         <p className="m-0 max-w-[60ch] text-sm leading-5 text-ink-muted">
           Todo dia às 7h40 ele lê as notícias das suas áreas, confere em quantos veículos cada fato saiu e entrega as pautas com fontes.
           {ultimaTexto ? ` Última ronda: ${ultimaTexto}.` : " A primeira ronda acontece amanhã às 7h40, ou agora pelo botão."}

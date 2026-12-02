@@ -103,7 +103,7 @@ export default function PresencaPage() {
 
         {dados && !painel && (
           <div className="grid justify-items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
-            <b className="font-display text-[17px] font-semibold">Ainda não há dados do Google</b>
+            <b className="font-sans text-[17px] font-medium">Ainda não há dados do Google</b>
             <p className="m-0 max-w-[60ch] text-sm text-ink-muted">
               A primeira busca leva cerca de 1 minuto. Depois disso o Orbit atualiza sozinho toda madrugada.
             </p>

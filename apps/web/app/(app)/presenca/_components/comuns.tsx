@@ -254,7 +254,7 @@ export function Secao({
     <section className={cn("grid min-w-0 content-start gap-4 rounded-lg border border-line bg-surface-raised p-4 shadow-[var(--shadow-sm)] sm:px-6 sm:py-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid min-w-0 gap-1">
-          <h2 className="font-display text-[17px] font-semibold leading-6">{titulo}</h2>
+          <h2 className="font-sans text-[17px] font-medium leading-6">{titulo}</h2>
           {descricao && <p className="m-0 max-w-[70ch] text-sm leading-5 text-ink-muted">{descricao}</p>}
         </div>
         {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}

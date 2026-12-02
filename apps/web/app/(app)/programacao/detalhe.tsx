@@ -88,7 +88,7 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
           <Badge variant={aberta ? "outline" : "default"}>{rotuloStatus(peca)}</Badge>
           <span className="text-sm text-muted-foreground">{quando(peca)}</span>
         </div>
-        <h3 className="mt-2 font-display text-lg font-semibold leading-snug">{titulo(peca, pautas)}</h3>
+        <h3 className="mt-2 font-sans text-lg font-medium leading-snug">{titulo(peca, pautas)}</h3>
       </div>
 
       {m.tipo === "video" && (

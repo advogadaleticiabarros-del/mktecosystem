@@ -185,7 +185,7 @@ export function ChavesIA() {
     <Card className="p-6 hover:translate-y-0">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <h2 className="font-display text-base font-semibold">Chaves de IA</h2>
+        <h2 className="font-sans text-base font-medium">Chaves de IA</h2>
       </div>
       <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
         <Lock className="mt-0.5 h-3 w-3 shrink-0" />

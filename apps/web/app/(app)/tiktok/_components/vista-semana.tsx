@@ -25,7 +25,7 @@ export function VistaSemana({ s, acoes }: { s: Situacao; acoes: Acoes }) {
               <ChevronLeft />
             </Button>
             <div className="min-w-[180px] text-center">
-              <div className="font-display text-[17px] font-semibold leading-6">{nomeSemana(inicio, acoes.hoje)}</div>
+              <div className="font-sans text-[17px] font-medium leading-6">{nomeSemana(inicio, acoes.hoje)}</div>
               <div className="font-mono text-xs text-ink-muted">{rotuloSemana(inicio)}</div>
             </div>
             <Button
@@ -112,7 +112,7 @@ export function VistaSemana({ s, acoes }: { s: Situacao; acoes: Acoes }) {
             <div className="flex items-start justify-between gap-3">
               <div className="grid gap-0.5">
                 <span className="text-[13px] font-medium text-cobre-texto">{aberto.status === "para_gravar" ? "Para a Dra. gravar" : "Corte para editar"}</span>
-                <h3 className="font-display text-[17px] font-semibold leading-6">{tituloCurto(aberto.titulo)}</h3>
+                <h3 className="font-sans text-[17px] font-medium leading-6">{tituloCurto(aberto.titulo)}</h3>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setAberto(null)}>Fechar</Button>
             </div>
@@ -132,7 +132,7 @@ export function VistaSemana({ s, acoes }: { s: Situacao; acoes: Acoes }) {
 
       <aside className="grid gap-3" aria-labelledby="s-rascunhos">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 id="s-rascunhos" className="font-display text-[17px] font-semibold leading-6">Esperando você no app</h2>
+          <h2 id="s-rascunhos" className="font-sans text-[17px] font-medium leading-6">Esperando você no app</h2>
           <span className="font-mono text-[13px] text-ink-muted">{s.no_rascunho.length}</span>
         </div>
         {s.no_rascunho.length === 0 ? (

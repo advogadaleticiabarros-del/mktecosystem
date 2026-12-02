@@ -86,7 +86,7 @@ export function VistaAcervo({ pecas, pautas, onAbrir, situacaoInicial }: Props) 
       {visiveis.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-12 text-center">
           <ImageIcon className="size-8 text-primary" />
-          <p className="font-display text-lg font-semibold">Nenhuma peça com esse filtro</p>
+          <p className="font-sans text-lg font-medium">Nenhuma peça com esse filtro</p>
           <p className="max-w-md text-sm text-muted-foreground">Mude a busca ou os filtros. Toda peça com arte aparece aqui.</p>
         </div>
       ) : (

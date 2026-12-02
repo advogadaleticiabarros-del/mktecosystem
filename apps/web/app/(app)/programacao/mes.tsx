@@ -67,7 +67,7 @@ export function VistaMes({ pecas, pautas, onAbrir, onEditar, versao }: Props) {
           <Button variant="outline" size="icon-sm" onClick={() => navegar(-1)} aria-label="Mês anterior">
             <ChevronLeft />
           </Button>
-          <span className="min-w-40 text-center font-display text-sm font-semibold capitalize">{rotuloMes}</span>
+          <span className="min-w-40 text-center font-sans text-sm font-medium capitalize">{rotuloMes}</span>
           <Button variant="outline" size="icon-sm" onClick={() => navegar(1)} aria-label="Próximo mês">
             <ChevronRight />
           </Button>

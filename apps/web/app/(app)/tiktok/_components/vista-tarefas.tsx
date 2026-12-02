@@ -29,7 +29,7 @@ export function VistaTarefas({ s, acoes }: { s: Situacao; acoes: Acoes }) {
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className="grid gap-3" aria-labelledby="t-publicar">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="t-publicar" className="font-display text-[17px] font-semibold leading-6">Publicar pelo app</h2>
+            <h2 id="t-publicar" className="font-sans text-[17px] font-medium leading-6">Publicar pelo app</h2>
             <span className="text-[13px] text-ink-muted">do mais antigo para o mais novo</span>
           </div>
           {rascunhos.length === 0 ? (
@@ -71,7 +71,7 @@ export function VistaTarefas({ s, acoes }: { s: Situacao; acoes: Acoes }) {
 
         <section className="grid gap-3" aria-labelledby="t-fila">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="t-fila" className="font-display text-[17px] font-semibold leading-6">Fila</h2>
+            <h2 id="t-fila" className="font-sans text-[17px] font-medium leading-6">Fila</h2>
             <span className="text-[13px] text-ink-muted tabular-nums">{s.fila.length} vídeos</span>
           </div>
           {grupos.length === 0 && <Vazio>Fila vazia. Cada Reels aprovado entra sozinho na próxima vaga.</Vazio>}

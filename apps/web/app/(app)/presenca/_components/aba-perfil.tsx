@@ -103,7 +103,7 @@ function PreviaGoogle({
   return (
     <div className="grid gap-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-display text-[17px] font-semibold leading-6">Como aparece no Google</h2>
+        <h2 className="font-sans text-[17px] font-medium leading-6">Como aparece no Google</h2>
         <span className="text-xs text-ink-muted">muda enquanto você edita</span>
       </div>
       <div className="overflow-hidden rounded-xl border border-line bg-white text-[#202124] shadow-[var(--shadow-md)] dark:bg-[#202124] dark:text-[#e8eaed]">

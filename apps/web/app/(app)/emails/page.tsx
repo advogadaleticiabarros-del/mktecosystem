@@ -87,7 +87,7 @@ function Acao({ icone, titulo, texto, children }: { icone: ReactNode; titulo: st
     <Card className="flex flex-col gap-3 p-5 hover:translate-y-0">
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">{icone}</span>
-        <h3 className="font-display text-base font-semibold">{titulo}</h3>
+        <h3 className="font-sans text-base font-medium">{titulo}</h3>
       </div>
       <p className="text-sm text-muted-foreground">{texto}</p>
       <div className="mt-auto space-y-2">{children}</div>
@@ -317,7 +317,7 @@ export default function EmailsPage() {
         {erro && <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{erro}</p>}
 
         <section>
-          <h2 className="mb-3 font-display text-lg font-semibold">Criar</h2>
+          <h2 className="mb-3 font-sans text-lg font-medium">Criar</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <ArtigoBlog onPronto={carregar} />
             <PecaInstagram />
@@ -347,7 +347,7 @@ export default function EmailsPage() {
 
         <section>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold">Campanhas</h2>
+            <h2 className="font-sans text-lg font-medium">Campanhas</h2>
             <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist">
               {ABAS.map((a) => (
                 <button key={a.chave} role="tab" aria-selected={aba === a.chave} onClick={() => setAba(a.chave)}
@@ -383,7 +383,7 @@ export default function EmailsPage() {
         </section>
 
         <section id="contatos" className="scroll-mt-6">
-          <h2 className="mb-3 font-display text-lg font-semibold">
+          <h2 className="mb-3 font-sans text-lg font-medium">
             Contatos <span className="font-mono text-sm font-normal text-muted-foreground">{contacts.length}</span>
           </h2>
           {contacts.length === 0 ? (

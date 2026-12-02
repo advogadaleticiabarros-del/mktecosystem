@@ -158,7 +158,7 @@ export function AbaMelhorias({
                 <span className="text-xs text-ink-muted">{NOME_AREA[r.area] ?? r.area}</span>
               </div>
               <div className="grid gap-1">
-                <h3 className="font-display text-[15px] font-semibold leading-[22px]">{r.titulo}</h3>
+                <h3 className="font-sans text-[15px] font-medium leading-[22px]">{r.titulo}</h3>
                 <p className="m-0 max-w-[75ch] text-sm leading-5 text-ink-muted">{r.motivo}</p>
               </div>
               {r.itens.length > 0 && (

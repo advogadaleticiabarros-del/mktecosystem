@@ -49,7 +49,7 @@ function Secao({
     <Card className="p-0 hover:translate-y-0">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 p-6">
-          <h2 className="font-display text-lg font-semibold tracking-tight">{pergunta}</h2>
+          <h2 className="font-sans text-lg font-medium">{pergunta}</h2>
           <div className="mt-5">{children}</div>
         </div>
         <aside className="border-t bg-accent/50 p-6 lg:border-l lg:border-t-0">
@@ -122,7 +122,7 @@ function Ranking({ analise }: { analise: Analise }) {
       <div className="p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-semibold tracking-tight">Quais posts mais se destacaram?</h2>
+            <h2 className="font-sans text-lg font-medium">Quais posts mais se destacaram?</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{analise.ranking.explicacao}</p>
           </div>
           <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="tablist">
@@ -342,7 +342,7 @@ export default function CrescimentoPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="p-6 hover:translate-y-0">
-          <h2 className="font-display text-lg font-semibold tracking-tight">Em que horário postar?</h2>
+          <h2 className="font-sans text-lg font-medium">Em que horário postar?</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {melhorHora ? `Melhor horário até aqui: ${melhorHora.hora}h.` : "Ainda sem horários suficientes."} Barras claras têm menos de 3 posts.
           </p>
@@ -363,7 +363,7 @@ export default function CrescimentoPage() {
           <p className="mt-4 text-sm leading-relaxed text-foreground/85">{horarios.explicacao}</p>
         </Card>
         <Card className="p-6 hover:translate-y-0">
-          <h2 className="font-display text-lg font-semibold tracking-tight">E em que dia da semana?</h2>
+          <h2 className="font-sans text-lg font-medium">E em que dia da semana?</h2>
           <p className="mt-1 text-sm text-muted-foreground">{melhorDia ? `Melhor dia até aqui: ${melhorDia.dia}.` : ""}</p>
           <div className="mt-5">
             <Colunas
@@ -422,7 +422,7 @@ export default function CrescimentoPage() {
       )}
 
       <Card className="p-6 hover:translate-y-0">
-        <h2 className="font-display text-base font-semibold">Facebook</h2>
+        <h2 className="font-sans text-base font-medium">Facebook</h2>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
           Os números da Página do Facebook entram aqui assim que a permissão de leitura da Página for liberada no app da Meta.
           Até lá, o Facebook não aparece nesta análise.

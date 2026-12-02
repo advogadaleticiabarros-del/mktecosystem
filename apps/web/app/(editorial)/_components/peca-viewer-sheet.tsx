@@ -63,7 +63,7 @@ export function PecaViewerSheet({
         <div className="editorial-sheet-handle" />
         <div className="editorial-sheet-cab">
           <div className="grid min-w-0 gap-1">
-            <h2 className="font-display text-[17px] font-semibold leading-6">{titulo ?? TIPO_LABEL[peca.tipo]}</h2>
+            <h2 className="font-sans text-[17px] font-medium leading-6">{titulo ?? TIPO_LABEL[peca.tipo]}</h2>
             <p className="m-0 text-xs text-ink-muted">
               {TIPO_LABEL[peca.tipo] ?? peca.tipo}
               {quando && ` · ${quando}`}

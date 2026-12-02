@@ -56,7 +56,7 @@ export function VistaSemana({ pecas, pautas, onAbrir, onEditar, onAprovarEmSeque
     <div className="space-y-6">
       <section className="rounded-xl border border-border bg-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-semibold">
+          <h2 className="font-sans text-base font-medium">
             Esperando você <span className="text-muted-foreground tabular-nums">({fila.length})</span>
           </h2>
           {fila.length > 0 && (
@@ -87,7 +87,7 @@ export function VistaSemana({ pecas, pautas, onAbrir, onEditar, onAprovarEmSeque
           <Button variant="outline" size="icon-sm" onClick={() => setInicio(somarDias(inicio, -7))} aria-label="Semana anterior">
             <ChevronLeft />
           </Button>
-          <span className="min-w-44 text-center font-display text-sm font-semibold">
+          <span className="min-w-44 text-center font-sans text-sm font-medium">
             {br(inicio)} a {br(fim)}
           </span>
           <Button variant="outline" size="icon-sm" onClick={() => setInicio(somarDias(inicio, 7))} aria-label="Próxima semana">

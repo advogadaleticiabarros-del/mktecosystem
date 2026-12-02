@@ -35,7 +35,7 @@ function Painel({
   return (
     <section className={cn("grid min-w-0 content-start gap-5 rounded-xl border border-line bg-surface-raised p-5 sm:p-6", className)}>
       <header className="flex min-h-6 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="m-0 font-display text-base font-medium leading-6">{titulo}</h2>
+        <h2 className="m-0 font-sans text-base font-medium leading-6">{titulo}</h2>
         {extra}
       </header>
       {children}
@@ -240,7 +240,7 @@ export default function VisaoGeralPage() {
           >
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <div className="grid gap-0.5">
-                <Contador valor={produzidos} className="font-display text-[32px] font-medium leading-10 tracking-[-0.02em] tabular-nums" />
+                <Contador valor={produzidos} className="font-editorial text-[44px] font-medium leading-10 tabular-nums lining-nums" />
                 <span className="text-[13px] text-ink-muted">conteúdos nas últimas {semanas.length} semanas</span>
               </div>
               {ultima && anterior && (

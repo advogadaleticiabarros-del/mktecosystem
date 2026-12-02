@@ -70,7 +70,7 @@ export function VistaDias({
 
       <div className="grid gap-4 px-4 pb-8 pt-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-[17px] font-semibold leading-6">{nomeDoDia(dia, hoje)}</h2>
+          <h2 className="font-sans text-[17px] font-medium leading-6">{nomeDoDia(dia, hoje)}</h2>
           <span className="flex gap-3 text-xs text-ink-muted">
             <span><b className="font-display text-sm text-ink">{pecas.length}</b> {pecas.length === 1 ? "peça" : "peças"}</span>
             <span><b className="font-display text-sm text-ink">{pecas.filter((p) => p.peca.status === "publicado").length}</b> postadas</span>

@@ -118,11 +118,11 @@ export function VistaPainel({
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)]">
         <section className="grid content-start gap-4 rounded-lg border border-line bg-surface-raised p-4 shadow-[var(--shadow-sm)] sm:px-6 sm:py-5">
-          <h2 className="font-display text-[17px] font-semibold leading-6">Novas por área</h2>
+          <h2 className="font-sans text-[17px] font-medium leading-6">Novas por área</h2>
           <Barras itens={dados.porArea.slice(0, 6)} />
         </section>
         <section className="grid content-start gap-4 rounded-lg border border-line bg-surface-raised p-4 shadow-[var(--shadow-sm)] sm:px-6 sm:py-5">
-          <h2 className="font-display text-[17px] font-semibold leading-6">De onde vieram</h2>
+          <h2 className="font-sans text-[17px] font-medium leading-6">De onde vieram</h2>
           <Barras itens={dados.porOrigem} />
         </section>
         <Jornalista pautas={pautas} onApurar={onApurar} apurando={apurando} compacto />
@@ -131,7 +131,7 @@ export function VistaPainel({
       {dados.destaques.length > 0 && (
         <section className="grid gap-3">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-display text-[17px] font-semibold leading-6">Destaques para decidir</h2>
+            <h2 className="font-sans text-[17px] font-medium leading-6">Destaques para decidir</h2>
             <span className="text-[13px] text-ink-muted">as 3 mais relevantes com apuração</span>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
@@ -143,7 +143,7 @@ export function VistaPainel({
                 className="grid content-start gap-2.5 rounded-lg border border-line bg-surface-raised p-5 text-left shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong"
               >
                 <Meta p={p} />
-                <b className="line-clamp-2 font-display text-[15px] font-semibold leading-[21px]">{p.titulo}</b>
+                <b className="line-clamp-2 font-sans text-[15px] font-medium leading-[21px]">{p.titulo}</b>
                 <span className="line-clamp-3 text-[13px] leading-[19px] text-ink-muted">{p.apuracao?.gancho}</span>
                 <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                   <Selo p={p} />

@@ -82,7 +82,7 @@ export function VistaFeed({
         return (
           <section key={d.data} className="grid gap-3">
             <div className="flex items-baseline justify-between gap-3 px-1">
-              <h2 className="font-display text-[17px] font-semibold leading-6">{nomeDoDia(d.data, hoje)}</h2>
+              <h2 className="font-sans text-[17px] font-medium leading-6">{nomeDoDia(d.data, hoje)}</h2>
               <span className="text-xs text-ink-muted">
                 {pecas.length} {pecas.length === 1 ? "peça" : "peças"}
                 {tiktok > 0 && ` · ${tiktok} do TikTok`}

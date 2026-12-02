@@ -77,7 +77,7 @@ export default function AuditoriaPerfilPage() {
     >
       <div className="mx-auto max-w-4xl space-y-6">
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold">Placar das 9 partes do perfil</h2>
+          <h2 className="font-sans text-base font-medium">Placar das 9 partes do perfil</h2>
           <p className="text-sm text-muted-foreground">É no topo do perfil que a visita decide seguir. Meta: média de 30 seguidores por mês.</p>
           <div className="mt-2 divide-y divide-border">
             {PLACAR.map((l) => (
@@ -93,7 +93,7 @@ export default function AuditoriaPerfilPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold">O que trocar no Instagram (pronto para copiar)</h2>
+          <h2 className="font-sans text-base font-medium">O que trocar no Instagram (pronto para copiar)</h2>
           <div className="grid gap-4">
             <Copiavel titulo="Campo NOME (recomendado)" texto={NOME} />
             <Copiavel titulo="Bio · opção A (posicionamento gestante)" texto={BIO_A} />
@@ -105,7 +105,7 @@ export default function AuditoriaPerfilPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold">Destaques</h2>
+          <h2 className="font-sans text-base font-medium">Destaques</h2>
           <div className="flex flex-wrap gap-2">
             {["Comece aqui", "Gestante", "Trabalho", "Família", "Na TV", "Dúvidas"].map((d) => (
               <span key={d} className="rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-sm">{d}</span>
@@ -115,7 +115,7 @@ export default function AuditoriaPerfilPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold">Posts fixados</h2>
+          <h2 className="font-sans text-base font-medium">Posts fixados</h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             <li><b>Vídeo da TV Tribuna</b> sobre a licença-maternidade adotiva (25/09): o melhor desempenho recente (45 curtidas, 9 comentários) e prova de autoridade.</li>
             <li><b>Reel 1/3 da série da gestante</b>, quando for publicado: diz para quem é o perfil.</li>
@@ -125,7 +125,7 @@ export default function AuditoriaPerfilPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold">Teste do cabeçalho</h2>
+          <h2 className="font-sans text-base font-medium">Teste do cabeçalho</h2>
           <p className="text-sm text-muted-foreground">
             Lendo só a foto, o nome, a bio, o link e a primeira linha da grade, uma gestante de Vitória entende em 3 segundos que ali estão os
             direitos dela, explicados por uma advogada real (nome + OAB)? Com as mudanças acima, sim.
