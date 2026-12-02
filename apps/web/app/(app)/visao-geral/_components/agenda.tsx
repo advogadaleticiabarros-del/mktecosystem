@@ -71,7 +71,7 @@ export function Abertura({ agenda, agora }: { agenda: Agendamento[]; agora: Date
             </span>
           )}
           <Link
-            href="/calendario"
+            href="/programacao/?visao=mes"
             className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--action)] px-3.5 text-[13px] font-medium text-[var(--on-action)] transition-colors duration-150 hover:bg-[var(--action-hover)]"
           >
             Ver agenda <ArrowRight className="size-3.5 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5" />

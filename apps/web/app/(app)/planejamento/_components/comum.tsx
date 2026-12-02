@@ -315,7 +315,7 @@ export function Detalhe({ pauta, acoes }: { pauta: Pauta; acoes: Acoes }) {
         </Button>
         {!!pecas?.length && (
           <Link
-            href={`/aprovacao?pautaId=${pauta.id}`}
+            href={`/programacao/?visao=aprovar&pautaId=${pauta.id}`}
             className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors hover:bg-surface-sunken"
           >
             {pecas.length} {pecas.length === 1 ? "peça" : "peças"}

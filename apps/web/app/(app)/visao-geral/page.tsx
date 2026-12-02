@@ -193,8 +193,8 @@ export default function VisaoGeralPage() {
 
   const pendencias = [
     { n: tiktok?.rascunhos ?? 0, titulo: "Vídeos para publicar no TikTok", detalhe: "Estão nos rascunhos do app; sem isso não aparecem no perfil", href: "/tiktok", icone: Clapperboard },
-    { n: st.rascunho ?? 0, titulo: "Rascunhos para revisar", detalhe: "Conteúdo pronto esperando aprovação", href: "/criativos?status=rascunho", icone: PenLine },
-    { n: st.ajuste ?? 0, titulo: "Em ajuste", detalhe: "Voltaram com pedido de mudança", href: "/criativos?status=ajuste", icone: RefreshCw },
+    { n: st.rascunho ?? 0, titulo: "Rascunhos para revisar", detalhe: "Conteúdo pronto esperando aprovação", href: "/programacao/?visao=aprovar", icone: PenLine },
+    { n: st.ajuste ?? 0, titulo: "Em ajuste", detalhe: "Voltaram com pedido de mudança", href: "/programacao/?visao=acervo&status=ajuste", icone: RefreshCw },
     { n: st.para_gravar ?? 0, titulo: "Roteiros para a Dra. gravar", detalhe: "Pauta do TikTok", href: "/tiktok", icone: Video },
   ];
   const totalPendencias = pendencias.reduce((s, p) => s + p.n, 0);
@@ -214,7 +214,7 @@ export default function VisaoGeralPage() {
 
         {/* O dia */}
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          <Painel titulo="Agenda editorial" icone={CalendarDays} extra={<LinkSeta href="/calendario">Calendário completo</LinkSeta>}>
+          <Painel titulo="Agenda editorial" icone={CalendarDays} extra={<LinkSeta href="/programacao/?visao=mes">Calendário completo</LinkSeta>}>
             <Agenda agenda={resumo.proximos_agendamentos} agora={agora} />
           </Painel>
           <Painel

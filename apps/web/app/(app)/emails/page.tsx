@@ -149,7 +149,7 @@ function ArtigoBlog({ onPronto }: { onPronto: () => void }) {
       {etapa && <p className="text-xs text-muted-foreground">Leva cerca de 1 minuto.</p>}
       {erro && <p className="text-xs text-destructive">{erro}</p>}
       {pronto && (
-        <Link href={`/aprovacao?pautaId=${pronto.pautaId}`}
+        <Link href={`/programacao/?visao=aprovar&pautaId=${pronto.pautaId}`}
           className="flex items-center justify-between gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
           <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 shrink-0" /> Pronto: revisar “{pronto.titulo}”</span>
           <ArrowRight className="h-4 w-4 shrink-0" />
@@ -327,7 +327,7 @@ export default function EmailsPage() {
                   {artigosDaSemana === 0 ? "Nenhum artigo aprovado nesta semana ainda." :
                     `${artigosDaSemana} ${artigosDaSemana === 1 ? "artigo pronto" : "artigos prontos"} para entrar.`}
                 </span>
-                {artigosEmRevisao > 0 && <> <Link href="/aprovacao" className="text-primary hover:underline">{artigosEmRevisao} em revisão</Link>.</>}
+                {artigosEmRevisao > 0 && <> <Link href="/programacao/?visao=aprovar" className="text-primary hover:underline">{artigosEmRevisao} em revisão</Link>.</>}
               </>}>
               <Button className="w-full" variant="outline" onClick={() => gerar("newsletter")} disabled={gerando !== null || artigosDaSemana === 0}>
                 {gerando === "newsletter" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}

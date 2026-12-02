@@ -1702,3 +1702,12 @@ cada vez**.
   bate). Correção (`deploy/vps/nginx-orbit-web.conf`): HTML e `.txt` com `no-cache`, `/_next/static/` imutável, e
   `/x/index.txt` sem o cabeçalho `RSC` redireciona para `/x/`. Backup: `/root/orbit-web.nginx.bak-20261202-121036`.
   Relatório: `docs/contexto/relatorios/2026-12-02-cache-do-painel.md`.
+- **Programação Editorial (02/12/2026, no repositório, AINDA NÃO publicada; pedido: juntar Estúdio de criativos +
+  Calendário "para não precisar de dois módulos", nome escolhido por ela):** `apps/web/app/(app)/programacao/` substitui
+  Aprovação, Calendário editorial e Estúdio de criativos (um item só no menu). Vistas em `?visao=`: `semana` (entrada:
+  "Esperando você" + 7 dias com feed, vagos da grade semanal, blog/e-mail e "+ planejar"), `aprovar` (fila com J/K/A,
+  `?pautaId=` do Planejamento), `mes` (calendário + peças para aprovar com data), `perfil` (grade do Instagram, antigo
+  `calendario/grade-instagram.tsx`) e `acervo` (busca + situação + formato; `?status=`). Painel único da peça em
+  `detalhe.tsx` (aprovar, pedir ajuste, mudar data com o `Programar` de `criacao/programar.tsx`, baixar). Dados em
+  `dados.ts` (`usePecas`) e `agendamento.tsx` (`useAgendamentos`, `montarDias`). `/aprovacao`, `/calendario` e
+  `/criativos` só redirecionam (`components/redireciona.tsx`). Sem mudança na API.

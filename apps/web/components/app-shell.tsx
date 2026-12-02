@@ -11,7 +11,6 @@ import {
   ClipboardList,
   Gauge,
   Globe,
-  ImageIcon,
   LayoutGrid,
   LogOut,
   Mail,
@@ -19,7 +18,6 @@ import {
   Newspaper,
   PenLine,
   Settings,
-  ShieldCheck,
   TrendingUp,
   Wrench,
   X,
@@ -30,9 +28,8 @@ import { SatelisProduto } from "@/components/satelis-logo";
 
 type ItemMenu = { href: string; label: string; icon: LucideIcon; matchPrefix?: string };
 
-// Menu em grupos, do dia a dia para a configuração. "Aprovação" só faz sentido com
-// ?pautaId=; o item fica aceso quando a pessoa está nela, e quem clica de fora cai
-// no Planejamento, onde escolhe a pauta.
+// Menu em grupos, do dia a dia para a configuração. Desde 02/12/2026 a "Programação Editorial"
+// reúne a Aprovação, o Calendário editorial e o Estúdio de criativos (os endereços antigos redirecionam).
 const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
   {
     itens: [
@@ -45,9 +42,7 @@ const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
     itens: [
       { href: "/planejamento", label: "Planejamento", icon: ClipboardList },
       { href: "/criacao", label: "Criação", icon: PenLine },
-      { href: "/aprovacao", label: "Aprovação", icon: ShieldCheck, matchPrefix: "/aprovacao" },
-      { href: "/calendario", label: "Calendário editorial", icon: CalendarDays },
-      { href: "/criativos", label: "Estúdio de criativos", icon: ImageIcon },
+      { href: "/programacao", label: "Programação Editorial", icon: CalendarDays, matchPrefix: "/programacao" },
       { href: "/caderno", label: "Caderno da marca", icon: BookOpen },
     ],
   },
