@@ -86,3 +86,33 @@ Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-desi
 - **Ainda não está no ar:** a publicação na VPS foi barrada de novo pelo sistema de permissões e espera o ok da Jessica.
 - **Ainda com o jeito da Letícia, sem dados dela:** textos que citam "a Dra." no TikTok, LinkedIn e Google, e a checagem
   da OAB nessas telas, que ficam vazias até cada canal ser conectado.
+
+## Um projeto do Claude por cliente (mesmo dia)
+- **Pedido:** "Você nunca deve misturar o projeto da Letícia com nenhum dos outros dois" (regra guardada na memória
+  `nunca-misturar-clientes`) e "como passo isso para o Claude conectar no Orbit e colocar tudo das marcas lá dentro?".
+  Resposta: "Pode fazer tudo".
+- **Mistura encontrada:** no perfil conta-2, o MCP `orbit` estava no escopo de usuário com o login da Letícia, ou seja,
+  em todos os projetos. O `obsidian-leticia` estava no escopo de usuário nos dois perfis.
+- **Feito:**
+  - Commit `8db2658`, no ar: `GET`/`PUT /marca` grava só no cliente do login. O MCP ganhou `ORBIT_CREDENCIAIS`
+    (arquivo de login por projeto) e as ferramentas `orbit_ver_marca`, `orbit_salvar_marca` e `orbit_enviar_imagem`.
+    Junto foi ao ar a correção `1794aff` (cliente novo entra vazio).
+  - MCP por projeto, no escopo local e nos dois perfis, com as grafias `C:` e `c:`:
+    - `mktecosystem` → `leticia.env` + `obsidian-leticia`;
+    - `CRMLRTICIA` → `obsidian-leticia`;
+    - pasta da Rafa → `rafa.env`;
+    - `mkt reuniao 1` → `prosystem.env`.
+  - Os dois foram tirados do escopo de usuário. Backups: `~/.claude.json.bak-20261202-mcp` e
+    `~/.claude-conta-2/.claude.json.bak-20261202-mcp`.
+  - `~/.orbit/mcp.env` virou `mcp.env.antigo-leticia`: um conector sem arquivo de login dá erro em vez de entrar
+    como Letícia.
+  - Nota no CLAUDE.md da Rafa (`6d7af7d`) e da ProSystem (`2f236e1`; a cópia local estava 33 commits atrás e foi
+    atualizada antes do envio).
+- **Verificado em produção:**
+  - `leticia.env` entra em `leticia-barros` (74 estilos), `rafa.env` em `rafaela-diniz` (0 estilos, áreas da
+    estética) e `prosystem.env` em `prosystem` (0 estilos);
+  - as datas da Rafa são só feriados;
+  - `pytest`: API com 467 testes e MCP com 11 passando.
+- **Pendente:**
+  - a Jessica abrir o Claude na pasta da Rafa e na da ProSystem (sessão nova) e pedir para subir a marca;
+  - depois, a fase 3 (estilos de arte de cada cliente).
