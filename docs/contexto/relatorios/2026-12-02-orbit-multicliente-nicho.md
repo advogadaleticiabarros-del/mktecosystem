@@ -133,5 +133,9 @@ Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-desi
 - **Achado:** havia mudanças não salvas de outra sessão (`PATCH /auth/clientes/{id}` em `routers/auth.py` e
   `configuracoes/_components/clientes-admin.tsx`) com um botão de ligar cliente. Não entraram no commit; o painel novo
   cobre isso.
-- **Pendente:** publicar na VPS (precisa do ok da Jessica); o histórico de horas começa a contar a partir da
-  publicação (antes não havia registro).
+- **No ar (ok da Jessica, "Pode subir"):** API com a migração `c7e9a1b3d5f7` aplicada no Postgres da VPS e painel
+  web com `/administracao`. Conferido em produção: login da Rafa recebe 403 em `/admin/resumo`; administradora vê os
+  3 clientes (Letícia ligada; Rafa e ProSystem em preparação) e o histórico de 6 meses; um pedido de teste com
+  User-Agent `orbit-mcp` contou 5 min "pelo Claude" na Rafa (o registro de teste foi apagado depois).
+- **Pendente:** as horas só contam a partir de 02/12/2026 (antes não havia registro). Não conferido: a tela aberta no
+  navegador (só a resposta 200 da página).

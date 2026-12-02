@@ -1802,7 +1802,8 @@ os e-mails que ela mandou são os logins de cliente, e o login dela de administr
   (pautas, peças por tipo, publicações por canal, e-mails, horas; mês no horário de Brasília). Tempo de uso:
   `app/services/uso.py` grava uma `Atividade` por pessoa, cliente e janela de 5 min a cada pedido autenticado
   (`core/deps.py`), canal "claude" quando o User-Agent é `orbit-mcp` (o MCP manda) ou httpx, senão "painel"; as rotas
-  `/admin` não contam. Trabalho fora do Orbit: tabela `horas_lancadas`. Migração `c7e9a1b3d5f7`.
+  `/admin` não contam. Trabalho fora do Orbit: tabela `horas_lancadas`. Migração `c7e9a1b3d5f7`. No ar na VPS desde
+  02/12/2026 (`c5cb380`).
 - **Ainda jurídico no código (não entra na produção das novas):** `/content/gerar` (artigo de blog, carrossel antigo),
   e-mails/newsletter (`email_campaigns.py`, só gera com artigo aprovado), Google (presença), LinkedIn, blog no site da
   Letícia, datas editoriais. Revisar antes de ligar esses canais para outro cliente.
