@@ -110,6 +110,11 @@ class InstagramAPI:
         resposta = await self._get(f"/{ig_user_id}/media", {"fields": campos, "limit": limite})
         return resposta.get("data", [])
 
+    async def capa(self, media_id: str) -> str | None:
+        """URL da imagem do post (a primeira foto do carrossel, ou o quadro de capa do vídeo). Vence em poucas horas."""
+        post = await self._get(f"/{media_id}", {"fields": "media_type,media_url,thumbnail_url"})
+        return post.get("thumbnail_url") if post.get("media_type") == "VIDEO" else post.get("media_url")
+
     async def posts_de_perfil_publico(self, ig_user_id: str, username: str, limite: int = 30) -> list[dict]:
         """Posts recentes de outra conta comercial/criador (business discovery)."""
         campos = (f"business_discovery.username({username}){{media.limit({limite})"

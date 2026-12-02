@@ -2,7 +2,7 @@
 
 > Este arquivo é a "consciência" do projeto: o que existe, o que está em andamento,
 > o que falta. Deve ser atualizado ao final de toda mudança/implementação relevante
-> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-12-02** (painel no design system Satelis, parte 1; ver seção no fim). Anterior: **2026-11-05**
+> (ver `.claude/skills/contexto-orbit/SKILL.md`). Última atualização: **2026-12-02** (painel no design system Satelis; Desempenho refeito; ver seção no fim). Anterior: **2026-11-05**
 > (skill `leticia-linkedin` com verificador `conferir_post.py`, a partir do Hat Tip LinkedIn OS; primeira revisão em
 > `producao/linkedin/revisao-2026-11-05-fila-10-a-19-nov.md`, sem mudar a fila, com correções esperando a Jessica;
 > 04/11: pesquisa de vocabulário de design premium em `docs/PESQUISA_VOCABULARIO_DESIGN_PREMIUM.md`:
@@ -1634,10 +1634,25 @@ cada vez**.
   - Em 01/12 eram 496 pautas novas acumuladas, 193 delas de referências importadas, com a primeira frase da notícia
     como título.
 - **No ar na VPS (01/12/2026):** base, login, TikTok, Visão geral, Google e site (com Perfil e Buscas novos), Editorial e Planejamento (até `a6f8a75`).
+- **Desempenho refeito (02/12/2026)**, versão A do artifact https://claude.ai/artifact/HqyhB6r1U7zvJNhaXdhzKu ("a seção
+  Últimos 90 dias ficou perfeita, não mude; para baixo melhore, quero ver de todos os canais").
+  - Topo: placar de 5 números (contam ao abrir, com variação escrita) e "Últimos 90 dias" com botões de métrica,
+    barras diárias, média de 7 dias em cobre e o mês anterior sobre fundo cinza.
+  - Abaixo, uma seção por canal (Site, Busca no Google, Perfil no Google, Instagram, Reels de teste, LinkedIn, TikTok,
+    Blog) com barra "Ir para" presa no topo; cada seção anima quando aparece.
+  - Instagram: carrossel circular dos 5 posts que mais alcançaram (pedido dela), com a capa real do post.
+  - API: `consolidar` devolve também `painel`, montado pela função pura `services/desempenho_painel.montar_painel`
+    (testes em `tests/test_desempenho_painel.py`). As `secoes` antigas continuam (Reels de teste ainda lê delas).
+  - **Capas dos posts:** `GET /desempenho/capas?ids=` pede ao Instagram na hora (`InstagramAPI.capa`), porque o link da
+    imagem vence em poucas horas; não vai para o banco. Falha num post = cartão com a legenda no lugar.
+  - Front em `desempenho/_components/` (`graficos.tsx` com as peças, `topo.tsx`, `canais-google.tsx`,
+    `canal-instagram.tsx`, `canais-fila.tsx`), contas em `_lib/formatar.ts` (+ teste) e CSS próprio em
+    `desempenho.css`, todo dentro de `.dz`. Gotcha: o número animado é um `span` dentro de `b`; regra de `span` genérica
+    no pai encolhe o número.
 - **Gotcha:** com `trailingSlash: true`, o `usePathname()` vinha diferente no build e no navegador, e o menu acusava o
   erro #418 do React em todas as telas. O `app-shell.tsx` agora tira a barra final.
 - **Próximas telas, uma por vez:** Criação, Aprovação, Calendário, Estúdio de criativos,
-  Caderno, LinkedIn, E-mails, Desempenho, Crescimento (+ Auditoria), Ferramentas, Configurações
+  Caderno, LinkedIn, E-mails, Crescimento (+ Auditoria), Ferramentas, Configurações
   (incluir a escolha de aparência).
 - **Parte 1 publicada na VPS em 01/12/2026** (commit `4157efc`; `git pull` + `npm run build` + `cp -r out/*` para `/var/www/orbit-web`). A cópia anterior do painel está em `/root/backup-orbit-web-20261201`.
 - **Planejamento → Criação (01/12/2026, no ar na VPS desde `8f3c361`):** a pauta do Planejamento vira peça.

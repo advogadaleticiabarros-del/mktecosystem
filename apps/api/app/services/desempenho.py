@@ -6,11 +6,14 @@ Interface:
   `{"avisos": [...], "secoes": [...]}`. Cada seção: `chave`, `titulo`, `situacao` ("ok" | "sem_dados" |
   "sem_conexao"), `resumo` (uma frase), `kpis` [{rotulo, valor, anterior, formato, explicacao}], `listas`
   [{titulo, colunas, linhas}], `link` (tela detalhada) e `atualizado_em`. `formato`: numero | percentual | posicao | nota.
+- A resposta traz também `painel` (séries de 90 dias e o detalhe de cada canal), montado por
+  `desempenho_painel.montar_painel`.
 - `montar_desempenho(db, tenant_id, hoje=None)` — lê do banco (painel do Google, análise e posts do Instagram,
   filas do LinkedIn, TikTok e blog) e chama `consolidar`.
 
 Nada aqui chama API externa: os números vêm das coletas diárias (06h) que já existem.
 """
+import asyncio
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from statistics import median
@@ -24,6 +27,7 @@ from app.models.scheduled_post import ScheduledPost
 from app.models.social_connection import SocialConnection
 from app.services.analise_instagram import montar_analise
 from app.services.central_google import ultimo_painel
+from app.services.desempenho_painel import montar_painel
 from app.services import tiktok as tiktok_servico
 from app.services.agendamento_horario import FUSO_PADRAO
 from app.services.teste_reels import MIN_COMPARTILHA_SALVA, FRACAO_DA_MEDIANA, julgar, views_referencia
@@ -299,7 +303,23 @@ def consolidar(fontes: dict, hoje: date) -> dict:
         _blog(fontes.get("blog_publicados_30d", []), fontes.get("blog_proximos", []), painel),
     ]
     return {"avisos": _avisos(secoes, painel, fontes.get("linkedin_conexao"), fontes.get("tiktok", {})),
-            "secoes": secoes, "gerado_em": datetime.now(timezone.utc).isoformat()}
+            "secoes": secoes, "painel": montar_painel(fontes, hoje), "gerado_em": datetime.now(timezone.utc).isoformat()}
+
+
+async def capas_dos_posts(leitor, ids: list[str]) -> dict[str, str | None]:
+    """Capa de cada post do Instagram (imagem, ou quadro do vídeo), pedida na hora: o link do Instagram vence em
+    poucas horas, então não vai para o banco. `leitor` tem `async capa(media_id) -> str | None`; sem leitor ou com
+    erro num post, aquele post fica sem capa e a tela mostra a legenda no lugar."""
+    if leitor is None:
+        return {i: None for i in ids}
+
+    async def uma(media_id: str):
+        try:
+            return await leitor.capa(media_id)
+        except Exception:
+            return None
+
+    return dict(zip(ids, await asyncio.gather(*(uma(i) for i in ids))))
 
 
 async def montar_desempenho(db: AsyncSession, tenant_id: uuid.UUID, hoje: date | None = None) -> dict:
@@ -319,7 +339,10 @@ async def montar_desempenho(db: AsyncSession, tenant_id: uuid.UUID, hoje: date |
 
     blog = (await db.execute(select(ScheduledPost).where(
         ScheduledPost.tenant_id == tenant_id, ScheduledPost.canal == "blog",
-        ScheduledPost.data_agendada >= hoje - timedelta(days=30)).order_by(ScheduledPost.data_agendada))).scalars().all()
+        ScheduledPost.data_agendada >= hoje - timedelta(days=90)).order_by(ScheduledPost.data_agendada))).scalars().all()
+    posts_90d = (await db.execute(select(InstagramPost).where(
+        InstagramPost.tenant_id == tenant_id, InstagramPost.publicado_em >= datetime.now(timezone.utc) - timedelta(days=90))
+        .order_by(InstagramPost.publicado_em))).scalars().all()
 
     conexao_li = (await db.execute(select(SocialConnection).where(
         SocialConnection.tenant_id == tenant_id, SocialConnection.plataforma == "linkedin",
@@ -362,7 +385,10 @@ async def montar_desempenho(db: AsyncSession, tenant_id: uuid.UUID, hoje: date |
         "linkedin_posts": [{"status": p.status, "publicar_em": _aware(p.publicar_em), "texto": p.texto, "erro": p.erro}
                            for p in posts_li],
         "tiktok": await tiktok_servico.situacao(db, tenant_id),
-        "blog_publicados_30d": [b.titulo for b in blog if b.status == "publicado" and b.data_agendada <= hoje],
+        "blog_publicados_30d": [b.titulo for b in blog if b.status == "publicado" and hoje - timedelta(days=30) <= b.data_agendada <= hoje],
+        "blog_posts": [(b.data_agendada, b.status, b.titulo) for b in blog],
+        "instagram_posts_90d": [{"publicado_em": p.publicado_em.isoformat(), "formato": p.formato, "alcance": p.alcance,
+                                 "legenda": p.legenda, "permalink": p.permalink} for p in posts_90d],
         "blog_proximos": [(b.data_agendada, b.titulo) for b in blog if b.status != "publicado" and b.data_agendada >= hoje],
     }
     return consolidar(fontes, hoje)
