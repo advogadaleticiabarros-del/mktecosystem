@@ -45,6 +45,8 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
 - **Publicado na VPS** em 02/12/2026 (`6d62272`, junto com a Programação Editorial, a pedido dela). Backup do painel
   anterior: `/root/backup-orbit-web-20261202-131129`. `/visao-geral/`, `/programacao/`, `/aprovacao/` e `/login/`
   respondem 200, e o código no ar tem as mudanças.
+- Canais em cartões publicados em 02/12/2026 ("pode publicar"), commit `c59a99e`. Backup anterior:
+  `/root/backup-orbit-web-20261202-132137`. `/visao-geral/` responde 200.
 - Não verificado: a tela logada com os dados reais.
 
 ## Decisões e porquês
