@@ -100,3 +100,25 @@ def test_datas_de_outro_ramo_sao_so_feriados():
     outras = datas_do_periodo(date(2026, 12, 1), date(2026, 12, 31), natal, juridico=False)
     assert [(d.nome, d.ideia) for d in outras] == [("Natal", "")]
     assert len(datas_do_periodo(date(2026, 12, 1), date(2026, 12, 31), natal)) == 3
+
+
+@pytest.mark.anyio
+async def test_cada_login_le_e_grava_so_a_propria_marca(client, db_session):
+    leticia, _ = await _cliente(db_session, "Letícia", "leticia-barros", "juridico", "l@example.com")
+    _, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
+    h_rafa = _h(rafa)
+    h_invasao = _h(rafa, leticia)
+    leticia_id = leticia.id
+
+    r = await client.put("/marca", headers=h_rafa, json={
+        "voz": {"principios": ["Sincera"], "areas": ["Pele"]},
+        "identidade_visual": {"cores": {"vinho": "#6E3B47"}}})
+    assert r.status_code == 200 and r.json()["cliente"]["slug"] == "rafaela-diniz"
+    r = await client.put("/marca", headers=h_rafa, json={"voz": {"areas": ["Pele", "Corpo"]}})
+    assert r.json()["voz"] == {"principios": ["Sincera"], "areas": ["Pele", "Corpo"]}  # só a chave enviada muda
+    assert (await client.get("/marca", headers=h_rafa)).json()["identidade_visual"]["cores"]["vinho"] == "#6E3B47"
+
+    assert (await client.put("/marca", headers=h_invasao, json={"voz": {"x": 1}})).status_code == 403
+    db_session.expire_all()
+    cfg = (await db_session.execute(select(TenantConfig).where(TenantConfig.tenant_id == leticia_id))).scalar_one()
+    assert cfg.voz == {}  # a marca da Letícia não foi tocada

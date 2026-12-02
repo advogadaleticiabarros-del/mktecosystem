@@ -13,7 +13,14 @@ from PIL import Image as PIL
 from orbit_mcp.cliente import ErroOrbit, OrbitCliente
 
 INSTRUCOES = """\
-Ferramentas do Orbit, o sistema de marketing da Jessica (clientes: hoje a Dra. Letícia Barros, advocacia).
+Ferramentas do Orbit, o sistema de marketing da Jessica. Este conector entra com o login de UM cliente (o do
+projeto aberto): tudo o que você lê e grava é só desse cliente. Nunca leve material de um cliente para outro.
+orbit_ver_marca diz qual é o cliente e o ramo dele (advocacia, estética, software...).
+
+Marca do cliente: orbit_ver_marca mostra o que já está no Orbit; orbit_salvar_marca grava voz, identidade visual,
+chamadas, regras e canais a partir do caderno de marca do projeto (só dados confirmados; nada inventado);
+orbit_enviar_imagem sobe logotipo ou retrato e devolve o endereço para pôr na identidade visual.
+
 Fluxo de uma peça para o Instagram:
 1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
 2. Pesquise o tema (sua busca na web ou orbit_pesquisar). Base legal só com certeza e fonte.
@@ -24,8 +31,8 @@ Fluxo de uma peça para o Instagram:
    orbit_ajustar_peca para corrigir (cada ajuste gera arte nova; a anterior fica guardada).
 6. Mostre a arte e os textos à usuária. orbit_aprovar_peca SÓ quando ela pedir com todas as letras: aprovar agenda a
    publicação automática no Instagram.
-Regras: OAB (Provimento 205/2021) acima de tudo: sem promessa de resultado, autoelogio, preço, "grátis", urgência ou
-"especialista"; sem caso real. Avisos com nível "bloqueia" impedem aprovar: corrija antes.
+Regras: as do ramo do cliente vêm em orbit_guia ("regras") e valem acima de tudo (na advocacia, a OAB). Avisos com
+nível "bloqueia" impedem aprovar: corrija antes.
 """
 
 logging.getLogger("httpx").setLevel(logging.WARNING)  # cada pedido HTTP poluía o registro do Claude
@@ -110,7 +117,7 @@ async def orbit_guia() -> str:
 
 
 @orbit.tool(structured_output=False)
-async def orbit_pesquisar(tema: str, area: str = "Direito Trabalhista") -> str:
+async def orbit_pesquisar(tema: str, area: str = "") -> str:
     """Pesquisa do Orbit sobre o tema: resumo, base legal, ângulos e fontes. Complementa a sua busca na web."""
     try:
         return json.dumps(await cliente().pesquisar(tema, area), ensure_ascii=False, indent=1)
@@ -238,6 +245,47 @@ async def orbit_aprovar_peca(peca_id: str) -> str:
     except Exception as e:
         return _erro(e)
     return f"Peça {peca_id} aprovada. Ela entrou na grade do Instagram; a data aparece no Calendário do painel."
+
+
+@orbit.tool(structured_output=False)
+async def orbit_ver_marca() -> str:
+    """Qual é o cliente deste login e a marca dele no Orbit: voz, identidade visual (cores, fontes, logotipo),
+    chamadas, regras e canais. Use antes de salvar, para completar em vez de repetir."""
+    try:
+        return json.dumps(await cliente().marca(), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_salvar_marca(voz: dict | None = None, identidade_visual: dict | None = None, ctas: dict | None = None,
+                             regras_compliance: dict | None = None, canais: dict | None = None) -> str:
+    """Grava a marca do cliente deste login. Cada chave enviada substitui a mesma chave da seção; as outras ficam.
+    Chave com valor null é apagada. Seções:
+    - voz: {"principios": [..], "proibicoes": [..], "areas": [..] (áreas de conteúdo), ...}
+    - identidade_visual: {"marca": {"nome", "registro", "area", "logo", "retrato"}, "cores": {nome: "#hex"},
+      "fontes": {papel: "Fonte"}, "feed": {"largura", "altura"}, ...}
+    - ctas: {"whatsapp", "site", ...}; regras_compliance: {"frases_proibidas": [..], "termos_atencao": [..]};
+      canais: {"instagram": "@...", ...}
+    Use só dados confirmados do caderno de marca do projeto; mostre à usuária o que vai gravar antes."""
+    secoes = {k: v for k, v in {"voz": voz, "identidade_visual": identidade_visual, "ctas": ctas,
+                                "regras_compliance": regras_compliance, "canais": canais}.items() if v is not None}
+    if not secoes:
+        return "Nada para gravar: envie pelo menos uma seção."
+    try:
+        return json.dumps(await cliente().salvar_marca(secoes), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_enviar_imagem(caminho: str) -> str:
+    """Sobe uma imagem deste computador (logotipo, retrato, textura da marca) para o Orbit e devolve o endereço
+    público, para usar em orbit_salvar_marca (ex.: identidade_visual.marca.logo)."""
+    try:
+        return json.dumps(await cliente().enviar_imagem(caminho), ensure_ascii=False)
+    except Exception as e:
+        return _erro(e)
 
 
 def main() -> None:

@@ -20,6 +20,7 @@ from app.routers import (
     ferramentas,
     integracoes,
     linkedin,
+    marca,
     tiktok,
     media,
     pautas,
@@ -78,6 +79,7 @@ app.include_router(desempenho.router)
 app.include_router(ferramentas.router)
 app.include_router(criacao.router)
 app.include_router(producao.router)
+app.include_router(marca.router)
 
 
 @app.get("/health")

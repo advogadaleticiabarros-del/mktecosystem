@@ -24,7 +24,10 @@ class Api:
         self.logins = 0
 
     def __call__(self, req: httpx.Request) -> httpx.Response:
-        corpo = json.loads(req.content) if req.content else None
+        try:
+            corpo = json.loads(req.content) if req.content else None
+        except ValueError:
+            corpo = {"multipart": len(req.content)}
         self.pedidos.append((req.method, req.url.path, corpo))
         if req.url.path == "/auth/login":
             self.logins += 1
@@ -137,4 +140,28 @@ def test_credenciais_do_arquivo_e_ambiente(tmp_path, monkeypatch):
 async def test_ferramentas_registradas():
     nomes = {t.name for t in await servidor.orbit.list_tools()}
     assert nomes == {"orbit_guia", "orbit_pesquisar", "orbit_buscar_fotos", "orbit_criar_peca", "orbit_ajustar_peca",
-                     "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca"}
+                     "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca", "orbit_ver_marca",
+                     "orbit_salvar_marca", "orbit_enviar_imagem"}
+
+
+def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
+    rafa = tmp_path / "rafa.env"
+    rafa.write_text("ORBIT_EMAIL=rafa@x.com\nORBIT_SENHA=r\n", encoding="utf-8")
+    for v in ("ORBIT_EMAIL", "ORBIT_SENHA", "ORBIT_API", "ORBIT_TOKEN"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("ORBIT_CREDENCIAIS", str(rafa))
+    assert ler_credenciais()["ORBIT_EMAIL"] == "rafa@x.com"
+
+
+@pytest.mark.anyio
+async def test_salvar_marca_manda_so_as_secoes_enviadas_e_sobe_imagem(monkeypatch, tmp_path):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    await servidor.orbit_salvar_marca(voz={"areas": ["Pele"]})
+    assert ("PUT", "/marca", {"voz": {"areas": ["Pele"]}}) in api.pedidos
+    assert "Nada para gravar" in await servidor.orbit_salvar_marca()
+    logo = tmp_path / "logo.png"
+    logo.write_bytes(b"png")
+    await servidor.orbit_enviar_imagem(str(logo))
+    assert any(p[:2] == ("POST", "/media/upload") for p in api.pedidos)
+    assert "não encontrado" in await servidor.orbit_enviar_imagem(str(tmp_path / "nada.png"))

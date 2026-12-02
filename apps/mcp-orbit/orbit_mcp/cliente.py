@@ -1,7 +1,11 @@
 """Cliente da API do Orbit usado pelo MCP: login, nova tentativa quando o token vence e mensagens de erro em português.
 
 Interface: `OrbitCliente(base_url, email, senha, token)` com um método por ação da Criação
-(`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`).
+(`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`) e da marca
+(`marca`, `salvar_marca`, `enviar_imagem`).
+
+Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
+`ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/rafa.env).
 O transporte HTTP entra pelo construtor para testar sem rede.
 """
 import os
@@ -17,8 +21,15 @@ class ErroOrbit(RuntimeError):
     pass
 
 
-def ler_credenciais(arquivo: Path = ARQUIVO_CREDENCIAIS) -> dict:
-    """Variáveis ORBIT_* do ambiente; o arquivo ~/.orbit/mcp.env preenche o que faltar."""
+def arquivo_de_login() -> Path:
+    """O arquivo de login do projeto (`ORBIT_CREDENCIAIS`); sem ele, ~/.orbit/mcp.env."""
+    return Path(os.environ["ORBIT_CREDENCIAIS"]).expanduser() if os.environ.get("ORBIT_CREDENCIAIS") \
+        else ARQUIVO_CREDENCIAIS
+
+
+def ler_credenciais(arquivo: Path | None = None) -> dict:
+    """Variáveis ORBIT_* do ambiente; o arquivo de login do projeto preenche o que faltar."""
+    arquivo = arquivo or arquivo_de_login()
     valores: dict[str, str] = {}
     if arquivo.exists():
         for linha in arquivo.read_text(encoding="utf-8").splitlines():
@@ -49,11 +60,11 @@ class OrbitCliente:
 
     async def _entrar(self) -> None:
         if not (self._email and self._senha):
-            raise ErroOrbit("Sem login do Orbit: preencha ORBIT_EMAIL e ORBIT_SENHA em ~/.orbit/mcp.env.")
+            raise ErroOrbit(f"Sem login do Orbit: preencha ORBIT_EMAIL e ORBIT_SENHA em {arquivo_de_login()}.")
         async with self._http() as http:
             r = await http.post("/auth/login", json={"email": self._email, "password": self._senha})
         if r.status_code != 200:
-            raise ErroOrbit("O Orbit recusou o login: confira o e-mail e a senha em ~/.orbit/mcp.env.")
+            raise ErroOrbit(f"O Orbit recusou o login: confira o e-mail e a senha em {arquivo_de_login()}.")
         self._token = r.json()["access_token"]
 
     async def _pedir(self, metodo: str, caminho: str, **kwargs):
@@ -95,6 +106,20 @@ class OrbitCliente:
 
     async def aprovar(self, peca_id: str) -> dict:
         return await self._pedir("PATCH", f"/content/{peca_id}", json={"status": "aprovado"})
+
+    async def marca(self) -> dict:
+        return await self._pedir("GET", "/marca")
+
+    async def salvar_marca(self, secoes: dict) -> dict:
+        return await self._pedir("PUT", "/marca", json=secoes)
+
+    async def enviar_imagem(self, caminho: str) -> dict:
+        arquivo = Path(caminho).expanduser()
+        if not arquivo.is_file():
+            raise ErroOrbit(f"Arquivo não encontrado: {arquivo}")
+        tipo = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+                ".svg": "image/svg+xml"}.get(arquivo.suffix.lower(), "application/octet-stream")
+        return await self._pedir("POST", "/media/upload", files={"arquivo": (arquivo.name, arquivo.read_bytes(), tipo)})
 
     async def baixar(self, url: str) -> bytes:
         async with httpx.AsyncClient(transport=self._transport, timeout=60, follow_redirects=True) as http:
