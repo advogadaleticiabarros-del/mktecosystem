@@ -1721,3 +1721,9 @@ cada vez**.
   `detalhe.tsx` (aprovar, pedir ajuste, mudar data com o `Programar` de `criacao/programar.tsx`, baixar). Dados em
   `dados.ts` (`usePecas`) e `agendamento.tsx` (`useAgendamentos`, `montarDias`). `/aprovacao`, `/calendario` e
   `/criativos` só redirecionam (`components/redireciona.tsx`). Sem mudança na API.
+
+- **Editorial unificado na Programação Editorial (02/12/2026):** o item Editorial saiu do menu. O painel da peça da
+  Programação (`programacao/detalhe.tsx`) ganhou o que era só do Editorial: legenda e primeiro comentário editáveis
+  (salvam ao sair do campo) e "Marcar como postado" nas aprovadas. `/editorial` e `/editorial/dia` redirecionam para
+  `/programacao/?visao=semana`. O grupo `app/(editorial)` foi removido; `uploadMidia` foi para `lib/midia.ts`.
+  Relatório: `docs/contexto/relatorios/2026-12-02-editorial-unificado.md`.

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarClock, ExternalLink, ImagePlus, Loader2, Plus, Send, Star, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { uploadMidia } from "@/app/(editorial)/_lib/editorial-api";
+import { uploadMidia } from "@/lib/midia";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";

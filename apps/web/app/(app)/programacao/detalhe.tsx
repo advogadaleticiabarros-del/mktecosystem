@@ -2,11 +2,11 @@
 
 /* A peça aberta: a mesma em todas as vistas. Na vista Aprovar ela fica na página; nas outras abre no painel ao lado
    (PainelLateral), sem sair do lugar. Aprovar, pedir ajuste, mudar a data (o editorial de criacao/programar.tsx),
-   baixar, legenda e primeiro comentário. */
-import { useEffect, useState } from "react";
+   baixar, editar a legenda e o primeiro comentário e marcar como postada (o que era do Editorial, unificado aqui). */
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Loader2, MessageSquareText, X } from "lucide-react";
-import { aprovarPeca, pedirAlteracaoPeca } from "@/lib/pecas";
+import { CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Copy, Download, Loader2, MessageSquareText, X } from "lucide-react";
+import { aprovarPeca, marcarPostadaPeca, pedirAlteracaoPeca, salvarTextoPeca } from "@/lib/pecas";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,8 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
 
   const m = midia(peca);
   const imagens = m.tipo === "imagens" ? m.urls : [];
-  const legenda = String(peca.corpo.legenda ?? peca.corpo.texto ?? "");
+  const chaveLegenda = peca.tipo === "legenda" ? "texto" : "legenda";
+  const legenda = String(peca.corpo[chaveLegenda] ?? peca.corpo.legenda ?? "");
   const comentario = String(peca.corpo.primeiro_comentario ?? "");
   const ajuste = peca.corpo.pedido_alteracao as { texto?: string } | undefined;
   const html = typeof peca.corpo.html === "string" ? peca.corpo.html : null;
@@ -64,6 +65,22 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
     } finally {
       setSalvando(false);
     }
+  }
+
+  async function marcarPostada() {
+    setSalvando(true);
+    setErro(null);
+    try {
+      onAtualizar(await marcarPostadaPeca<Peca>(peca.id));
+    } catch {
+      setErro("Não foi possível marcar como postada. Tente de novo.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function salvarTexto(chave: string, texto: string) {
+    onAtualizar(await salvarTextoPeca<Peca>(peca.id, peca.corpo, chave, texto));
   }
 
   async function pedirAjuste() {
@@ -174,6 +191,11 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
             <Button variant={mudandoData ? "secondary" : "outline"} onClick={() => setMudandoData((v) => !v)}>
               <CalendarDays /> {peca.status === "aprovado" ? "Mudar data" : "Escolher data"}
             </Button>
+            {peca.status === "aprovado" && (
+              <Button variant="outline" disabled={salvando} onClick={marcarPostada} title="Para quando você postou à mão, fora do Orbit">
+                <CheckCheck /> Marcar como postado
+              </Button>
+            )}
             {imagens.length > 0 && <BotaoBaixar id={peca.id} onErro={setErro} />}
             {m.tipo === "video" && (
               <a href={m.url} download className={buttonVariants({ variant: "outline" })}>
@@ -207,8 +229,88 @@ export function DetalhePeca({ peca, pautas, onAtualizar, onAprovada, rotuloAprov
           />
         </details>
       )}
-      {legenda && <Bloco titulo="Legenda" texto={legenda} />}
-      {comentario && <Bloco titulo="Primeiro comentário" texto={comentario} />}
+      {peca.status === "publicado" ? (
+        <>
+          {legenda && <Bloco titulo="Legenda" texto={legenda} />}
+          {comentario && <Bloco titulo="Primeiro comentário" texto={comentario} />}
+        </>
+      ) : (
+        !html && (
+          <>
+            <TextoEditavel key={`${peca.id}-l`} titulo="Legenda" valor={legenda} onSalvar={(t) => salvarTexto(chaveLegenda, t)} />
+            {(comentario || COM_COMENTARIO.includes(peca.tipo)) && (
+              <TextoEditavel key={`${peca.id}-c`} titulo="Primeiro comentário" valor={comentario} onSalvar={(t) => salvarTexto("primeiro_comentario", t)} />
+            )}
+          </>
+        )
+      )}
+    </div>
+  );
+}
+
+// Peças que viram post no feed levam o primeiro comentário do próprio perfil (docs/MANUAL_CONTEUDO_REDES.md).
+const COM_COMENTARIO = ["carrossel", "frase", "pergunta", "estatico", "reels"];
+
+/** Texto que se edita ali mesmo: salva ao sair do campo; copiar leva o texto como está. */
+function TextoEditavel({ titulo: t, valor, onSalvar }: { titulo: string; valor: string; onSalvar: (texto: string) => Promise<void> }) {
+  const [texto, setTexto] = useState(valor);
+  const [estado, setEstado] = useState<"" | "salvando" | "salvo" | "erro" | "copiado">("");
+  const tempo = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (tempo.current && clearTimeout(tempo.current)), []);
+
+  function avisar(e: typeof estado) {
+    setEstado(e);
+    if (tempo.current) clearTimeout(tempo.current);
+    if (e === "salvo" || e === "copiado") tempo.current = setTimeout(() => setEstado(""), 1800);
+  }
+
+  async function salvar() {
+    if (texto === valor) return;
+    avisar("salvando");
+    try {
+      await onSalvar(texto);
+      avisar("salvo");
+    } catch {
+      avisar("erro");
+    }
+  }
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar("copiado");
+    } catch {
+      /* fora de HTTPS o navegador não deixa copiar; o painel roda sempre em HTTPS */
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label className="text-sm font-semibold" htmlFor={`texto-${t}`}>{t}</label>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+          {estado === "salvando" && "Salvando…"}
+          {estado === "salvo" && "Salvo"}
+          {estado === "copiado" && "Copiado"}
+          {estado === "erro" && (
+            <button type="button" onClick={salvar} className="text-destructive underline-offset-2 hover:underline">
+              Não salvou. Tentar de novo
+            </button>
+          )}
+          <Button variant="ghost" size="icon-sm" onClick={copiar} disabled={!texto} aria-label={`Copiar ${t.toLowerCase()}`}>
+            {estado === "copiado" ? <Check /> : <Copy />}
+          </Button>
+        </span>
+      </div>
+      <textarea
+        id={`texto-${t}`}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        onBlur={salvar}
+        rows={Math.min(14, Math.max(3, texto.split("\n").length + 1))}
+        placeholder={`${t} ainda não escrita`}
+        className="w-full resize-y rounded-md border border-border bg-background p-3 text-sm leading-relaxed text-foreground outline-none focus:border-primary"
+      />
     </div>
   );
 }

@@ -41,6 +41,16 @@ export function aprovarPeca<T>(id: string): Promise<T> {
   return patch<T>(id, { status: "aprovado" });
 }
 
+/** Troca um texto do corpo (legenda, primeiro comentário) mantendo o resto: o PATCH substitui o corpo inteiro. */
+export function salvarTextoPeca<T>(id: string, corpo: Record<string, unknown>, chave: string, texto: string): Promise<T> {
+  return patch<T>(id, { corpo: { ...corpo, [chave]: texto } });
+}
+
+/** Para quando a peça foi postada à mão, fora do Orbit. */
+export function marcarPostadaPeca<T>(id: string): Promise<T> {
+  return patch<T>(id, { status: "publicado" });
+}
+
 export function pedirAlteracaoPeca<T>(id: string, corpo: Record<string, unknown>, texto: string): Promise<T> {
   const pedido: PedidoAlteracao = { texto: texto.trim(), em: new Date().toISOString() };
   return patch<T>(id, { status: "ajuste", corpo: { ...corpo, pedido_alteracao: pedido } });

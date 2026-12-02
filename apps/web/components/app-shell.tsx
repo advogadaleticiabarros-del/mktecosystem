@@ -15,7 +15,6 @@ import {
   LogOut,
   Mail,
   Menu,
-  Newspaper,
   PenLine,
   Settings,
   TrendingUp,
@@ -29,12 +28,11 @@ import { SatelisProduto } from "@/components/satelis-logo";
 type ItemMenu = { href: string; label: string; icon: LucideIcon; matchPrefix?: string };
 
 // Menu em grupos, do dia a dia para a configuração. Desde 02/12/2026 a "Programação Editorial"
-// reúne a Aprovação, o Calendário editorial e o Estúdio de criativos (os endereços antigos redirecionam).
+// reúne o Editorial, a Aprovação, o Calendário editorial e o Estúdio de criativos (os endereços antigos redirecionam).
 const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
   {
     itens: [
       { href: "/visao-geral", label: "Visão geral", icon: LayoutGrid },
-      { href: "/editorial", label: "Editorial", icon: Newspaper },
     ],
   },
   {
