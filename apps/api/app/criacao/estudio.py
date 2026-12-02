@@ -23,7 +23,7 @@ from typing import Protocol
 from app.criacao import estilos as cat
 from app.criacao.arte import AQUI, Desenhista, caminhos_das_paginas, montar_html
 from app.criacao.pesquisa import Pesquisadora
-from app.services.conformidade_oab import verificar_texto_oab
+from app.nicho import JURIDICO
 
 
 class Buscador(Protocol):
@@ -35,15 +35,7 @@ class BancoFotos(Protocol):
     async def buscar(self, consulta: str, quantidade: int = 15, evitar=(), orientacao: str = "portrait") -> list: ...
 
 
-REGRAS_GERAIS = """\
-REGRAS (inegociáveis):
-- Publicidade da advocacia (Provimento 205/2021 da OAB): caráter informativo, sobriedade; nunca prometer
-  resultado, nunca "garantia", nunca autoelogio, comparação, preço, "grátis" ou urgência ("ligue já").
-- Não use "especialista". Não cite caso real nem dados de cliente; fale sempre em tese.
-- Base legal (lei e artigo) só se tiver certeza absoluta e estiver na pesquisa; na dúvida, deixe vazio.
-- Instagram: no máximo 5 hashtags, todas no fim da legenda. Nada de travessão dramático (—).
-- Português do Brasil, segunda pessoa (você), sem juridiquês.
-"""
+REGRAS_GERAIS = JURIDICO.regras_escrita  # cada cliente usa as do seu nicho (app/nicho.py)
 
 PROMPT_ESCRITA = """\
 Você escreve conteúdo de Instagram para {marca}, na área de {area}.
@@ -58,7 +50,7 @@ O QUE FAZ O POST NÃO SER GENÉRICO (obrigatório):
 - A arte traz pelo menos um dado concreto da pesquisa (prazo, número, requisito, exceção, súmula) ou um mito
   desmentido; nunca uma frase que serviria para qualquer tema.
 - A legenda usa pelo menos dois fatos da pesquisa e abre com uma das situações ou perguntas reais do público.
-- Proibido: "é importante conhecer seus direitos", "procure um advogado", "cada caso é um caso" como conteúdo.
+- Proibido: {proibido} como conteúdo.
 
 FORMATO DA ARTE: estilo "{estilo_nome}". {estilo_descricao}
 Campos da arte (respeite o limite de caracteres; *asteriscos* = itálico):
@@ -69,7 +61,7 @@ Devolva JSON com exatamente estas chaves:
 {chaves}
 "legenda": str (de 600 a 1200 caracteres; abre com um gancho, explica em parágrafos curtos, fecha com convite
   à reflexão, sem oferecer atendimento; até 5 hashtags no fim),
-"primeiro_comentario": str (até 300 caracteres; linha 1 "📚 Base legal: " + lei e artigo, só com certeza;
+"primeiro_comentario": str (até 300 caracteres; linha 1 "{rotulo_fonte}" + {o_que_citar}, só com certeza;
   linha 2 "💬 " + pergunta de conversa; sem hashtag nem link),
 "alt": str (texto alternativo da imagem, até 200 caracteres),
 "busca_foto": str (2 a 4 palavras em INGLÊS para o banco de fotos: {foto_dica})
@@ -110,11 +102,13 @@ class Estudio:
         self._pasta = Path(pasta)
         self._base_url = base_url.rstrip("/")
 
-    async def pesquisar(self, tema: str, area: str) -> dict:
-        return await Pesquisadora(self._ia, self._buscador, self._noticias).pesquisar(tema, area)
+    async def pesquisar(self, tema: str, area: str, nicho=None) -> dict:
+        return await Pesquisadora(self._ia, self._buscador, self._noticias, nicho).pesquisar(tema, area)
 
     async def escrever(self, tema: str, area: str, estilo_id: str, pesquisa: dict, voz: dict | None = None,
-                       licoes: str = "", marca: str = "", pedido: str = "", atuais: dict | None = None) -> dict:
+                       licoes: str = "", marca: str = "", pedido: str = "", atuais: dict | None = None,
+                       nicho=None) -> dict:
+        nicho = nicho or JURIDICO
         estilo = cat.obter(estilo_id)
         voz = voz or {}
         voz_txt = ""
@@ -129,7 +123,9 @@ class Estudio:
         pesquisa_txt = json.dumps({k: pesquisa.get(k) for k in chaves_pesquisa if pesquisa.get(k)},
                                   ensure_ascii=False, indent=1)
         prompt = PROMPT_ESCRITA.format(
-            marca=marca or "o perfil", area=area, voz=voz_txt, regras=REGRAS_GERAIS, tema=tema,
+            marca=marca or "o perfil", area=area, voz=voz_txt, regras=nicho.regras_escrita, tema=tema,
+            proibido=nicho.proibido_generico, rotulo_fonte=nicho.rotulo_fonte,
+            o_que_citar="lei e artigo" if nicho.id == "juridico" else "a fonte ou a regra oficial",
             pesquisa=pesquisa_txt, estilo_nome=estilo.nome, estilo_descricao=estilo.descricao, campos=campos,
             exemplo=json.dumps(estilo.exemplo, ensure_ascii=False), chaves=chaves, foto_dica=estilo.foto_dica,
             licoes=("\nLIÇÕES DE EDIÇÕES ANTERIORES (evite repetir):\n" + licoes) if licoes else "",
@@ -137,7 +133,7 @@ class Estudio:
         if pedido.strip():
             # Correção pedida pela usuária (Pedir ajuste): a IA corrige em cima do texto atual, sem recomeçar.
             prompt += ("\n\nCORREÇÃO PEDIDA PELA USUÁRIA (aplique com prioridade, mude só o que ela pede e mantenha "
-                       "as regras da OAB, a voz e os limites de caracteres):\n" + pedido.strip()
+                       f"{'as regras da OAB' if nicho.id == 'juridico' else 'as regras'}, a voz e os limites de caracteres):\n" + pedido.strip()
                        + "\nTEXTO ATUAL DA PEÇA (corrija em cima dele):\n"
                        + json.dumps(atuais or {}, ensure_ascii=False, indent=1))
         bruto = await self._ia.generate_json(prompt)
@@ -202,11 +198,12 @@ class Estudio:
         return (await self.desenhar_peca(estilo_id, textos, marca, foto_url, foco))["imagem"]
 
 
-def conferir(estilo_id: str, textos: dict) -> list[dict]:
-    """Avisos da peça: limites de texto do estilo e regras da OAB em tudo que vai ao ar."""
+def conferir(estilo_id: str, textos: dict, nicho=None) -> list[dict]:
+    """Avisos da peça: limites de texto do estilo e as regras do nicho do cliente (OAB na advocacia) em tudo que
+    vai ao ar."""
     avisos = [{"nivel": "atencao", "motivo": m} for m in cat.conferir_textos(cat.obter(estilo_id), textos)]
     tudo = "\n".join(str(v) for k, v in textos.items() if k not in ("busca_foto", "alt"))
-    for p in verificar_texto_oab(tudo):
+    for p in (nicho or JURIDICO).verificar(tudo):
         avisos.append({"nivel": p["nivel"], "motivo": f'{p["motivo"]} Trecho: "{p["trecho"]}".'})
     hashtags = [p for p in (textos.get("legenda") or "").split() if p.startswith("#")]
     if len(hashtags) > 5:

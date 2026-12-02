@@ -24,6 +24,7 @@ from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.tenant import Tenant, TenantConfig
 from app.models.user import User
+from app.nicho import nicho_do_cliente
 from app.routers.media import MEDIA_DIR
 
 router = APIRouter(prefix="/criacao", tags=["criacao"])
@@ -80,6 +81,16 @@ async def _config(db: AsyncSession, tenant_id: uuid.UUID) -> tuple[Tenant | None
     return tenant, cfg
 
 
+def nicho_de(tenant: Tenant | None, cfg: TenantConfig | None):
+    """Regras, pesquisa e conferência do ramo do cliente (app/nicho.py)."""
+    return nicho_do_cliente(tenant.nicho if tenant else None, cfg.regras_compliance if cfg else None)
+
+
+def area_padrao(tenant: Tenant | None) -> str:
+    n = nicho_do_cliente(tenant.nicho if tenant else None)
+    return "Direito" if n.id == "juridico" else n.redacao.areas_padrao[0]
+
+
 def marca_do_cliente(tenant: Tenant | None, cfg: TenantConfig | None, area: str = "") -> dict:
     """Nome, registro e área que aparecem na arte. `identidade_visual.marca` vale mais que o resto."""
     propria = ((cfg.identidade_visual if cfg else None) or {}).get("marca") or {}
@@ -125,12 +136,10 @@ async def previa_do_estilo(estilo_id: str, db: Banco, user: Usuario, estudio: Es
 @router.get("/guia")
 async def guia(db: Banco, user: Usuario) -> dict:
     """Tudo que quem escreve de fora (o Claude, pelo MCP) precisa: marca, voz, regras e estilos."""
-    from app.criacao.estudio import REGRAS_GERAIS
-
     tenant, cfg = await _config(db, user.tenant_id)
     voz = (cfg.voz if cfg else None) or {}
     return {"marca": marca_do_cliente(tenant, cfg), "voz": {k: voz.get(k) for k in ("principios", "proibicoes", "oab")},
-            "regras": REGRAS_GERAIS, "estilos": [e.resumo() for e in cat.ESTILOS.values()]}
+            "regras": nicho_de(tenant, cfg).regras_escrita, "nicho": nicho_de(tenant, cfg).id, "estilos": [e.resumo() for e in cat.ESTILOS.values()]}
 
 
 class MontarIn(BaseModel):
@@ -166,7 +175,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     arte = await estudio.desenhar_peca(estilo.id, textos, marca, payload.foto_url, payload.foco, extras=extras)
     opcoes = ([foto] if foto else []) + [{"url": u} for u in extras]  # os ajustes redesenham com as mesmas fotos
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos",
-                  area=(payload.area or "Direito")[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
+                  area=(payload.area or area_padrao(tenant))[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
                   relevante_para_conteudo=True, status="em_producao")
     db.add(pauta)
     await db.flush()
@@ -178,7 +187,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
                             "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt,
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
                             "pesquisa": {"tema": payload.tema, "fontes": payload.fontes},
-                            "avisos": conferir(estilo.id, textos),
+                            "avisos": conferir(estilo.id, textos, nicho_de(tenant, cfg)),
                         })
     db.add(peca)
     await db.commit()
@@ -245,8 +254,9 @@ async def assunto(pauta_id: uuid.UUID, db: Banco, user: Usuario) -> dict:
 @router.post("/pesquisar")
 async def pesquisar(payload: PesquisarIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
     """Pesquisa e guarda o assunto (pauta da Criação), para reabrir depois sem pesquisar de novo."""
-    area = payload.area or "Direito"
-    pesquisa = await estudio.pesquisar(payload.tema, area)
+    tenant, cfg = await _config(db, user.tenant_id)
+    area = payload.area or area_padrao(tenant)
+    pesquisa = await estudio.pesquisar(payload.tema, area, nicho_de(tenant, cfg))
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos", area=area[:100],
                   origem="criacao", fonte="Orbit · Criação", relevante_para_conteudo=True, status="sugerida",
                   conteudo_bruto=pesquisa.get("resumo") or None, apuracao=pesquisa)
@@ -270,12 +280,13 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
                                                       Pauta.tenant_id == user.tenant_id))).scalar_one_or_none()
         if pauta is None:
             raise HTTPException(status_code=404, detail="Assunto não encontrado")
-    area = payload.area or (pauta.area if pauta else "") or "Direito"
+    nicho = nicho_de(tenant, cfg)
+    area = payload.area or (pauta.area if pauta else "") or area_padrao(tenant)
     marca = marca_do_cliente(tenant, cfg, payload.area)
     pesquisa = payload.pesquisa or (pesquisa_da_pauta(pauta) if pauta else None) \
-        or await estudio.pesquisar(payload.tema, area)
+        or await estudio.pesquisar(payload.tema, area, nicho)
     textos = await estudio.escrever(payload.tema, area, estilo.id, pesquisa, cfg.voz if cfg else {},
-                                    await memorias_de_edicao(db, user.tenant_id), marca["nome"])
+                                    await memorias_de_edicao(db, user.tenant_id), marca["nome"], nicho=nicho)
     fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
     foto = fotos[0] if fotos else None
     arte = await estudio.desenhar_peca(estilo.id, textos, marca, foto["url"] if foto else None,
@@ -296,7 +307,7 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
                             "legenda": textos.get("legenda", ""), "primeiro_comentario":
                                 textos.get("primeiro_comentario", ""), "alt": textos.get("alt", ""),
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
-                            "pesquisa": pesquisa, "avisos": conferir(estilo.id, textos),
+                            "pesquisa": pesquisa, "avisos": conferir(estilo.id, textos, nicho),
                         })
     db.add(peca)
     await db.commit()
@@ -309,6 +320,7 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
                      estudio: EstudioDep) -> dict:
     """Troca estilo, textos, foto ou enquadramento e desenha de novo (a arte anterior fica no histórico)."""
     peca = await _peca(db, piece_id, user.tenant_id)
+    nicho = nicho_de(*await _config(db, user.tenant_id))
     corpo = dict(peca.corpo or {})
     estilo_id = payload.estilo or corpo["estilo"]
     try:
@@ -328,7 +340,7 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
                                       extras=_extras(corpo)),
         "legenda": textos.get("legenda", corpo.get("legenda", "")),
         "primeiro_comentario": textos.get("primeiro_comentario", corpo.get("primeiro_comentario", "")),
-        "avisos": conferir(estilo_id, textos),
+        "avisos": conferir(estilo_id, textos, nicho),
     })
     peca.corpo = corpo
     peca.tipo = estilo.tipo_peca
@@ -353,11 +365,13 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     corpo = dict(peca.corpo or {})
     pedido = (payload.pedido or "").strip() if payload else ""
     pauta = (await db.execute(select(Pauta).where(Pauta.id == peca.pauta_id))).scalar_one_or_none()
-    _tenant, cfg = await _config(db, user.tenant_id)
+    tenant, cfg = await _config(db, user.tenant_id)
+    nicho = nicho_de(tenant, cfg)
     marca = corpo.get("marca") or {}
-    textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else "Direito",
+    textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else area_padrao(tenant),
                                     corpo["estilo"], corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
-                                    "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {})
+                                    "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {},
+                                    nicho=nicho)
     foto = corpo.get("foto") or {}
     if pedido:
         corpo["ajustes"] = [*(corpo.get("ajustes") or []), {"texto": pedido, "em": datetime.now(UTC).isoformat()}]
@@ -368,7 +382,7 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
         "primeiro_comentario": textos.get("primeiro_comentario", ""),
         **await estudio.desenhar_peca(corpo["estilo"], textos, marca, foto.get("url"), corpo.get("foco", "50% 40%"),
                                       extras=_extras(corpo)),
-        "avisos": conferir(corpo["estilo"], textos),
+        "avisos": conferir(corpo["estilo"], textos, nicho),
     })
     peca.corpo = corpo
     peca.versao = (peca.versao or 1) + 1

@@ -56,7 +56,7 @@ def consultas(tema: str, area: str) -> list[Consulta]:
 
 
 PROMPT = """\
-Você é a pesquisadora jurídica de um perfil de Instagram de {area} no Brasil. O perfil já é cheio de post genérico na
+Você é {pesquisadora} de um perfil de Instagram de {area} no Brasil. O perfil já é cheio de post genérico na
 concorrência; o nosso só se destaca com informação específica, que a pessoa não acha em qualquer lugar.
 Tema: "{tema}"
 
@@ -64,8 +64,7 @@ FONTES (numeradas; as marcadas [OFICIAL] valem mais; use só o que for confiáve
 {fontes}
 
 Regras:
-- Proibido frase genérica que serviria a qualquer tema ("é importante conhecer seus direitos", "procure um
-  advogado", "cada caso é um caso"). Se uma frase não tem dado concreto, corte.
+- Proibido frase genérica que serviria a qualquer tema ({proibido}). Se uma frase não tem dado concreto, corte.
 - Cada fato precisa de pelo menos um dado concreto: número, prazo, percentual, valor de referência, requisito,
   exceção, nome de lei com artigo, súmula/tese ou data. E o número da fonte que o sustenta.
 - Se o tema for amplo, ache os recortes mais específicos e menos óbvios (a exceção, o caso de borda, o erro comum).
@@ -99,13 +98,15 @@ def _lista(valor) -> list:
 
 
 class Pesquisadora:
-    def __init__(self, ia, web: BuscaWeb | None, noticias: BuscaNoticias | None = None) -> None:
+    def __init__(self, ia, web: BuscaWeb | None, noticias: BuscaNoticias | None = None, nicho=None) -> None:
+        from app.nicho import JURIDICO  # o padrão de sempre (Dra. Letícia)
         self._ia = ia
         self._web = web
         self._noticias = noticias
+        self._nicho = nicho or JURIDICO
 
     async def _buscar_web(self, c: Consulta) -> list[dict]:
-        extra = {"include_domains": OFICIAIS} if c.oficial else {}
+        extra = {"include_domains": list(self._nicho.sites_oficiais or OFICIAIS)} if c.oficial else {}
         brutos = await self._web.search(c.texto, max_results=6, **extra)
         return [{"titulo": r.get("title", ""), "url": r.get("url", ""), "trecho": (r.get("content") or "")[:1000],
                  "data": ""} for r in brutos]
@@ -118,7 +119,8 @@ class Pesquisadora:
     async def _coletar(self, tema: str, area: str) -> tuple[list[dict], list[str]]:
         tarefas, nomes = [], []
         if self._web is not None:
-            for c in consultas(tema, area):
+            for texto, oficial in self._nicho.consultas_pesquisa(tema, area):
+                c = Consulta(texto, oficial)
                 tarefas.append(self._buscar_web(c))
                 nomes.append("web")
         if self._noticias is not None:
@@ -144,7 +146,9 @@ class Pesquisadora:
         texto_fontes = "\n\n".join(
             f"[{i + 1}]{' [OFICIAL]' if f['oficial'] else ''} {f['titulo']} ({f['url']}){' · ' + f['data'] if f['data'] else ''}"
             f"\n{f['trecho']}" for i, f in enumerate(fontes)) or "(nenhuma fonte encontrada; use só o que tiver certeza)"
-        bruto = await self._ia.generate_json(PROMPT.format(area=area, tema=tema, fontes=texto_fontes))
+        bruto = await self._ia.generate_json(PROMPT.format(
+            area=area, tema=tema, fontes=texto_fontes, pesquisadora=self._nicho.pesquisadora,
+            proibido=self._nicho.proibido_generico))
 
         def link(n) -> str:
             return fontes[n - 1]["url"] if isinstance(n, int) and 0 < n <= len(fontes) else ""

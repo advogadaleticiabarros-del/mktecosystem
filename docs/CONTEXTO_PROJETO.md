@@ -1768,3 +1768,26 @@ cada vez**.
   `/criacao/{id}/reescrever` com `pedido`: a IA corrige em cima do texto atual, `ajuste` volta para `rascunho` e o
   pedido fica em `corpo.ajustes`. Peças de fora da Criação seguem com o pedido escrito. Relatório:
   `docs/contexto/relatorios/2026-12-02-reprovar-e-ajuste-na-criacao.md`.
+
+## Orbit com outros clientes: Rafaela Diniz e ProSystem (02/12/2026, em andamento)
+Pedido da Jessica: cadastrar **Rafaela Diniz** (esteticista, projeto em
+`Desktop\PROJETOS\RAFA DINIZ - ESTETICA`) e **ProSystem Sistemas** (ERP para farmácias e padarias,
+`prosystemcomercial@gmail.com`, projeto em `Documents\mkt reuniao 1`), "cada um com seu estilo, cada um com seus motores
+de produção" e "são nichos diferentes, se atente a isso". Decisões dela: o **Orbit assume a publicação** das duas
+(desligar o `EDITORIAL/publicador.py` da Rafa e o `instagram/publicar.mjs` da ProSystem só quando o Orbit delas
+estiver aprovado, para não postar em dobro); ela troca de cliente por um **seletor no menu** (papel de administradora);
+os e-mails que ela mandou são os logins de cliente, e o login dela de administradora usa outro e-mail (falta ela dizer qual).
+- **Fase 1, feita (não publicada na VPS):** `app/nicho.py` concentra o que muda por ramo (`juridico`, `estetica`,
+  `software`; escolhido por `Tenant.nicho`): regras do prompt, frases vazias típicas, pesquisadora, buscas e sites
+  oficiais da pesquisa, conferência que bloqueia a aprovação (OAB, Lei 13.643/2018 da estética, "nunca 24 horas" da
+  ProSystem) e a redação do Jornalista (quem é, público, áreas, buscas). `TenantConfig.regras_compliance`
+  (`frases_proibidas` bloqueiam, `termos_atencao` avisam) soma regras do cliente. Criação (pesquisa, escrita,
+  reescrita, conferência, `/criacao/guia` do MCP) e Jornalista usam o nicho; a Letícia segue idêntica (testes em
+  `tests/test_nicho.py`). Ramo desconhecido cai no jurídico.
+- **Fases seguintes:** (2) cadastrar os dois clientes **desativados** (`ativo=False`, senão os robôs do agendador
+  rodam para eles) + papel de administradora com seletor de cliente; (3) estilos próprios na Criação (o catálogo hoje
+  é global e todo da Letícia; Rafa: Lótus, vinho/dourado, 1080×1350; ProSystem: Montserrat 300/800, losangos,
+  azul farmácia × laranja padaria); (4) ligar robôs e publicação e desligar os publicadores antigos.
+- **Ainda jurídico no código (não entra na produção das novas):** `/content/gerar` (artigo de blog, carrossel antigo),
+  e-mails/newsletter (`email_campaigns.py`, só gera com artigo aprovado), Google (presença), LinkedIn, blog no site da
+  Letícia, datas editoriais. Revisar antes de ligar esses canais para outro cliente.
