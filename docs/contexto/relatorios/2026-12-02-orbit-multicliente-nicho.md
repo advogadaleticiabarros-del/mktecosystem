@@ -39,3 +39,19 @@ Jessica: cadastrar a Rafaela Diniz (estética) e a ProSystem Sistemas (ERP para 
 Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-design` e `tdd`. Começar por
 `User.role` (`admin`) e um cabeçalho de cliente escolhido em `core/deps.py`, e um seed por cliente parecido com
 `seed/seed_leticia.py`.
+
+## Continuação (mesmo dia): fase 2
+- **Pedido:** login de administradora com o e-mail pessoal da Jessica (<REMOVIDO>), ProSystem com o próprio e-mail;
+  as senhas são geradas e guardadas só no computador dela, e ela pediu para abrir o arquivo no fim.
+- **Feito (commit `6c53ce3`):**
+  - papel `admin` com troca de cliente pelo cabeçalho `X-Cliente` e `GET /auth/eu`;
+  - seletor de cliente no menu do painel;
+  - `app/seed/seed_clientes.py`, com marca, voz e regras da Rafa e da ProSystem tiradas dos cadernos de marca.
+- **Verificado:** `pytest` com 464 testes passando (3 novos em `tests/test_clientes.py`), `tsc` sem erro e
+  `npm run build` ok.
+- **Não verificado:** produção. A publicação na VPS foi barrada pelo sistema de permissões por falta de
+  autorização explícita. Nada foi publicado e o cadastro não foi rodado.
+- **Próximo passo, com o ok da Jessica:**
+  - na VPS, `git pull`, `docker compose up -d --build api` e o build do painel copiado para `/var/www/orbit-web`;
+  - rodar `python -m app.seed.seed_clientes` no contêiner da API, com as variáveis do arquivo de senhas;
+  - entrar com o login de administradora e conferir o seletor.

@@ -1784,7 +1784,14 @@ os e-mails que ela mandou são os logins de cliente, e o login dela de administr
   (`frases_proibidas` bloqueiam, `termos_atencao` avisam) soma regras do cliente. Criação (pesquisa, escrita,
   reescrita, conferência, `/criacao/guia` do MCP) e Jornalista usam o nicho; a Letícia segue idêntica (testes em
   `tests/test_nicho.py`). Ramo desconhecido cai no jurídico.
-- **Fases seguintes:** (2) cadastrar os dois clientes **desativados** (`ativo=False`, senão os robôs do agendador
+- **Fase 2, feita no código (commit `6c53ce3`), falta publicar na VPS e rodar o cadastro:** `User.role = "admin"`
+  escolhe o cliente pelo cabeçalho `X-Cliente` (`core/deps.py`; o usuário sai da sessão e a troca nunca é gravada;
+  cliente comum recebe 403); `GET /auth/eu` devolve o cliente em uso e a lista para a administradora; painel com
+  `SeletorCliente` no menu (`components/seletor-cliente.tsx`, guarda em `localStorage["orbit-cliente"]`; `lib/api.ts`
+  e `lib/midia.ts` mandam o cabeçalho). Cadastro: `python -m app.seed.seed_clientes` (idempotente; e-mails e senhas
+  pelas variáveis `ORBIT_ADMIN_*`, `RAFA_*`, `PROSYSTEM_*`; clientes entram com `ativo=False`; a administradora fica no
+  tenant da Letícia). Senhas geradas só no computador da Jessica (`C:\Users\prosy\ORBIT-SENHAS-CLIENTES.txt`).
+- **Fases seguintes:** (2b) publicar e rodar o cadastro **desativados** (`ativo=False`, senão os robôs do agendador
   rodam para eles) + papel de administradora com seletor de cliente; (3) estilos próprios na Criação (o catálogo hoje
   é global e todo da Letícia; Rafa: Lótus, vinho/dourado, 1080×1350; ProSystem: Montserrat 300/800, losangos,
   azul farmácia × laranja padaria); (4) ligar robôs e publicação e desligar os publicadores antigos.
