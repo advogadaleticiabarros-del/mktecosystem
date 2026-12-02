@@ -25,6 +25,9 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
   vez de pílula, sem o hover que levantava o cartão. As ações (conectar, colar token, desconectar com confirmação) são
   as mesmas.
 
+- Correção (`4b99003`): `app/layout.tsx` não carregava a Sora no peso 500, e os títulos e números novos caíam para 400.
+  Agora carrega 400, 500 e 600.
+
 ## Verificado
 - `tsc` passou; `impeccable detect` na pasta não achou nada.
 - Prints com Playwright (Python) no `next dev`, com a API simulada (números do print dela): 1600 claro, 390 celular,
