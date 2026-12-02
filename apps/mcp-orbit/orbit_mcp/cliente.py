@@ -56,7 +56,8 @@ class OrbitCliente:
                    c.get("ORBIT_TOKEN", ""))
 
     def _http(self) -> httpx.AsyncClient:
-        return httpx.AsyncClient(base_url=self._base, transport=self._transport, timeout=180)
+        return httpx.AsyncClient(base_url=self._base, transport=self._transport, timeout=180,
+                                 headers={"User-Agent": "orbit-mcp/1.0"})
 
     async def _entrar(self) -> None:
         if not (self._email and self._senha):

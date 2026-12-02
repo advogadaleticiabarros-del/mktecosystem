@@ -12,3 +12,4 @@ from app.models.social_connection import SocialConnection  # noqa: F401
 from app.models.social_metric import SocialMetric  # noqa: F401
 from app.models.tenant import Tenant, TenantConfig  # noqa: F401
 from app.models.user import User  # noqa: F401
+from app.models.uso import Atividade, HorasLancadas  # noqa: F401

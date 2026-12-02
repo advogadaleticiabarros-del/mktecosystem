@@ -17,6 +17,7 @@ import {
   Menu,
   PenLine,
   Settings,
+  ShieldCheck,
   TrendingUp,
   Wrench,
   X,
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { SatelisProduto } from "@/components/satelis-logo";
 import { SeletorCliente } from "@/components/seletor-cliente";
 import { CHAVE_CLIENTE } from "@/lib/api";
+import { useEu } from "@/lib/cliente";
 
 type ItemMenu = { href: string; label: string; icon: LucideIcon; matchPrefix?: string };
 
@@ -79,10 +81,15 @@ function iniciais(email: string): string {
   return (partes[0][0] + partes[1][0]).toUpperCase();
 }
 
+/** Só a administradora vê: clientes, usuários, volume e horas de todos (pedido de 02/12/2026). */
+const GRUPO_ADMIN: { titulo?: string; itens: ItemMenu[] } = { titulo: "Administração", itens: [{ href: "/administracao", label: "Clientes e usuários", icon: ShieldCheck }] };
+
 function Menu_({ pathname, aoNavegar }: { pathname: string; aoNavegar?: () => void }) {
+  const eu = useEu();
+  const grupos = eu?.admin ? [...GRUPOS, GRUPO_ADMIN] : GRUPOS;
   return (
     <nav aria-label="Menu principal" className="grid gap-5">
-      {GRUPOS.map((grupo, i) => (
+      {grupos.map((grupo, i) => (
         <div key={grupo.titulo ?? i} className="grid gap-0.5">
           {grupo.titulo && (
             <p className="mb-1 px-3 text-[13px] font-medium leading-[18px] text-ink-muted">{grupo.titulo}</p>

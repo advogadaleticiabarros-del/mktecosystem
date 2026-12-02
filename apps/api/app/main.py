@@ -6,6 +6,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app.config import settings
 from app.routers import (
+    admin,
     analise,
     auth,
     avaliacoes,
@@ -80,6 +81,7 @@ app.include_router(ferramentas.router)
 app.include_router(criacao.router)
 app.include_router(producao.router)
 app.include_router(marca.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

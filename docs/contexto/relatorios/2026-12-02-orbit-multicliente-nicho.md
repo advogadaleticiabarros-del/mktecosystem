@@ -116,3 +116,22 @@ Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-desi
 - **Pendente:**
   - a Jessica abrir o Claude na pasta da Rafa e na da ProSystem (sessão nova) e pedir para subir a marca;
   - depois, a fase 3 (estilos de arte de cada cliente).
+
+## Painel da administradora (mesmo dia)
+- **Pedido:** "Quero um painel para administrar todos os usuários - tudo que eu precisar, medir volume de trabalho
+  mensal, horas gastas etc." (outra sessão tinha dito que o Orbit não tem painel web; tem, faltava a tela de
+  administração).
+- **Feito:** tela `/administracao` e rotas `/admin/*` (ver `docs/CONTEXTO_PROJETO.md`, seção "Orbit com outros
+  clientes"): clientes (criar, renomear, ramo, ligar/desligar), usuários (criar com senha gerada, papel, senha nova,
+  apagar), volume e horas do mês por cliente e por pessoa, tabela dos últimos 6 meses e horas lançadas à mão.
+  Horas medidas por janelas de 5 min com uso (painel ou Claude pelo MCP, que agora se identifica como `orbit-mcp`).
+- **Decisões:** horas automáticas medem só o tempo com o Orbit em uso; o resto entra lançado. A navegação da
+  administradora no próprio painel não conta. A troca pelo seletor conta no cliente escolhido ("visitantes").
+  Senhas aparecem uma vez só na tela e não ficam guardadas no Orbit.
+- **Verificado:** `pytest` da API com 471 testes passando (4 novos em `tests/test_admin.py`), MCP com 11, `tsc` e
+  `npm run build` sem erro. Não verificado: a tela no navegador e a migração no MySQL da VPS (falta publicar).
+- **Achado:** havia mudanças não salvas de outra sessão (`PATCH /auth/clientes/{id}` em `routers/auth.py` e
+  `configuracoes/_components/clientes-admin.tsx`) com um botão de ligar cliente. Não entraram no commit; o painel novo
+  cobre isso.
+- **Pendente:** publicar na VPS (precisa do ok da Jessica); o histórico de horas começa a contar a partir da
+  publicação (antes não havia registro).
