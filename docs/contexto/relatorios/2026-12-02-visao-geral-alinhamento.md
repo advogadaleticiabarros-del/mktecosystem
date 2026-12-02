@@ -36,6 +36,13 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
   opções): voltaram a ser cartões, 3 por linha no computador (2 no tablet, 1 no celular), mesma altura, com o número
   grande em cima e as ações no pé. Saiu o painel em volta (cartão dentro de cartão). Canais sem números mostram uma
   frase curta (LinkedIn, Site).
+- Logotipos nos Canais (pedido: "incluir os logotipos originais das redes"): `_components/marcas.tsx` com os desenhos do
+  Simple Icons 9.21.0 (CC0) em uma cor (Instagram, Google, LinkedIn, TikTok, Search Console); E-mail segue com o
+  envelope. Conectado em `text-ink`, desconectado apagado. No repositório, ainda não publicado.
+- Fontes (pedido: "a fonte ainda me parece muito IA"): as 4 vêm do kit Satelis (`4157efc`); a impeccable
+  (`new-work.md`) lista Cormorant, IBM Plex e Instrument Sans como escolhas típicas de IA. Opções para ela escolher no
+  artifact https://claude.ai/artifact/Xtti1F1iYc4HTcoTrfgqNa: Atual, A Redação (Schibsted Grotesk + Source Serif 4,
+  recomendada), B Imprensa clássica (Libre Franklin + Libre Caslon), C Do sistema.
 
 ## Verificado
 - `tsc` passou; `impeccable detect` na pasta não achou nada.
@@ -56,6 +63,7 @@ mas junto com a que já usamos." Veio com um print da Visão geral publicada (`1
 - Seguidores sem histórico na API, então o detalhe é "no perfil", sem variação inventada.
 
 ## Pendente
+- Ela escolher a fonte no artifact; depois aplicar no `layout.tsx`/`globals.css` e publicar junto com os logotipos.
 - Abrir a Visão geral e a Programação logada e conferir com os dados reais.
 
 ## Próxima sessão

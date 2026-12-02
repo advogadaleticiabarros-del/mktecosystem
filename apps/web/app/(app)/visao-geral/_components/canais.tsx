@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BarChart3, Briefcase, Camera, Clapperboard, Loader2, Mail, MapPin, type LucideIcon } from "lucide-react";
+import { Loader2, Mail, type LucideIcon } from "lucide-react";
+import { LogoGoogle, LogoInstagram, LogoLinkedIn, LogoSearchConsole, LogoTikTok } from "./marcas";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +59,7 @@ function Cartao({
       <div className="grid gap-1">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex min-w-0 items-center gap-2.5 text-[15px] font-medium leading-6">
-            <Icone className="size-[18px] shrink-0 text-ink-muted" strokeWidth={1.5} />
+            <Icone className={"size-5 shrink-0 " + (ligado ? "text-ink" : "text-ink-muted opacity-50")} strokeWidth={1.5} />
             {nome}
           </span>
           <Situacao ligado={ligado} texto={situacao} />
@@ -159,7 +160,7 @@ export function Canais({
     <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
       <Cartao
         nome="Instagram"
-        icone={Camera}
+        icone={LogoInstagram}
         ligado={!!ig}
         conta={ig ? `@${ig.nome_conta}` : "Seguidores, alcance e melhores posts"}
         metricas={ig && resumo.instagram ? [[numero(resumo.instagram.seguidores), "seguidores"], [numero(resumo.instagram.alcance_7d), "alcance em 7 dias"]] : []}
@@ -188,7 +189,7 @@ export function Canais({
 
       <Cartao
         nome="Perfil no Google"
-        icone={MapPin}
+        icone={LogoGoogle}
         ligado={!!gb}
         conta={gb ? gb.nome_conta : "Buscas, ligações e pedidos de rota"}
         metricas={
@@ -204,7 +205,7 @@ export function Canais({
         {gb && <Desconectar aoConfirmar={() => desconectar("google-business", "google_business")} />}
       </Cartao>
 
-      <Cartao nome="LinkedIn" icone={Briefcase} ligado={!!li} conta={li ? li.nome_conta : "Posts com aprovação antes de sair"}
+      <Cartao nome="LinkedIn" icone={LogoLinkedIn} ligado={!!li} conta={li ? li.nome_conta : "Posts com aprovação antes de sair"}
         vazio={li ? "Posts da página saem pela fila, com aprovação antes. A conexão vale 60 dias." : undefined}>
         {li && <Link href="/linkedin" className={linkCls}>Abrir fila</Link>}
         <button type="button" className={li ? linkSecCls : linkCls} onClick={() => conectar("linkedin")} title="A conexão do LinkedIn vale 60 dias; reconectar renova o prazo">
@@ -215,7 +216,7 @@ export function Canais({
 
       <Cartao
         nome="TikTok"
-        icone={Clapperboard}
+        icone={LogoTikTok}
         ligado={!!tt}
         conta={tt ? tt.nome_conta : "Agenda própria do TikTok"}
         metricas={tt && tiktok ? [[numero(tiktok.fila), "na fila"], [numero(tiktok.rascunhos), "esperando você"]] : []}
@@ -229,7 +230,7 @@ export function Canais({
 
       <Cartao
         nome="Site e Search Console"
-        icone={BarChart3}
+        icone={LogoSearchConsole}
         ligado={!!gb}
         situacao={gb ? "Pelo Google" : "Não conectado"}
         conta="Acessos do site, posição no Google e visitas vindas de IAs"
