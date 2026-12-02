@@ -68,3 +68,21 @@ Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-desi
   - o login da ProSystem entra na própria conta.
 - **Não conferido:** o seletor visto no navegador, só pela API.
 - **Próximo:** fase 3, os estilos próprios de cada cliente na Criação.
+
+## Correção (mesmo dia): "cada usuário deve entrar vazio", "mantenha o da Dra. Letícia"
+- **Diagnóstico:** a API já filtrava os dados por cliente; com o login da Rafa, todas as rotas vieram vazias. O que
+  aparecia da Letícia era global ou fixo no código:
+  - o catálogo de estilos de arte;
+  - as datas comemorativas jurídicas;
+  - o Caderno da marca, montado a partir dos docs;
+  - a Auditoria do perfil dela;
+  - as áreas fixas na Criação, no Planejamento e nos E-mails.
+- **Feito (commit `1794aff`):**
+  - `estilos_do_nicho` (os estilos de hoje são do ramo `juridico`), e a API recusa estilo de outro ramo;
+  - `datas_do_periodo(..., juridico=False)` mostra só os feriados;
+  - `SoDaLeticia` mostra aviso nas outras contas;
+  - `useAreas` usa as áreas do cadastro (`/auth/eu`), e a Criação avisa quando o cliente ainda não tem modelos.
+- **Verificado:** `pytest` com 466 testes passando e `tsc` e `npm run build` ok.
+- **Ainda não está no ar:** a publicação na VPS foi barrada de novo pelo sistema de permissões e espera o ok da Jessica.
+- **Ainda com o jeito da Letícia, sem dados dela:** textos que citam "a Dra." no TikTok, LinkedIn e Google, e a checagem
+  da OAB nessas telas, que ficam vazias até cada canal ser conectado.
