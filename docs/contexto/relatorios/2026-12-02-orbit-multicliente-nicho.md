@@ -55,3 +55,16 @@ Com o e-mail de administradora em mãos: fase 2, usando as skills `codebase-desi
   - na VPS, `git pull`, `docker compose up -d --build api` e o build do painel copiado para `/var/www/orbit-web`;
   - rodar `python -m app.seed.seed_clientes` no contêiner da API, com as variáveis do arquivo de senhas;
   - entrar com o login de administradora e conferir o seletor.
+
+## Publicação (mesmo dia, com o ok da Jessica: "pode colocar no ar")
+- VPS em `852d01b`: API reconstruída (`docker compose up -d --build api`), painel gerado e copiado para
+  `/var/www/orbit-web`, `/health` 200.
+- `seed_clientes` rodado no contêiner com as variáveis lidas do arquivo de senhas local (arquivo temporário apagado).
+  Criou `rafaela-diniz` e `prosystem` desativados, com login, e a administradora.
+- **Conferido pela API pública:**
+  - a administradora vê os 3 clientes e troca entre eles: `/criacao/guia` devolve `estetica`, `software` e
+    `juridico` com a marca de cada um;
+  - a Rafa vê só a própria conta e recebe 403 ao pedir a da Letícia;
+  - o login da ProSystem entra na própria conta.
+- **Não conferido:** o seletor visto no navegador, só pela API.
+- **Próximo:** fase 3, os estilos próprios de cada cliente na Criação.
