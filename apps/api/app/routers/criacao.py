@@ -25,6 +25,7 @@ from app.models.pauta import Pauta
 from app.models.tenant import Tenant, TenantConfig
 from app.models.user import User
 from app.nicho import nicho_do_cliente
+from app.criacao.estilos_conta import ErroModelo, apagar_modelo, estilos_do_cliente, salvar_modelo
 from app.routers.media import MEDIA_DIR
 
 router = APIRouter(prefix="/criacao", tags=["criacao"])
@@ -121,29 +122,56 @@ def _saida(peca: ContentPiece, fotos: list[dict] | None = None) -> dict:
             "fotos": fotos if fotos is not None else (peca.corpo or {}).get("fotos_opcoes", [])}
 
 
-def estilos_de(tenant: Tenant | None, cfg: TenantConfig | None) -> dict:
-    return cat.estilos_do_nicho(nicho_de(tenant, cfg).id)
+async def estilos_de(db: AsyncSession, tenant: Tenant | None, cfg: TenantConfig | None) -> dict:
+    """Os do ramo do cliente no código + os modelos da própria conta (app/criacao/estilos_conta.py)."""
+    if tenant is None:
+        return {}
+    return await estilos_do_cliente(db, tenant.id, nicho_de(tenant, cfg).id)
 
 
 async def _estilo_do_cliente(db: AsyncSession, tenant_id: uuid.UUID, estilo_id: str):
-    """O estilo, se for do ramo do cliente; senão 422 (cliente novo não usa os estilos da Dra. Letícia)."""
-    if estilo_id not in estilos_de(*await _config(db, tenant_id)):
+    """O estilo, se for do cliente; senão 422 (cliente novo não usa os estilos da Dra. Letícia)."""
+    estilo = (await estilos_de(db, *await _config(db, tenant_id))).get(estilo_id)
+    if estilo is None:
         raise HTTPException(status_code=422, detail="Este estilo não está disponível para este cliente.")
-    return cat.obter(estilo_id)
+    return estilo
 
 
 @router.get("/estilos")
 async def listar_estilos(db: Banco, user: Usuario) -> list[dict]:
-    return [e.resumo() for e in estilos_de(*await _config(db, user.tenant_id)).values()]
+    return [e.resumo() for e in (await estilos_de(db, *await _config(db, user.tenant_id))).values()]
 
 
 @router.get("/estilos/{estilo_id}/previa")
 async def previa_do_estilo(estilo_id: str, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
     """O modelo com o texto e a foto de exemplo, para ver antes de gerar a peça."""
     tenant, cfg = await _config(db, user.tenant_id)
-    if estilo_id not in estilos_de(tenant, cfg):
+    estilo = (await estilos_de(db, tenant, cfg)).get(estilo_id)
+    if estilo is None:
         raise HTTPException(status_code=404, detail="Estilo não encontrado")
-    return await estudio.previa(estilo_id, marca_do_cliente(tenant, cfg))
+    return await estudio.previa(estilo, marca_do_cliente(tenant, cfg))
+
+
+class ModeloIn(BaseModel):
+    """Modelo de arte da conta (ver app/criacao/estilos_conta.py)."""
+    definicao: dict
+    html: str
+
+
+@router.put("/modelos/{estilo_id}")
+async def salvar_modelo_da_conta(estilo_id: str, payload: ModeloIn, db: Banco, user: Usuario) -> dict:
+    """Cria ou troca um modelo de arte desta conta. Fica só nela; nada vai para o código do Orbit."""
+    try:
+        estilo = await salvar_modelo(db, user.tenant_id, estilo_id, payload.definicao, payload.html)
+    except ErroModelo as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    return estilo.resumo()
+
+
+@router.delete("/modelos/{estilo_id}", status_code=204)
+async def apagar_modelo_da_conta(estilo_id: str, db: Banco, user: Usuario) -> None:
+    if not await apagar_modelo(db, user.tenant_id, estilo_id):
+        raise HTTPException(status_code=404, detail="Modelo não encontrado nesta conta")
 
 
 @router.get("/guia")
@@ -152,7 +180,7 @@ async def guia(db: Banco, user: Usuario) -> dict:
     tenant, cfg = await _config(db, user.tenant_id)
     voz = (cfg.voz if cfg else None) or {}
     return {"marca": marca_do_cliente(tenant, cfg), "voz": {k: voz.get(k) for k in ("principios", "proibicoes", "oab")},
-            "regras": nicho_de(tenant, cfg).regras_escrita, "nicho": nicho_de(tenant, cfg).id, "estilos": [e.resumo() for e in estilos_de(tenant, cfg).values()]}
+            "regras": nicho_de(tenant, cfg).regras_escrita, "nicho": nicho_de(tenant, cfg).id, "estilos": [e.resumo() for e in (await estilos_de(db, tenant, cfg)).values()]}
 
 
 class MontarIn(BaseModel):
@@ -182,7 +210,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
     textos.update({"legenda": payload.legenda, "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt})
     foto = {"url": payload.foto_url, "autor": payload.foto_autor, "pagina": payload.foto_pagina} if payload.foto_url else None
     extras = [u for u in payload.fotos_extras if u and u != payload.foto_url]
-    arte = await estudio.desenhar_peca(estilo.id, textos, marca, payload.foto_url, payload.foco, extras=extras)
+    arte = await estudio.desenhar_peca(estilo, textos, marca, payload.foto_url, payload.foco, extras=extras)
     opcoes = ([foto] if foto else []) + [{"url": u} for u in extras]  # os ajustes redesenham com as mesmas fotos
     pauta = Pauta(tenant_id=user.tenant_id, titulo=payload.tema[:300], angulo="direitos",
                   area=(payload.area or area_padrao(tenant))[:100], origem="criacao", fonte=f"Orbit · Criação ({payload.autor})",
@@ -197,7 +225,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
                             "primeiro_comentario": payload.primeiro_comentario, "alt": payload.alt,
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
                             "pesquisa": {"tema": payload.tema, "fontes": payload.fontes},
-                            "avisos": conferir(estilo.id, textos, nicho_de(tenant, cfg)),
+                            "avisos": conferir(estilo, textos, nicho_de(tenant, cfg)),
                         })
     db.add(peca)
     await db.commit()
@@ -292,11 +320,11 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
     marca = marca_do_cliente(tenant, cfg, payload.area)
     pesquisa = payload.pesquisa or (pesquisa_da_pauta(pauta) if pauta else None) \
         or await estudio.pesquisar(payload.tema, area, nicho)
-    textos = await estudio.escrever(payload.tema, area, estilo.id, pesquisa, cfg.voz if cfg else {},
+    textos = await estudio.escrever(payload.tema, area, estilo, pesquisa, cfg.voz if cfg else {},
                                     await memorias_de_edicao(db, user.tenant_id), marca["nome"], nicho=nicho)
     fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
     foto = fotos[0] if fotos else None
-    arte = await estudio.desenhar_peca(estilo.id, textos, marca, foto["url"] if foto else None,
+    arte = await estudio.desenhar_peca(estilo, textos, marca, foto["url"] if foto else None,
                                        extras=[f["url"] for f in fotos[1:3]])
 
     if pauta is None:
@@ -314,7 +342,7 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
                             "legenda": textos.get("legenda", ""), "primeiro_comentario":
                                 textos.get("primeiro_comentario", ""), "alt": textos.get("alt", ""),
                             "texto_overlay": " ".join(textos.get(c.nome, "") for c in estilo.campos[:2]),
-                            "pesquisa": pesquisa, "avisos": conferir(estilo.id, textos, nicho),
+                            "pesquisa": pesquisa, "avisos": conferir(estilo, textos, nicho),
                         })
     db.add(peca)
     await db.commit()
@@ -340,11 +368,11 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
     corpo.pop("imagens", None)  # trocar de carrossel para post único não deixa páginas velhas
     corpo.update({
         "estilo": estilo_id, "textos": textos, "foco": foco,
-        **await estudio.desenhar_peca(estilo_id, textos, corpo.get("marca") or {}, foto.get("url"), foco,
+        **await estudio.desenhar_peca(estilo, textos, corpo.get("marca") or {}, foto.get("url"), foco,
                                       extras=_extras(corpo)),
         "legenda": textos.get("legenda", corpo.get("legenda", "")),
         "primeiro_comentario": textos.get("primeiro_comentario", corpo.get("primeiro_comentario", "")),
-        "avisos": conferir(estilo_id, textos, nicho),
+        "avisos": conferir(estilo, textos, nicho),
     })
     peca.corpo = corpo
     peca.tipo = estilo.tipo_peca
@@ -372,8 +400,9 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     tenant, cfg = await _config(db, user.tenant_id)
     nicho = nicho_de(tenant, cfg)
     marca = corpo.get("marca") or {}
+    estilo = await _estilo_do_cliente(db, user.tenant_id, corpo["estilo"])
     textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else area_padrao(tenant),
-                                    corpo["estilo"], corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
+                                    estilo, corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
                                     "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {},
                                     nicho=nicho)
     foto = corpo.get("foto") or {}
@@ -384,9 +413,9 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     corpo.update({
         "textos": textos, "legenda": textos.get("legenda", ""), "alt": textos.get("alt", ""),
         "primeiro_comentario": textos.get("primeiro_comentario", ""),
-        **await estudio.desenhar_peca(corpo["estilo"], textos, marca, foto.get("url"), corpo.get("foco", "50% 40%"),
+        **await estudio.desenhar_peca(estilo, textos, marca, foto.get("url"), corpo.get("foco", "50% 40%"),
                                       extras=_extras(corpo)),
-        "avisos": conferir(corpo["estilo"], textos, nicho),
+        "avisos": conferir(estilo, textos, nicho),
     })
     peca.corpo = corpo
     peca.versao = (peca.versao or 1) + 1

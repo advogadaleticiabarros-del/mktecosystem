@@ -2,7 +2,8 @@
 
 Interface: `OrbitCliente(base_url, email, senha, token)` com um método por ação da Criação
 (`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`) e da marca
-(`marca`, `salvar_marca`, `enviar_imagem`).
+(`marca`, `salvar_marca`, `enviar_imagem`) e dos modelos de arte da conta (`salvar_modelo`, `apagar_modelo`,
+`previa`).
 
 Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
 `ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/<cliente>.env).
@@ -121,6 +122,15 @@ class OrbitCliente:
         tipo = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
                 ".svg": "image/svg+xml"}.get(arquivo.suffix.lower(), "application/octet-stream")
         return await self._pedir("POST", "/media/upload", files={"arquivo": (arquivo.name, arquivo.read_bytes(), tipo)})
+
+    async def salvar_modelo(self, estilo_id: str, definicao: dict, html: str) -> dict:
+        return await self._pedir("PUT", f"/criacao/modelos/{estilo_id}", json={"definicao": definicao, "html": html})
+
+    async def apagar_modelo(self, estilo_id: str) -> None:
+        await self._pedir("DELETE", f"/criacao/modelos/{estilo_id}")
+
+    async def previa(self, estilo_id: str) -> dict:
+        return await self._pedir("GET", f"/criacao/estilos/{estilo_id}/previa")
 
     async def baixar(self, url: str) -> bytes:
         async with httpx.AsyncClient(transport=self._transport, timeout=60, follow_redirects=True) as http:

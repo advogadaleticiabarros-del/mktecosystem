@@ -13,9 +13,11 @@ from typing import Protocol
 from urllib.parse import urlparse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2.sandbox import ImmutableSandboxedEnvironment
 from markupsafe import Markup, escape
 
 from app.criacao.estilos import obter
+from app.criacao.tipos import Estilo
 
 AQUI = Path(__file__).parent
 FONTES = AQUI / "fontes"
@@ -33,6 +35,10 @@ def _enfase(texto) -> Markup:
 
 _env = Environment(loader=FileSystemLoader(str(AQUI / "modelos")), autoescape=select_autoescape(["html"]))
 _env.filters["enfase"] = _enfase
+# Modelo da conta (enviado pelo projeto do cliente): roda em caixa de areia, sem acesso ao servidor.
+_sandbox = ImmutableSandboxedEnvironment(autoescape=True)
+_sandbox.filters["enfase"] = _enfase
+_PRONTO = "<script>document.fonts.ready.then(function(){document.body.setAttribute('data-ok','')})</script>"
 
 
 @lru_cache(maxsize=1)
@@ -87,11 +93,12 @@ def logo_da_marca(valor: str | None) -> str:
     return _logo_local(valor)
 
 
-def montar_html(estilo_id: str, textos: dict, marca: dict, foto_url: str | None = None,
+def montar_html(estilo_id: "str | Estilo", textos: dict, marca: dict, foto_url: str | None = None,
                 foco: str = "50% 40%", extras: list[str] | tuple = ()) -> str:
-    estilo = obter(estilo_id)
+    estilo = estilo_id if isinstance(estilo_id, Estilo) else obter(estilo_id)
     largura, altura = estilo.tamanho
-    return _env.get_template(f"{estilo.id}.html").render(
+    modelo = _sandbox.from_string(estilo.html) if estilo.html else _env.get_template(f"{estilo.id}.html")
+    html = modelo.render(
         W=largura, H=altura, N=estilo.paginas,
         t={c.nome: textos.get(c.nome, "") for c in estilo.campos},
         marca={"nome": marca.get("nome", ""), "registro": marca.get("registro", ""), "area": marca.get("area", ""),
@@ -104,6 +111,9 @@ def montar_html(estilo_id: str, textos: dict, marca: dict, foto_url: str | None 
         grao_claro=_ruido(".25"),
         grao_escuro=_ruido(".9"),
     )
+    if estilo.html and "data-ok" not in html:  # o desenhista espera body[data-ok]; o modelo da conta pode não marcar
+        html = html.replace("</body>", _PRONTO + "</body>") if "</body>" in html else html + _PRONTO
+    return html
 
 
 def caminhos_das_paginas(caminho_saida: Path, paginas: int) -> list[Path]:

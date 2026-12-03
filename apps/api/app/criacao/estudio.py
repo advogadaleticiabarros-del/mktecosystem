@@ -23,6 +23,7 @@ from typing import Protocol
 from app.criacao import estilos as cat
 from app.criacao.arte import AQUI, Desenhista, caminhos_das_paginas, montar_html
 from app.criacao.pesquisa import Pesquisadora
+from app.criacao.tipos import Estilo
 from app.nicho import JURIDICO
 
 
@@ -85,7 +86,11 @@ def _assinatura(estilo, marca: dict) -> str:
     h = hashlib.sha1()
     pasta = AQUI / "modelos"
     fotos = sorted((AQUI.parent / "assets").glob("previa-foto-*.jpg")) if estilo.usa_foto else []
-    for arquivo in [pasta / f"{estilo.id}.html", *sorted(pasta.glob("_*.html")), *fotos]:
+    modelos = [] if estilo.html else [pasta / f"{estilo.id}.html", *sorted(pasta.glob("_*.html"))]
+    if estilo.html:
+        h.update(estilo.html.encode())
+        h.update(json.dumps(estilo.resumo(), ensure_ascii=False, sort_keys=True).encode())
+    for arquivo in [*modelos, *fotos]:
         h.update(arquivo.read_bytes())
     h.update(json.dumps([estilo.exemplo, marca], ensure_ascii=False, sort_keys=True).encode())
     return h.hexdigest()[:10]
@@ -109,7 +114,7 @@ class Estudio:
                        licoes: str = "", marca: str = "", pedido: str = "", atuais: dict | None = None,
                        nicho=None) -> dict:
         nicho = nicho or JURIDICO
-        estilo = cat.obter(estilo_id)
+        estilo = _estilo(estilo_id)
         voz = voz or {}
         voz_txt = ""
         if voz.get("principios") or voz.get("proibicoes"):
@@ -156,15 +161,15 @@ class Estudio:
                             foco: str = "50% 40%", extras: list[str] | tuple = ()) -> dict:
         """Desenha e devolve o que a peça guarda: `imagem` (a primeira) e, no carrossel, `imagens` (todas).
         Cada desenho é um arquivo novo (material pronto nunca some)."""
-        estilo = cat.obter(estilo_id)
-        nome = f"criacao-{estilo_id}-{uuid.uuid4().hex[:12]}.jpg"
-        html = montar_html(estilo_id, textos, marca, foto_url, foco, extras)
+        estilo = _estilo(estilo_id)
+        nome = f"criacao-{estilo.id}-{uuid.uuid4().hex[:12]}.jpg"
+        html = montar_html(estilo, textos, marca, foto_url, foco, extras)
         return self._urls(estilo, await self._fotografar(estilo, html, nome))
 
     async def previa(self, estilo_id: str, marca: dict) -> dict:
         """O modelo preenchido com o texto de exemplo, para escolher o estilo antes de gerar (pedido de 01/12/2026).
         Desenha uma vez e guarda: o nome do arquivo muda sozinho quando o desenho do modelo, o exemplo ou a marca mudam."""
-        estilo = cat.obter(estilo_id)
+        estilo = _estilo(estilo_id)
         nome = f"previa-{estilo.id}-{_assinatura(estilo, marca)}.jpg"
         prontas = caminhos_das_paginas(self._pasta / nome, estilo.paginas)
         if all(c.exists() for c in prontas):
@@ -172,7 +177,7 @@ class Estudio:
         async with _PREVIAS:  # o painel pede várias de uma vez; o navegador é pesado
             if not all(c.exists() for c in prontas):
                 fotos = _fotos_da_previa() if estilo.usa_foto else []
-                html = montar_html(estilo.id, estilo.exemplo, marca, fotos[0] if fotos else None, extras=fotos[1:])
+                html = montar_html(estilo, estilo.exemplo, marca, fotos[0] if fotos else None, extras=fotos[1:])
                 prontas = await self._fotografar(estilo, html, nome)
         return self._urls(estilo, prontas)
 
@@ -198,10 +203,15 @@ class Estudio:
         return (await self.desenhar_peca(estilo_id, textos, marca, foto_url, foco))["imagem"]
 
 
-def conferir(estilo_id: str, textos: dict, nicho=None) -> list[dict]:
+def _estilo(estilo) -> "cat.Estilo":
+    """Aceita o estilo pronto (modelo da conta) ou o id de um estilo do código."""
+    return estilo if isinstance(estilo, Estilo) else cat.obter(estilo)
+
+
+def conferir(estilo_id, textos: dict, nicho=None) -> list[dict]:
     """Avisos da peça: limites de texto do estilo e as regras do nicho do cliente (OAB na advocacia) em tudo que
     vai ao ar."""
-    avisos = [{"nivel": "atencao", "motivo": m} for m in cat.conferir_textos(cat.obter(estilo_id), textos)]
+    avisos = [{"nivel": "atencao", "motivo": m} for m in cat.conferir_textos(_estilo(estilo_id), textos)]
     tudo = "\n".join(str(v) for k, v in textos.items() if k not in ("busca_foto", "alt"))
     for p in (nicho or JURIDICO).verificar(tudo):
         avisos.append({"nivel": p["nivel"], "motivo": f'{p["motivo"]} Trecho: "{p["trecho"]}".'})

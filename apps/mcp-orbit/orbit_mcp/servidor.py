@@ -5,6 +5,7 @@ Orbit com o login da pessoa. Não usa IA paga: quem escreve é o Claude da assin
 """
 import io
 import json
+from pathlib import Path
 import logging
 
 from mcp.server.mcpserver import Image, MCPServer
@@ -20,6 +21,8 @@ orbit_ver_marca diz qual é o cliente e o ramo dele (advocacia, estética, softw
 Marca do cliente: orbit_ver_marca mostra o que já está no Orbit; orbit_salvar_marca grava voz, identidade visual,
 chamadas, regras e canais a partir do caderno de marca do projeto (só dados confirmados; nada inventado);
 orbit_enviar_imagem sobe logotipo ou retrato e devolve o endereço para pôr na identidade visual.
+Modelos de arte: cada conta tem os seus (orbit_guia lista em "estilos"); orbit_salvar_modelo cria um a partir do
+design system do projeto do cliente e devolve a prévia; nunca copie modelo de outra conta.
 
 Fluxo de uma peça para o Instagram:
 1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
@@ -284,6 +287,41 @@ async def orbit_enviar_imagem(caminho: str) -> str:
     público, para usar em orbit_salvar_marca (ex.: identidade_visual.marca.logo)."""
     try:
         return json.dumps(await cliente().enviar_imagem(caminho), ensure_ascii=False)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_salvar_modelo(estilo_id: str, definicao: dict, html_arquivo: str) -> list:
+    """Cria ou troca um MODELO DE ARTE desta conta (fica só nela; nada vai para o código do Orbit) e devolve a prévia.
+    - estilo_id: letras minúsculas, números, - ou _ (ex.: "frase-lotus").
+    - definicao: {"nome", "descricao", "familia", "tema": "claro"|"escuro", "formato": "feed45" (1080×1350) |
+      "feed" (1080×1440) | "vertical" (1080×1920), "paginas" (1; carrossel 2 a 10), "tipo_peca": estatico|frase|
+      pergunta|carrossel|stories|capa_reels, "usa_foto", "foto_dica", "campos": [{"nome", "rotulo", "limite",
+      "dica", "obrigatorio"}], "exemplo": {campo: texto}}.
+    - html_arquivo: caminho de um .html neste computador com o modelo Jinja. Variáveis: W, H, N (páginas), t
+      (textos: `{{ t.titulo|enfase }}` põe *trecho* em itálico), marca (nome, registro, area, logo, retrato), foto,
+      extras (fotos do miolo), foco. Carrossel: as N páginas lado a lado numa faixa de W×N. Fontes: o próprio
+      modelo carrega (ex.: <link> do Google Fonts). Sem acabamento dourado: o desenho é todo do modelo.
+    Mostre a prévia à usuária antes de usar o modelo em peças."""
+    try:
+        html = Path(html_arquivo).expanduser().read_text(encoding="utf-8")
+        resumo = await cliente().salvar_modelo(estilo_id, definicao, html)
+        previa = await cliente().previa(estilo_id)
+        urls = previa.get("imagens") or [previa["imagem"]]
+        imagens = [await cliente().baixar(u) for u in urls]
+        return [json.dumps({"modelo": resumo["id"], "nome": resumo["nome"], "previa": urls}, ensure_ascii=False),
+                _prancha(imagens) if len(imagens) > 1 else _jpg(imagens[0])]
+    except Exception as e:
+        return [_erro(e)]
+
+
+@orbit.tool(structured_output=False)
+async def orbit_apagar_modelo(estilo_id: str) -> str:
+    """Apaga um modelo de arte desta conta (as peças já feitas com ele continuam)."""
+    try:
+        await cliente().apagar_modelo(estilo_id)
+        return f"Modelo {estilo_id} apagado desta conta."
     except Exception as e:
         return _erro(e)
 

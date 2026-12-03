@@ -21,6 +21,7 @@ from app.models import (  # noqa: F401
     tenant,
     user,
     uso,
+    estilo_conta,
 )
 
 config = context.config

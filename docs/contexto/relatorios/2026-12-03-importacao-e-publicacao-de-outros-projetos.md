@@ -11,8 +11,12 @@ Levar para o Orbit o material já produzido no projeto de um cliente e passar a 
   local do post por cliente (`canais.instagram_location_id`); importação respeita `canais.publicacao_pelo_orbit`
   (só o futuro e automático fica "pronto"; o que o Orbit publicou nunca volta para a fila).
 
+- Modelos de arte da conta: tabela `estilos_conta`, desenho em caixa de areia, formato 4:5, rotas
+  `/criacao/modelos/{id}` e ferramentas do MCP `orbit_salvar_modelo`/`orbit_apagar_modelo`.
+
 ## Verificado
-- `pytest`: 475 passando (`tests/test_importacao.py`: stories "prontos" da Letícia continuam à mão, cliente de outro
+- `pytest`: 479 passando na API e 11 no MCP (`tests/test_estilos_conta.py`: cada conta vê só os próprios
+  modelos; 4:5 sem acabamento da advocacia; caixa de areia barra acesso ao servidor). Antes: 475 passando (`tests/test_importacao.py`: stories "prontos" da Letícia continuam à mão, cliente de outro
   ramo não sai com o local da Letícia). Conta da Letícia sem mudança em produção.
 
 ## Decisões

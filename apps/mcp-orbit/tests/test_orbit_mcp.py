@@ -141,7 +141,7 @@ async def test_ferramentas_registradas():
     nomes = {t.name for t in await servidor.orbit.list_tools()}
     assert nomes == {"orbit_guia", "orbit_pesquisar", "orbit_buscar_fotos", "orbit_criar_peca", "orbit_ajustar_peca",
                      "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca", "orbit_ver_marca",
-                     "orbit_salvar_marca", "orbit_enviar_imagem"}
+                     "orbit_salvar_marca", "orbit_enviar_imagem", "orbit_salvar_modelo", "orbit_apagar_modelo"}
 
 
 def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
