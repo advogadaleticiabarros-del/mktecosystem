@@ -216,7 +216,8 @@ async def apurar(
         await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == tenant_id))
     ).scalar_one_or_none()
     tenant = (await db.execute(select(Tenant).where(Tenant.id == tenant_id))).scalar_one_or_none()
-    redacao = nicho_do_cliente(tenant.nicho if tenant else None).redacao
+    redacao = nicho_do_cliente(tenant.nicho if tenant else None, config.regras_compliance if config else None,
+                               config.voz if config else None, tenant.nome if tenant else "").redacao
     areas = list(config.voz.get("areas", [])) if config else []
     dias = 30 if foco else 7
 

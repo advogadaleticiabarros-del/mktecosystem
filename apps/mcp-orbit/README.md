@@ -27,7 +27,7 @@ cd <pasta do projeto do cliente>
 claude mcp add orbit --scope local -e ORBIT_CREDENCIAIS=%USERPROFILE%\.orbit\<cliente>.env -- python -m orbit_mcp.servidor
 ```
 
-Arquivos de login em `%USERPROFILE%\.orbit\` (fora do git): `leticia.env`, `rafa.env`, `prosystem.env`.
+Arquivos de login em `%USERPROFILE%\.orbit\` (fora do git): um por cliente (ex.: `leticia.env`).
 
 ## Instalar (uma vez por computador)
 

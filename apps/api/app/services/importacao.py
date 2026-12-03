@@ -1,5 +1,4 @@
-"""Importação de peças feitas fora do Orbit (pedido da Jessica, 03/12/2026: "lance o que já temos da Rafa lá dentro
-do Orbit"). Serve para qualquer cliente que chega com material pronto do próprio projeto.
+"""Importação de peças feitas fora do Orbit (03/12/2026). Serve para qualquer cliente que chega com material pronto do próprio projeto.
 
 Interface:
     r = await importar_peca(db, tenant_id, dados)   # dados: PecaImportada (abaixo); r = {"id", "acao": "criada"|"atualizada"}
@@ -52,7 +51,7 @@ class PecaImportada(BaseModel):
     link_publicado: str | None = None
     media_id: str | None = None
     publicacao_manual: bool = False  # a Jessica publica à mão (figurinha, enquete, música)
-    de: str = Field(default="", max_length=200)  # de onde veio (ex.: "projeto da Rafa, EDITORIAL/calendario.json")
+    de: str = Field(default="", max_length=200)  # de onde veio (ex.: "projeto do cliente, arquivo de origem")
 
 
 class ImportacaoInvalida(ValueError):

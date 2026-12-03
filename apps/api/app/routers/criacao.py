@@ -83,7 +83,8 @@ async def _config(db: AsyncSession, tenant_id: uuid.UUID) -> tuple[Tenant | None
 
 def nicho_de(tenant: Tenant | None, cfg: TenantConfig | None):
     """Regras, pesquisa e conferência do ramo do cliente (app/nicho.py)."""
-    return nicho_do_cliente(tenant.nicho if tenant else None, cfg.regras_compliance if cfg else None)
+    return nicho_do_cliente(tenant.nicho if tenant else None, cfg.regras_compliance if cfg else None,
+                            cfg.voz if cfg else None, tenant.nome if tenant else "")
 
 
 def area_padrao(tenant: Tenant | None) -> str:

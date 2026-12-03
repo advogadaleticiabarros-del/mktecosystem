@@ -61,7 +61,7 @@ async def _agendamentos_prontos(db: AsyncSession) -> list[tuple[ScheduledPost, C
 
 
 def _story_automatico(agendamento: ScheduledPost, piece: ContentPiece, canais: dict) -> bool:
-    """Stories só saem sozinhos para o cliente que pediu (`canais.stories_automaticos`, hoje só a Rafa, 03/12/2026)
+    """Stories só saem sozinhos para o cliente que pediu (`canais.stories_automaticos`, ligado por cliente)
     e com arte pronta importada. Para os outros, story "pronto" continua sendo postado à mão (figurinhas)."""
     return (agendamento.formato == "story" and piece.tipo == "stories" and bool(canais.get("stories_automaticos"))
             and bool((piece.corpo or {}).get("importado")))

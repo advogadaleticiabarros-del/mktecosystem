@@ -1769,48 +1769,24 @@ cada vez**.
   pedido fica em `corpo.ajustes`. Peças de fora da Criação seguem com o pedido escrito. Relatório:
   `docs/contexto/relatorios/2026-12-02-reprovar-e-ajuste-na-criacao.md`.
 
-## Orbit com outros clientes: Rafaela Diniz e ProSystem (02/12/2026, em andamento)
-Pedido da Jessica: cadastrar **Rafaela Diniz** (esteticista, projeto em
-`Desktop\PROJETOS\RAFA DINIZ - ESTETICA`) e **ProSystem Sistemas** (ERP para farmácias e padarias,
-projeto em `Documents\mkt reuniao 1`), "cada um com seu estilo, cada um com seus motores
-de produção" e "são nichos diferentes, se atente a isso". Decisões dela: o **Orbit assume a publicação** das duas
-(desligar o `EDITORIAL/publicador.py` da Rafa e o `instagram/publicar.mjs` da ProSystem só quando o Orbit delas
-estiver aprovado, para não postar em dobro); ela troca de cliente por um **seletor no menu** (papel de administradora);
-os e-mails que ela mandou são os logins de cliente, e o login dela de administradora usa outro e-mail (falta ela dizer qual).
-- **Fase 1, feita (não publicada na VPS):** `app/nicho.py` concentra o que muda por ramo (`juridico`, `estetica`,
-  `software`; escolhido por `Tenant.nicho`): regras do prompt, frases vazias típicas, pesquisadora, buscas e sites
-  oficiais da pesquisa, conferência que bloqueia a aprovação (OAB, Lei 13.643/2018 da estética, "nunca 24 horas" da
-  ProSystem) e a redação do Jornalista (quem é, público, áreas, buscas). `TenantConfig.regras_compliance`
-  (`frases_proibidas` bloqueiam, `termos_atencao` avisam) soma regras do cliente. Criação (pesquisa, escrita,
-  reescrita, conferência, `/criacao/guia` do MCP) e Jornalista usam o nicho; a Letícia segue idêntica (testes em
-  `tests/test_nicho.py`). Ramo desconhecido cai no jurídico.
-- **Fase 2, no ar na VPS desde 02/12/2026 (`852d01b`), cadastro rodado e conferido em produção:** `User.role = "admin"`
-  escolhe o cliente pelo cabeçalho `X-Cliente` (`core/deps.py`; o usuário sai da sessão e a troca nunca é gravada;
-  cliente comum recebe 403); `GET /auth/eu` devolve o cliente em uso e a lista para a administradora; painel com
-  `SeletorCliente` no menu (`components/seletor-cliente.tsx`, guarda em `localStorage["orbit-cliente"]`; `lib/api.ts`
-  e `lib/midia.ts` mandam o cabeçalho). Cadastro: `python -m app.seed.seed_clientes` (idempotente; e-mails e senhas
-  pelas variáveis `ORBIT_ADMIN_*`, `RAFA_*`, `PROSYSTEM_*`; clientes entram com `ativo=False`; a administradora fica no
-  tenant da Letícia). Senhas geradas só no computador da Jessica (`C:\Users\prosy\ORBIT-SENHAS-CLIENTES.txt`).
-- **Fases seguintes:** (2b, feito) clientes cadastrados **desativados** (`ativo=False`, senão os robôs do agendador
-  rodam para eles) + papel de administradora com seletor de cliente; (3) estilos próprios na Criação (o catálogo hoje
-  é global e todo da Letícia; Rafa: Lótus, vinho/dourado, 1080×1350; ProSystem: Montserrat 300/800, losangos,
-  azul farmácia × laranja padaria); (4) ligar robôs e publicação e desligar os publicadores antigos.
-- **Painel da administradora (02/12/2026, pedido "administrar todos os usuários, medir volume de trabalho mensal,
-  horas gastas"):** tela `/administracao` (item "Clientes e usuários" no menu, só para `role="admin"`), rotas em
-  `app/routers/admin.py` (cliente novo entra vazio e desligado; ligar/desligar com aviso dos robôs; usuário novo, papel,
-  senha nova gerada e mostrada uma vez só; horas lançadas à mão). Números do mês em `app/services/painel_admin.py`
-  (pautas, peças por tipo, publicações por canal, e-mails, horas; mês no horário de Brasília). Tempo de uso:
-  `app/services/uso.py` grava uma `Atividade` por pessoa, cliente e janela de 5 min a cada pedido autenticado
-  (`core/deps.py`), canal "claude" quando o User-Agent é `orbit-mcp` (o MCP manda) ou httpx, senão "painel"; as rotas
-  `/admin` não contam. Trabalho fora do Orbit: tabela `horas_lancadas`. Migração `c7e9a1b3d5f7`. No ar na VPS desde
-  02/12/2026 (`c5cb380`).
-- **Clientes vindos de outro projeto (03/12/2026):** `POST /producao/importar` (`services/importacao.py`) recebe peças
-  prontas (idempotente por `origem_id`). Com `canais.publicacao_pelo_orbit` o que é futuro e automático fica "pronto";
-  manual e passado ficam "planejado"; o que o Orbit publicou nunca volta para a fila. O publicador posta a arte
-  importada como está (nada é redesenhado), stories só com `canais.stories_automaticos` (os "prontos" da Letícia
-  seguem à mão) e o local do post vem de `canais.instagram_location_id` (o global do servidor só vale para a
-  advocacia). **Rafaela Diniz publicada pelo Orbit desde 03/12/2026:** o projeto dela manda tudo com
-  `EDITORIAL/enviar_para_orbit.py` (no repositório da Rafa) e o publicador antigo de lá está desligado.
-- **Ainda jurídico no código (não entra na produção das novas):** `/content/gerar` (artigo de blog, carrossel antigo),
-  e-mails/newsletter (`email_campaigns.py`, só gera com artigo aprovado), Google (presença), LinkedIn, blog no site da
-  Letícia, datas editoriais. Revisar antes de ligar esses canais para outro cliente.
+## Orbit multicliente (desde 02/12/2026)
+Regra da Jessica: **cada cliente é uma conta separada e nada se mistura** (dados, marca, estilos, logins, documentos).
+Este repositório é o produto Orbit e o projeto da Dra. Letícia: **nada específico de outro cliente fica aqui**. O que
+é de cada cliente fica no projeto dele e na conta dele no Orbit, e o trabalho de um cliente é feito no projeto do
+Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCIAIS`).
+- **Ramo:** `app/nicho.py` concentra o que muda por ramo (`juridico`, `estetica`, `software`; `Tenant.nicho`):
+  regras do prompt, pesquisa, conferência que bloqueia a aprovação e redação do Jornalista. Regras de um cliente vão em
+  `TenantConfig.regras_compliance` dele (`frases_proibidas`, `termos_atencao`). Ramo desconhecido cai no jurídico.
+- **Administradora:** `User.role = "admin"` escolhe o cliente pelo cabeçalho `X-Cliente` (`core/deps.py`; a troca vale
+  só no pedido e nunca é gravada; cliente comum recebe 403). Seletor no menu (`components/seletor-cliente.tsx`).
+  Painel `/administracao` (`app/routers/admin.py`, `app/services/painel_admin.py`): clientes (novo entra vazio e
+  desligado), usuários e senhas geradas, volume do mês e horas (`app/services/uso.py`: janelas de 5 min por pessoa e
+  cliente; canal "claude" pelo User-Agent `orbit-mcp`; `horas_lancadas` para trabalho fora do Orbit).
+- **Marca do cliente:** `GET`/`PUT /marca`, gravada pelo projeto do próprio cliente (MCP `orbit_salvar_marca`).
+- **Cliente vindo de outro projeto:** `POST /producao/importar` (`services/importacao.py`), idempotente por
+  `origem_id`. Com `canais.publicacao_pelo_orbit`, o futuro e automático fica "pronto"; manual e passado ficam fora
+  da fila; o que o Orbit publicou nunca volta. O publicador posta a arte importada como está, stories só com
+  `canais.stories_automaticos` (os "prontos" da Letícia seguem à mão) e o local vem de `canais.instagram_location_id`
+  (o global do servidor é o endereço da Letícia e só vale para a advocacia).
+- **Ainda jurídico no código:** `/content/gerar`, e-mails/newsletter, Google (presença), LinkedIn, blog e datas
+  editoriais. Revisar antes de ligar esses canais para cliente de outro ramo.

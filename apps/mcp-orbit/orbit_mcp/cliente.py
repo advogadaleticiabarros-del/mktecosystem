@@ -5,7 +5,7 @@ Interface: `OrbitCliente(base_url, email, senha, token)` com um método por aç�
 (`marca`, `salvar_marca`, `enviar_imagem`).
 
 Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
-`ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/rafa.env).
+`ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/<cliente>.env).
 O transporte HTTP entra pelo construtor para testar sem rede.
 """
 import os

@@ -38,9 +38,21 @@ def test_estetica_bloqueia_injetavel_e_promessa_mas_aceita_preco():
     assert JURIDICO.verificar("Consulta por R$ 90")
 
 
-def test_software_bloqueia_24_horas_e_nao_usa_regra_da_oab():
-    assert "7h às 22h" in _motivos(SOFTWARE.verificar("Suporte 24 horas para sua farmácia"))
-    assert not SOFTWARE.verificar("Especialista em gestão de padarias")  # na OAB "especialista" avisa
+def test_regras_proprias_vem_da_conta_do_cliente_e_nao_do_codigo():
+    # o ramo sozinho não sabe nada de um cliente específico
+    assert not SOFTWARE.verificar("Suporte 24 horas para sua empresa")
+    assert not SOFTWARE.verificar("Especialista em gestão")  # na OAB "especialista" avisa
+    nicho = nicho_do_cliente("software", {
+        "verificacao": [{"padrao": r"\b24\s?(h\b|horas)", "motivo": "Suporte das 7h às 22h.", "nivel": "bloqueia"}],
+        "regras_escrita": ["Um segmento por peça."]}, {"redacao": {"publico": "Donos de lojas."}}, "Cliente X")
+    assert "7h às 22h" in _motivos(nicho.verificar("Suporte 24 horas"))
+    assert "- Um segmento por peça." in nicho.regras_escrita
+    assert nicho.redacao.publico == "Donos de lojas." and "Cliente X" in nicho.redacao.quem
+
+
+def test_juridico_nao_muda_com_a_conta():
+    n = nicho_do_cliente("juridico", None, {"areas": ["Outra"]}, "Advogada Letícia Barros")
+    assert n.redacao == JURIDICO.redacao and n.regras_escrita == JURIDICO.regras_escrita
 
 
 def test_frases_proibidas_do_cliente_somam_as_do_ramo():
@@ -63,17 +75,17 @@ async def test_escrita_e_pesquisa_da_estetica_nao_falam_de_advocacia(tmp_path):
 
 
 @pytest.mark.anyio
-async def test_jornalista_da_prosystem_busca_farmacia_e_padaria(db_session):
-    tenant = Tenant(nome="ProSystem Sistemas", slug="prosystem", nicho="software")
+async def test_jornalista_usa_o_que_esta_na_conta_do_cliente(db_session):
+    tenant = Tenant(nome="Empresa de Software", slug="software-x", nicho="software")
     db_session.add(tenant)
     await db_session.flush()
-    db_session.add(TenantConfig(tenant_id=tenant.id, voz={}, identidade_visual={}, ctas={},
-                                regras_compliance={}, canais={}))
+    db_session.add(TenantConfig(tenant_id=tenant.id, identidade_visual={}, ctas={}, regras_compliance={}, canais={},
+                                voz={"areas": ["Varejo"], "redacao": {"consultas_por_area": {"varejo": ["varejo regra nova"]}}}))
     await db_session.commit()
     buscador, redator = NoticiasFalsas([GESTANTE_TST]), RedatorFalso([])
     from datetime import date
     await apurar(db_session, tenant.id, buscador, redator, date(2026, 12, 2))
     consultas = [c for c, _ in buscador.consultas]
-    assert "Anvisa farmácia nova regra" in consultas and "padaria panificação mercado" in consultas
+    assert "varejo regra nova" in consultas
     assert not any("TST" in c or "INSS" in c for c in consultas)
-    assert "ProSystem Sistemas" in redator.prompts[0] and "advogada" not in redator.prompts[0]
+    assert "Empresa de Software" in redator.prompts[0] and "advogada" not in redator.prompts[0]

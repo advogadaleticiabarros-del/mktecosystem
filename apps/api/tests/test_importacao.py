@@ -17,18 +17,18 @@ AGENDADA = {"origem_id": "2026-12-10-1900-080", "tipo": "carrossel", "titulo": "
 
 @pytest.mark.anyio
 async def test_importa_publicada_e_agendada_sem_entregar_ao_publicador(client, db_session):
-    rafa_t, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
-    r = (await client.post("/producao/importar", headers=_h(rafa), json=[PUBLICADA, AGENDADA])).json()
+    outro_t, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    r = (await client.post("/producao/importar", headers=_h(outro), json=[PUBLICADA, AGENDADA])).json()
     assert [x["acao"] for x in r] == ["criada", "criada"]
 
     sps = {sp.titulo: sp for sp in (await db_session.execute(select(ScheduledPost))).scalars().all()}
     assert sps["Pele bonita é pele respeitada"].status == "publicado"
     assert sps["Pele bonita é pele respeitada"].platform_post_id == "179"
     assert sps["Limpeza de pele"].status == "planejado" and sps["Limpeza de pele"].formato == "carrossel"
-    assert all(sp.tenant_id == rafa_t.id for sp in sps.values())
+    assert all(sp.tenant_id == outro_t.id for sp in sps.values())
 
     # de novo, com a agendada já publicada: atualiza, não duplica
-    r2 = (await client.post("/producao/importar", headers=_h(rafa), json=[
+    r2 = (await client.post("/producao/importar", headers=_h(outro), json=[
         PUBLICADA, {**AGENDADA, "situacao": "publicado", "media_id": "180"}])).json()
     assert [x["acao"] for x in r2] == ["atualizada", "atualizada"]
     db_session.expire_all()
@@ -39,11 +39,11 @@ async def test_importa_publicada_e_agendada_sem_entregar_ao_publicador(client, d
 
 @pytest.mark.anyio
 async def test_sem_data_fica_guardada_e_erro_nao_derruba_as_outras(client, db_session):
-    _, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
+    _, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
     sem_data = {**AGENDADA, "origem_id": "reels-x", "tipo": "reels", "situacao": "sem_data", "data": None,
                 "imagens": [], "video": "https://exemplo/v.mp4", "capa": "https://exemplo/c.jpg"}
     ruim = {**AGENDADA, "origem_id": "ruim", "data": None}
-    r = (await client.post("/producao/importar", headers=_h(rafa), json=[sem_data, ruim])).json()
+    r = (await client.post("/producao/importar", headers=_h(outro), json=[sem_data, ruim])).json()
     assert r[0]["acao"] == "criada" and "precisa de data" in r[1]["erro"]
     peca = (await db_session.execute(select(ContentPiece))).scalar_one()
     assert peca.corpo["reserva"] and peca.corpo["video"].endswith("v.mp4") and peca.status == "aprovado"
@@ -63,21 +63,21 @@ from app.services.instagram_publisher import publicar_agendamentos_prontos
 async def _orbit_publica(db, tenant, **canais):
     cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == tenant.id))).scalar_one()
     cfg.canais = {"publicacao_pelo_orbit": True, **canais}
-    db.add(SocialConnection(tenant_id=tenant.id, plataforma="instagram", page_id="1", ig_user_id="ig-rafa",
-                            nome_conta="rafa", access_token_encrypted=encrypt_token("t"), status="ativo"))
+    db.add(SocialConnection(tenant_id=tenant.id, plataforma="instagram", page_id="1", ig_user_id="ig-outro",
+                            nome_conta="outro", access_token_encrypted=encrypt_token("t"), status="ativo"))
     await db.commit()
 
 
 @pytest.mark.anyio
 async def test_com_publicacao_pelo_orbit_so_o_futuro_automatico_fica_pronto(client, db_session):
-    rafa_t, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
-    await _orbit_publica(db_session, rafa_t)
+    outro_t, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    await _orbit_publica(db_session, outro_t)
     amanha = (date.today() + timedelta(days=2)).isoformat()
     ontem = (date.today() - timedelta(days=2)).isoformat()
     pecas = [{**AGENDADA, "origem_id": "futura", "data": amanha},
              {**AGENDADA, "origem_id": "manual", "data": amanha, "publicacao_manual": True},
              {**AGENDADA, "origem_id": "passada", "data": ontem}]
-    await client.post("/producao/importar", headers=_h(rafa), json=pecas)
+    await client.post("/producao/importar", headers=_h(outro), json=pecas)
     status = [sp.status for sp in (await db_session.execute(select(ScheduledPost))).scalars().all()]
     assert sorted(status) == ["planejado", "planejado", "pronto"]
 
@@ -85,23 +85,23 @@ async def test_com_publicacao_pelo_orbit_so_o_futuro_automatico_fica_pronto(clie
     sp = (await db_session.execute(select(ScheduledPost).where(ScheduledPost.status == "pronto"))).scalar_one()
     sp.status = "publicado"
     await db_session.commit()
-    await client.post("/producao/importar", headers=_h(rafa), json=pecas)
+    await client.post("/producao/importar", headers=_h(outro), json=pecas)
     db_session.expire_all()
     assert (await db_session.execute(select(ScheduledPost).where(ScheduledPost.status == "pronto"))).first() is None
 
 
 @pytest.mark.anyio
 async def test_publicador_posta_arte_importada_e_stories_so_de_quem_pediu(client, db_session, tmp_path):
-    rafa_t, rafa = await _cliente(db_session, "Rafaela Diniz", "rafaela-diniz", "estetica", "rafa@example.com")
+    outro_t, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
     leticia_t, leticia = await _cliente(db_session, "Letícia", "leticia-barros", "juridico", "l@example.com")
-    await _orbit_publica(db_session, rafa_t, stories_automaticos=True)
+    await _orbit_publica(db_session, outro_t, stories_automaticos=True)
     await _orbit_publica(db_session, leticia_t)
     hoje = date.today().isoformat()
     frase = {**PUBLICADA, "origem_id": "frase", "situacao": "agendado", "data": hoje, "hora": "00:00",
              "imagens": ["https://x/frase.jpg"], "primeiro_comentario": "📚 Fonte"}
     story = {**PUBLICADA, "origem_id": "story", "tipo": "stories", "situacao": "agendado", "data": hoje,
              "hora": "00:00", "imagens": ["https://x/s1.jpg", "https://x/s2.jpg"]}
-    for h in (_h(rafa), _h(leticia)):
+    for h in (_h(outro), _h(leticia)):
         await client.post("/producao/importar", headers=h, json=[frase, story])
     # importadas com hora já passada ficam planejadas; o publicador só pega "pronto": simula que entraram a tempo
     for sp in (await db_session.execute(select(ScheduledPost))).scalars().all():
@@ -115,10 +115,10 @@ async def test_publicador_posta_arte_importada_e_stories_so_de_quem_pediu(client
         api.publicar_imagem_unica = AsyncMock(return_value="p1")
         api.publicar_story = AsyncMock(side_effect=["s1", "s2"])
         api.comentar = AsyncMock()
-        assert await publicar_agendamentos_prontos(db_session) == 3  # 2 frases + 1 sequência de stories (só da Rafa)
+        assert await publicar_agendamentos_prontos(db_session) == 3  # 2 frases + 1 sequência de stories (só do outro cliente)
 
     locais = sorted(str(c.kwargs["location_id"]) for c in api.publicar_imagem_unica.await_args_list)
-    assert locais == ["None", "local-do-escritorio"]  # a Rafa não sai com o endereço da Letícia
+    assert locais == ["None", "local-do-escritorio"]  # o outro cliente não sai com o endereço da Letícia
     assert [c.args[1] for c in api.publicar_story.await_args_list] == ["https://x/s1.jpg", "https://x/s2.jpg"]
     assert api.publicar_imagem_unica.await_args_list[0].args[1] == "https://x/frase.jpg"
     story_leticia = (await db_session.execute(select(ScheduledPost).where(

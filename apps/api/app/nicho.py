@@ -1,6 +1,6 @@
 """Nicho do cliente: tudo o que muda de um ramo para outro, num lugar só.
 
-O Orbit atende clientes de ramos diferentes (advocacia, estética, software para farmácias e padarias). Quem
+O Orbit atende clientes de ramos diferentes (advocacia, estética, software para empresas). Quem
 escreve, quais regras valem, onde pesquisar e o que bloqueia a aprovação dependem do ramo. Os módulos de
 produção (Criação, pesquisa, Jornalista) perguntam aqui em vez de ter um ramo escrito dentro deles.
 
@@ -11,11 +11,13 @@ Interface:
     nicho.verificar(texto)            # avisos {"trecho", "motivo", "nivel"}; "bloqueia" impede aprovar
     nicho.redacao                     # o que o Jornalista precisa (quem é, público, áreas, buscas)
 
-Ramo novo = um `Nicho` novo em `NICHOS`. Regras a mais de um cliente vêm de `TenantConfig.regras_compliance`
-(`frases_proibidas` bloqueiam; `termos_atencao` só avisam), sem mexer no código.
+Ramo novo = um `Nicho` novo em `NICHOS`, só com o que vale para qualquer cliente do ramo. **Nada de um cliente
+específico entra aqui** (regra da Jessica, 03/12/2026: nada se mistura): nome, cidade, público, áreas, provas e
+regras próprias ficam na conta do cliente (`TenantConfig.regras_compliance` e `voz["redacao"]`, ver
+`nicho_do_cliente`), gravadas pelo projeto dele.
 """
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.services.conformidade_oab import REGRAS as REGRAS_OAB, REGRAS_SIGILO
 
@@ -117,9 +119,9 @@ REGRAS (inegociáveis):
     ),
 )
 
-# ---------------------------------------------------------------- estética (Rafaela Diniz)
-# Lei 13.643/2018 (profissão de esteticista); alerta regulatório do projeto da Rafa: nada de procedimento injetável
-# sem confirmação, nunca resultado garantido, esteticista não diagnostica nem trata doença.
+# ---------------------------------------------------------------- estética (qualquer esteticista)
+# Lei 13.643/2018 (profissão de esteticista): nada de procedimento injetável, nunca resultado garantido, esteticista
+# não diagnostica nem trata doença. O que é de um estúdio (nome, cidade, público, regras próprias) fica na conta dele.
 
 ESTETICA = Nicho(
     id="estetica",
@@ -133,7 +135,7 @@ REGRAS (inegociáveis):
 - Antes e depois, nome ou foto de cliente: nunca. Nada de comparação com outros estúdios.
 - Dado técnico (ativo, porcentagem, tempo de recuperação) só se estiver na pesquisa; na dúvida, deixe de fora.
 - Instagram: no máximo 5 hashtags, todas no fim da legenda. Nada de travessão dramático (—).
-- Português do Brasil, segunda pessoa (você), acolhedora na forma e técnica no conteúdo, delicada e elegante.
+- Português do Brasil, segunda pessoa (você), acolhedora na forma e técnica no conteúdo.
 """,
     proibido_generico='"cuide da sua pele", "você merece", "autoestima lá em cima", "agende já sua avaliação"',
     pesquisadora="a pesquisadora de estética e cuidados com a pele",
@@ -149,7 +151,6 @@ REGRAS (inegociáveis):
          "Esteticista não diagnostica nem trata doença.", "atencao"),
         (r"\bantes e depois\b", "Antes e depois só com autorização escrita da cliente.", "atencao"),
         (r"\bmelhor(es)? (est[ée]tica|esteticista|cl[íi]nica|est[úu]dio) d", "Sem comparação com outros estúdios.", "bloqueia"),
-        (r"\bcarboxiterapia\b", "Carboxiterapia: o TRF-1 a citou como procedimento invasivo; confirme com a Jessica.", "atencao"),
     ),
     sites_oficiais=("gov.br", "anvisa.gov.br", "planalto.gov.br", "sbd.org.br"),
     consulta_oficial="Anvisa OR lei OR regra",
@@ -160,9 +161,8 @@ REGRAS (inegociáveis):
                      "lei": "Anvisa OR conselho OR projeto de lei esteticista"},
     rotulo_fonte="📚 Fonte: ",
     redacao=Redacao(
-        quem="a jornalista da redação de Rafaela Diniz, esteticista em Vitória/ES (manchas, melasma, renovação da "
-             "pele e cuidados corporais)",
-        publico="O público são mulheres de 25 a 55 anos da Grande Vitória que cuidam da pele e do corpo.",
+        quem="a jornalista da redação de {cliente}, esteticista",
+        publico="O público são mulheres adultas que cuidam da pele e do corpo.",
         areas_padrao=("Pele", "Corpo", "Bem-estar", "Profissão e lei"),
         instrucao_area="exatamente uma destas: Pele, Corpo, Bem-estar ou Profissão e lei (Anvisa, regras da "
                        "profissão, vigilância sanitária)",
@@ -175,74 +175,73 @@ REGRAS (inegociáveis):
             "bem": ("autocuidado bem-estar pesquisa mulheres", "sono estresse pele estudo"),
             "lei": ("Anvisa estética procedimento", "esteticista lei profissão", "vigilância sanitária estética"),
         },
-        consultas_locais=("estética Vitória Espírito Santo", "calor verão Espírito Santo pele"),
+        consultas_locais=(),
         consultas_foco=("estudo pele", "cuidados recomendação"),
         quem_pede="a esteticista",
     ),
 )
 
-# ---------------------------------------------------------------- software B2B (ProSystem Sistemas)
-# Caderno de marca da ProSystem (blogmkt/docs/design/caderno-de-marca): fala com o dono do negócio sobre o dinheiro
-# dele; só provas confirmadas; nunca "24 horas"; farmácia e padaria nunca na mesma peça.
+# ---------------------------------------------------------------- software para empresas (qualquer fornecedor)
+# Fala com o dono do negócio sobre o dinheiro dele, sem autoelogio sem prova. Segmentos atendidos, provas
+# confirmadas e regras próprias de um fornecedor ficam na conta dele.
 
 SOFTWARE = Nicho(
     id="software",
     regras_escrita="""\
 REGRAS (inegociáveis):
-- Fale com o dono do negócio sobre o dinheiro dele: frases curtas, "você", termos do dia a dia do setor
-  (lote, validade, giro, ruptura, ficha técnica, fornada, SNGPC).
-- Um segmento por peça: farmácia (drogaria, manipulação) OU padaria. Nunca misture os dois.
-- Só provas confirmadas: "+600 clientes", "+16 anos de experiência" e suporte humanizado das 7h às 22h, inclusive
-  sábado e domingo. Nunca "24 horas". Não invente número, cliente ou depoimento.
-- Regra fiscal ou sanitária (Anvisa, SNGPC, reforma tributária) só se estiver na pesquisa; diga para confirmar com
-  o contador quando depender do regime (Simples etc.).
-- Sem emoji na arte. Assine "ProSystem Sistemas" quando houver assinatura.
+- Fale com o dono do negócio sobre o dinheiro dele: frases curtas, "você", termos do dia a dia do setor dele.
+- Só provas confirmadas pelo cliente: não invente número, cliente, prazo ou depoimento.
+- Regra fiscal ou sanitária só se estiver na pesquisa; diga para confirmar com o contador quando depender do regime
+  (Simples etc.).
 - Instagram: no máximo 5 hashtags, todas no fim da legenda. Nada de travessão dramático (—).
 - Português do Brasil, segunda pessoa (você).
 """,
     proibido_generico='"a tecnologia é sua aliada", "leve seu negócio ao próximo nível", "solução completa"',
-    pesquisadora="a pesquisadora de gestão para farmácias e padarias",
+    pesquisadora="a pesquisadora de gestão para pequenas e médias empresas",
     regras_verificacao=(
-        (r"\b24\s?(h\b|horas)|\b24/7\b", "Nunca \"24 horas\": o suporte é das 7h às 22h, todos os dias.", "bloqueia"),
         (r"\bgarant(o|imos|ido|ida)\b|\b100\s?%", "Sem promessa de resultado.", "atencao"),
         (r"\b(n[ºo°]\.?\s?1|n[úu]mero 1|l[íi]der)\b|\bmelhor sistema\b", "Sem autoelogio sem prova.", "bloqueia"),
-        (r"\+\s?\d+\s?(mil\s)?clientes", "Número de clientes: só \"+600 clientes\" está confirmado.", "atencao"),
     ),
-    sites_oficiais=("gov.br", "anvisa.gov.br", "receita.economia.gov.br", "planalto.gov.br"),
-    consulta_oficial="Anvisa OR Receita OR lei regra",
+    sites_oficiais=("gov.br", "receita.economia.gov.br", "planalto.gov.br"),
+    consulta_oficial="Receita OR lei regra",
     consulta_publico="dono como fazer controle custo erro comum",
     consulta_padrao="mercado varejo notícia",
-    termo_tribunais={"farm": "varejo farmacêutico Abrafarma OR ICTQ OR SNGPC",
-                     "padar": "panificação ABIP OR mercado padarias",
-                     "gest": "gestão pequena empresa varejo", "impost": "reforma tributária varejo"},
+    termo_tribunais={"gest": "gestão pequena empresa varejo", "impost": "reforma tributária varejo"},
     rotulo_fonte="📚 Fonte: ",
     redacao=Redacao(
-        quem="a jornalista da redação da ProSystem Sistemas, que faz sistema de gestão (ERP) para farmácias, "
-             "drogarias e padarias",
-        publico="O público são donos e gerentes de farmácias, drogarias e padarias, em especial pequenas e médias.",
-        areas_padrao=("Farmácia", "Padaria", "Gestão e impostos"),
-        instrucao_area="exatamente uma destas: Farmácia, Padaria ou Gestão e impostos (regra que vale para os dois "
-                       "segmentos, como reforma tributária, Pix, NFC-e)",
+        quem="a jornalista da redação de {cliente}, que faz sistema de gestão para empresas",
+        publico="O público são donos e gerentes de pequenas e médias empresas.",
+        areas_padrao=("Mercado", "Gestão e impostos"),
+        instrucao_area="exatamente uma destas: Mercado ou Gestão e impostos",
         criterio="mexe no dinheiro, no estoque, na fiscalização ou na rotina do dono do negócio, é novo e tem prazo "
-                 "ou número. Varie as áreas. Descarte política partidária e notícia de grande rede sem efeito no "
-                 "pequeno.",
-        relevancia="quanto interessa a um dono de farmácia ou padaria que pode precisar de sistema de gestão",
+                 "ou número. Varie as áreas. Descarte política partidária e notícia de grande empresa sem efeito "
+                 "no pequeno.",
+        relevancia="quanto interessa a um dono de negócio que pode precisar de sistema de gestão",
         consultas_por_area={
-            "farm": ("Anvisa farmácia nova regra", "SNGPC mudança", "varejo farmacêutico notícia"),
-            "padar": ("padaria panificação mercado", "ABIP panificação notícia", "padaria custo trigo preço"),
             "gest": ("reforma tributária varejo 2027", "NFC-e mudança regra", "pequeno varejo gestão estoque"),
+            "merc": ("pequeno varejo mercado notícia", "pequenas empresas pesquisa"),
         },
-        consultas_locais=("farmácias Espírito Santo notícia", "padarias Espírito Santo notícia"),
+        consultas_locais=(),
         consultas_foco=("regra nova", "mercado notícia"),
-        quem_pede="a equipe da ProSystem",
+        quem_pede="a equipe do cliente",
     ),
 )
 
 NICHOS: dict[str, Nicho] = {n.id: n for n in (JURIDICO, ESTETICA, SOFTWARE)}
 
+# Campos da redação que a conta do cliente pode trocar (TenantConfig.voz["redacao"]).
+_REDACAO_DO_CLIENTE = ("quem", "publico", "areas_padrao", "instrucao_area", "criterio", "relevancia",
+                       "consultas_por_area", "consultas_locais", "consultas_foco", "quem_pede")
 
-def nicho_do_cliente(nicho: str | None, regras_compliance: dict | None = None) -> "NichoDoCliente":
-    """O nicho do cliente com as regras próprias dele somadas. Ramo desconhecido cai no jurídico (o padrão antigo)."""
+
+def nicho_do_cliente(nicho: str | None, regras_compliance: dict | None = None, voz: dict | None = None,
+                     cliente: str = "") -> "NichoDoCliente":
+    """O ramo do cliente com o que é só dele somado, tirado da conta dele (nunca escrito no código):
+    - `regras_compliance`: `frases_proibidas` (bloqueiam), `termos_atencao` (avisam), `regras_escrita` (linhas a
+      mais no prompt) e `verificacao` ([{"padrao", "motivo", "nivel"}], expressões próprias);
+    - `voz["redacao"]`: quem é, público, áreas e buscas do Jornalista; `voz["areas"]` vale como áreas;
+    - `cliente`: o nome que entra no lugar de {cliente}.
+    Ramo desconhecido cai no jurídico (o padrão antigo)."""
     base = NICHOS.get((nicho or "").strip().lower(), JURIDICO)
     regras = regras_compliance or {}
     extras: list[Regra] = []
@@ -250,14 +249,37 @@ def nicho_do_cliente(nicho: str | None, regras_compliance: dict | None = None) -
         extras.append((re.escape(frase), f"Frase proibida para este cliente: \"{frase}\".", "bloqueia"))
     for termo in regras.get("termos_atencao") or []:
         extras.append((re.escape(termo), f"Confira o uso de \"{termo}\" com a Jessica.", "atencao"))
-    return NichoDoCliente(base, tuple(extras))
+    for r in regras.get("verificacao") or []:
+        if isinstance(r, dict) and r.get("padrao"):
+            extras.append((str(r["padrao"]), str(r.get("motivo") or "Regra do cliente."), r.get("nivel") or "atencao"))
+
+    escrita = base.regras_escrita
+    linhas = [str(l).strip() for l in regras.get("regras_escrita") or [] if str(l).strip()]
+    if linhas:
+        escrita = escrita.rstrip("\n") + "\n" + "\n".join(f"- {l.lstrip('- ')}" for l in linhas) + "\n"
+
+    voz = voz or {}
+    proprio = {k: v for k, v in (voz.get("redacao") or {}).items() if k in _REDACAO_DO_CLIENTE and v}
+    if voz.get("areas") and "areas_padrao" not in proprio and base.id != "juridico":
+        proprio["areas_padrao"] = voz["areas"]
+    for k in ("areas_padrao", "consultas_locais", "consultas_foco"):
+        if k in proprio:
+            proprio[k] = tuple(proprio[k])
+    if "consultas_por_area" in proprio:
+        proprio["consultas_por_area"] = {str(k): tuple(v) for k, v in proprio["consultas_por_area"].items()}
+    redacao = replace(base.redacao, **proprio)
+    if "{cliente}" in redacao.quem:
+        redacao = replace(redacao, quem=redacao.quem.replace("{cliente}", cliente or "um cliente"))
+    return NichoDoCliente(base, tuple(extras), escrita, redacao)
 
 
 @dataclass(frozen=True)
 class NichoDoCliente:
-    """`Nicho` + as regras do cliente. Tem a mesma interface do `Nicho`."""
+    """`Nicho` + o que é só do cliente. Tem a mesma interface do `Nicho`."""
     base: Nicho
     extras: tuple[Regra, ...] = ()
+    regras_escrita: str = ""
+    redacao: Redacao | None = None
 
     def __getattr__(self, nome):
         return getattr(self.base, nome)

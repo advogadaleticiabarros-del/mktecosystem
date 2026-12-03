@@ -145,12 +145,12 @@ async def test_ferramentas_registradas():
 
 
 def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
-    rafa = tmp_path / "rafa.env"
-    rafa.write_text("ORBIT_EMAIL=rafa@x.com\nORBIT_SENHA=r\n", encoding="utf-8")
+    outro = tmp_path / "outro.env"
+    outro.write_text("ORBIT_EMAIL=outro@x.com\nORBIT_SENHA=r\n", encoding="utf-8")
     for v in ("ORBIT_EMAIL", "ORBIT_SENHA", "ORBIT_API", "ORBIT_TOKEN"):
         monkeypatch.delenv(v, raising=False)
-    monkeypatch.setenv("ORBIT_CREDENCIAIS", str(rafa))
-    assert ler_credenciais()["ORBIT_EMAIL"] == "rafa@x.com"
+    monkeypatch.setenv("ORBIT_CREDENCIAIS", str(outro))
+    assert ler_credenciais()["ORBIT_EMAIL"] == "outro@x.com"
 
 
 @pytest.mark.anyio
