@@ -1786,7 +1786,8 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   da advocacia. Cliente de outro ramo guarda os seus na conta (`estilos_conta`, `app/criacao/estilos_conta.py`):
   definição (campos, limites, formato `feed45` 1080×1350 / `feed` / `vertical`, páginas, tipo) + desenho Jinja rodado
   em caixa de areia, sem acabamento dourado. Rotas `PUT`/`DELETE /criacao/modelos/{id}`; MCP `orbit_salvar_modelo`
-  (devolve a prévia) e `orbit_apagar_modelo`. Migração `d9f1b3c5e7a9`.
+  (devolve a prévia) e `orbit_apagar_modelo`. Migração `d9f1b3c5e7a9`. No ar desde 03/12/2026. O desenho pode escolher a
+  composição de cada página por um campo de texto (`{% if t.p2_tipo == ... %}`), o que serve de motor de carrossel.
 - **Marca do cliente:** `GET`/`PUT /marca`, gravada pelo projeto do próprio cliente (MCP `orbit_salvar_marca`).
 - **Cliente vindo de outro projeto:** `POST /producao/importar` (`services/importacao.py`), idempotente por
   `origem_id`. Com `canais.publicacao_pelo_orbit`, o futuro e automático fica "pronto"; manual e passado ficam fora
