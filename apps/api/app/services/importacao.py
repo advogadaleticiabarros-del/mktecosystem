@@ -9,8 +9,10 @@ Interface:
   pronto nunca some", ver models/content_piece.py).
 - Situação:
   - "publicado": peça publicada, com o agendamento como "publicado" (link e id do Instagram guardados);
-  - "agendado": peça aprovada na agenda, com o agendamento como "planejado". **Nunca "pronto"**: quem publica continua
-    sendo o publicador do projeto de origem até a Jessica passar a publicação para o Orbit (senão sairia em dobro);
+  - "agendado": peça aprovada na agenda. O agendamento fica "planejado" (quem publica é o publicador do projeto de
+    origem) até o cliente passar a publicação para o Orbit (`canais.publicacao_pelo_orbit`); daí em diante fica
+    "pronto" e o Orbit publica, menos as peças de publicação manual e as de horário já passado. O que o Orbit já
+    publicou nunca volta para a fila ao importar de novo;
   - "sem_data": peça aprovada guardada, sem data.
 - Pauta e peça ganham `criado_em` na data da peça, para o volume do mês (painel da administradora) cair no mês certo.
 """
@@ -25,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.scheduled_post import ScheduledPost
+from app.models.tenant import TenantConfig
 from app.services.agenda import FORMATO_POR_TIPO
 
 ORIGEM = "importado"
@@ -83,12 +86,21 @@ def _corpo(d: PecaImportada, antigo: dict | None) -> dict:
     return corpo
 
 
+def _orbit_publica(d: PecaImportada, canais: dict) -> bool:
+    """Fica "pronto" (o Orbit publica) só quando o cliente já passou a publicação para o Orbit
+    (`canais.publicacao_pelo_orbit`), a peça não é das que a Jessica posta à mão e o horário ainda não chegou."""
+    return (bool(canais.get("publicacao_pelo_orbit")) and not d.publicacao_manual
+            and _quando(d) > datetime.now(timezone.utc))
+
+
 async def importar_peca(db: AsyncSession, tenant_id: uuid.UUID, d: PecaImportada) -> dict:
     if d.situacao != "sem_data" and d.data is None:
         raise ImportacaoInvalida(f"{d.origem_id}: peça {d.situacao} precisa de data.")
     if not d.imagens and not d.video:
         raise ImportacaoInvalida(f"{d.origem_id}: sem imagem nem vídeo.")
 
+    cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == tenant_id))).scalar_one_or_none()
+    canais = (cfg.canais if cfg else None) or {}
     pauta = (await db.execute(select(Pauta).where(
         Pauta.tenant_id == tenant_id, Pauta.origem == ORIGEM, Pauta.fonte == d.origem_id))).scalar_one_or_none()
     criado = _quando(d)
@@ -110,6 +122,8 @@ async def importar_peca(db: AsyncSession, tenant_id: uuid.UUID, d: PecaImportada
         db.add(peca)
         await db.flush()
     else:
+        if peca.status == "publicado" and d.situacao != "publicado":
+            status_peca = "publicado"  # publicada pelo Orbit
         peca.tipo, peca.status, peca.corpo = d.tipo, status_peca, _corpo(d, peca.corpo)
 
     sp = (await db.execute(select(ScheduledPost).where(ScheduledPost.content_piece_id == peca.id))).scalar_one_or_none()
@@ -120,13 +134,18 @@ async def importar_peca(db: AsyncSession, tenant_id: uuid.UUID, d: PecaImportada
         if sp is None:
             sp = ScheduledPost(tenant_id=tenant_id, content_piece_id=peca.id, canal="instagram", tentativas=0)
             db.add(sp)
-        sp.titulo = d.titulo[:300]
-        sp.formato = FORMATO_POR_TIPO.get(d.tipo, "post")
-        sp.data_agendada, sp.horario = d.data, d.hora
-        if d.situacao == "publicado":
+        if sp.status in ("publicado", "erro", "segurado") and d.situacao != "publicado":
+            pass  # o Orbit já publicou (ou tentou): o projeto de origem não sabe disso, e importar de novo não mexe
+        else:
+            sp.titulo = d.titulo[:300]
+            sp.formato = FORMATO_POR_TIPO.get(d.tipo, "post")
+            sp.data_agendada, sp.horario = d.data, d.hora
+        if sp.status in ("publicado", "erro", "segurado") and d.situacao != "publicado":
+            pass
+        elif d.situacao == "publicado":
             sp.status = "publicado"
-        elif sp.status != "pronto":  # já passou para a publicação do Orbit: importar de novo não tira de lá
-            sp.status = "planejado"
-        sp.platform_post_id = d.media_id if d.situacao == "publicado" else None
+            sp.platform_post_id = d.media_id
+        else:
+            sp.status = "pronto" if _orbit_publica(d, canais) else "planejado"
     await db.commit()
     return {"id": str(peca.id), "acao": acao}

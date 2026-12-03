@@ -32,6 +32,7 @@ class Midia:
     capa_url: str | None = None  # Reels: imagem própria de capa (corpo.capa); se houver, vale no lugar do quadro
     trial: bool = False  # Reels: Trial Reels (primeiro para quem não segue)
     trial_graduacao: str = "SS_PERFORMANCE"  # ou "MANUAL": o teste não vira post dos seguidores sozinho
+    story: bool = False  # sequência de stories: cada imagem vira um story, sem legenda
 
 
 CAPA_PADRAO_MS = 1200  # o texto do gancho já assentou na tela nesse quadro (motor de Reels)
@@ -96,12 +97,22 @@ async def montar_midia(
         nome = f"{prefixo}-{i}.png"
         return str(pasta / nome), f"{base_url}/{nome}"
 
+    # Peça importada de outro projeto (services/importacao.py): a arte já vem pronta e é publicada como está, em
+    # qualquer formato; nada é desenhado de novo (o desenho do Orbit é o de outro cliente).
+    if corpo.get("importado") and piece.tipo != "reels":
+        imagens = [u for u in (corpo.get("imagens") or []) if u]
+        if not imagens:
+            raise PecaSemConteudo("peça importada sem imagem")
+        if piece.tipo == "stories":
+            return Midia(imagens=imagens, legenda="", story=True)
+        return _midia(imagens, corpo)
+
     if piece.tipo == "reels":
         if not corpo.get("video"):
             raise PecaSemConteudo("reels sem vídeo pronto")
         return Midia(imagens=[], legenda=_legenda(corpo), video=corpo["video"],
                      primeiro_comentario=(corpo.get("primeiro_comentario") or "").strip(),
-                     capa_ms=int(corpo.get("capa_ms") or CAPA_PADRAO_MS), capa_url=corpo.get("capa") or None,
+                     capa_ms=int(corpo.get("capa_ms") or CAPA_PADRAO_MS), capa_url=corpo.get("capa") or (corpo.get("imagem_capa") if corpo.get("importado") else None) or None,
                      trial=bool(corpo.get("trial_reels")),
                      trial_graduacao=corpo.get("trial_graduacao") or "SS_PERFORMANCE")
 

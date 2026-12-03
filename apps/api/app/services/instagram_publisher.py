@@ -27,7 +27,7 @@ from app.services.teste_reels import avaliar as avaliar_teste
 from app.models.content_piece import ContentPiece
 from app.models.scheduled_post import ScheduledPost
 from app.models.social_connection import SocialConnection
-from app.models.tenant import TenantConfig
+from app.models.tenant import Tenant, TenantConfig
 from app.services.agendamento_horario import horario_ja_chegou
 from app.services.midia_instagram import PecaSemConteudo, Renderizador, montar_midia, publicavel
 
@@ -43,18 +43,36 @@ async def _agendamentos_prontos(db: AsyncSession) -> list[tuple[ScheduledPost, C
         .join(ContentPiece, ContentPiece.id == ScheduledPost.content_piece_id)
         .where(
             ScheduledPost.canal == "instagram",
-            ScheduledPost.formato.in_(["carrossel", "post", "reels", "trial"]),
+            ScheduledPost.formato.in_(["carrossel", "post", "reels", "trial", "story"]),
             ScheduledPost.status == "pronto",
             ScheduledPost.data_agendada <= agora.date(),
             ContentPiece.status == "aprovado",
         )
     )
+    linhas = resultado.all()
+    canais = {c.tenant_id: (c.canais or {}) for c in (await db.execute(select(TenantConfig).where(
+        TenantConfig.tenant_id.in_({a.tenant_id for a, _ in linhas})))).scalars().all()} if linhas else {}
     return [
         (agendamento, piece)
-        for agendamento, piece in resultado.all()
-        if publicavel(piece.tipo)
+        for agendamento, piece in linhas
+        if (publicavel(piece.tipo) or _story_automatico(agendamento, piece, canais.get(agendamento.tenant_id, {})))
         and horario_ja_chegou(agendamento.data_agendada, agendamento.horario, agora)
     ]
+
+
+def _story_automatico(agendamento: ScheduledPost, piece: ContentPiece, canais: dict) -> bool:
+    """Stories só saem sozinhos para o cliente que pediu (`canais.stories_automaticos`, hoje só a Rafa, 03/12/2026)
+    e com arte pronta importada. Para os outros, story "pronto" continua sendo postado à mão (figurinhas)."""
+    return (agendamento.formato == "story" and piece.tipo == "stories" and bool(canais.get("stories_automaticos"))
+            and bool((piece.corpo or {}).get("importado")))
+
+
+def _local(canais: dict, nicho: str | None) -> str | None:
+    """Local marcado nos posts: o do próprio cliente (`canais.instagram_location_id`). O valor global do servidor é o
+    endereço do escritório da Dra. Letícia e só vale para a advocacia."""
+    if canais.get("instagram_location_id"):
+        return str(canais["instagram_location_id"])
+    return (settings.INSTAGRAM_LOCATION_ID or None) if nicho == "juridico" else None
 
 
 async def _conexao_ativa(db: AsyncSession, tenant_id: uuid.UUID) -> SocialConnection | None:
@@ -102,8 +120,12 @@ async def publicar_agendamentos_prontos(
                 prefixo=str(agendamento.id),
                 renderizador=renderizador,
             )
-            local = settings.INSTAGRAM_LOCATION_ID or None  # página do escritório com endereço (busca local)
-            if midia.video:
+            tenant = await db.get(Tenant, agendamento.tenant_id)
+            local = _local((tenant_config.canais if tenant_config else None) or {}, tenant.nicho if tenant else None)
+            if midia.story:
+                ids = [await api.publicar_story(conexao.ig_user_id, url) for url in midia.imagens]
+                post_id = ids[0]
+            elif midia.video:
                 post_id = await api.publicar_reels(conexao.ig_user_id, midia.video, legenda=midia.legenda,
                                                    capa_ms=midia.capa_ms, location_id=local, trial=midia.trial,
                                                    graduacao=midia.trial_graduacao, capa_url=midia.capa_url)
