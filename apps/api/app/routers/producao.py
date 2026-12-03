@@ -4,6 +4,7 @@ GET  /producao/editorial?inicio=AAAA-MM-DD&dias=28  → grade semanal prevista +
 GET  /producao/sem-data                             → peças guardadas sem data (tiradas do lugar por outra)
 POST /producao/{peca}/programar {data, hora, se_ocupado?} → 409 com o ocupante se o dia já tem post
 GET  /producao/{peca}/baixar                        → .zip com as páginas e um textos.txt (legenda, comentário, alt)
+POST /producao/importar [peças]                     → peças feitas fora do Orbit (services/importacao.py)
 Regras do editorial em `services/editorial.py`.
 """
 import io
@@ -14,7 +15,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -29,6 +30,7 @@ from app.models.tenant import TenantConfig
 from app.models.user import User
 from app.routers.media import MEDIA_DIR
 from app.services import editorial as ed
+from app.services.importacao import ImportacaoInvalida, PecaImportada, importar_peca
 from app.services.agendamento_horario import hoje_brasilia
 
 router = APIRouter(prefix="/producao", tags=["producao"])
@@ -52,6 +54,19 @@ async def editorial(db: Banco, user: Usuario, inicio: date | None = None,
     grade = ((cfg.canais if cfg else None) or {}).get("grade_semanal") or {}
     comeco = inicio or hoje_brasilia() + timedelta(days=1)
     return {"inicio": comeco.isoformat(), "dias": await ed.editorial(db, user.tenant_id, comeco, dias, grade)}
+
+
+@router.post("/importar")
+async def importar(pecas: Annotated[list[PecaImportada], Body(max_length=50)], db: Banco, user: Usuario) -> list[dict]:
+    """Até 50 peças por pedido, todas no cliente do login. Importar de novo a mesma `origem_id` atualiza."""
+    saida = []
+    for p in pecas:
+        try:
+            saida.append({"origem_id": p.origem_id, **await importar_peca(db, user.tenant_id, p)})
+        except ImportacaoInvalida as e:
+            await db.rollback()
+            saida.append({"origem_id": p.origem_id, "erro": str(e)})
+    return saida
 
 
 @router.get("/sem-data")

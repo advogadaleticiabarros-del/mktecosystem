@@ -1,0 +1,132 @@
+"""Importação de peças feitas fora do Orbit (pedido da Jessica, 03/12/2026: "lance o que já temos da Rafa lá dentro
+do Orbit"). Serve para qualquer cliente que chega com material pronto do próprio projeto.
+
+Interface:
+    r = await importar_peca(db, tenant_id, dados)   # dados: PecaImportada (abaixo); r = {"id", "acao": "criada"|"atualizada"}
+
+- Idempotente: `origem_id` identifica a peça no projeto de origem. Importar de novo a mesma peça atualiza a que está
+  no Orbit (textos, mídia, situação), nunca duplica. A mídia trocada fica em `versoes_anteriores` (regra "material
+  pronto nunca some", ver models/content_piece.py).
+- Situação:
+  - "publicado": peça publicada, com o agendamento como "publicado" (link e id do Instagram guardados);
+  - "agendado": peça aprovada na agenda, com o agendamento como "planejado". **Nunca "pronto"**: quem publica continua
+    sendo o publicador do projeto de origem até a Jessica passar a publicação para o Orbit (senão sairia em dobro);
+  - "sem_data": peça aprovada guardada, sem data.
+- Pauta e peça ganham `criado_em` na data da peça, para o volume do mês (painel da administradora) cair no mês certo.
+"""
+import uuid
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Literal
+
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.content_piece import ContentPiece
+from app.models.pauta import Pauta
+from app.models.scheduled_post import ScheduledPost
+from app.services.agenda import FORMATO_POR_TIPO
+
+ORIGEM = "importado"
+BRASILIA = timezone(timedelta(hours=-3))
+TIPOS = ("carrossel", "estatico", "frase", "pergunta", "reels", "stories")
+
+
+class PecaImportada(BaseModel):
+    origem_id: str = Field(min_length=1, max_length=200)
+    tipo: Literal["carrossel", "estatico", "frase", "pergunta", "reels", "stories"]
+    titulo: str = Field(min_length=1, max_length=300)
+    situacao: Literal["publicado", "agendado", "sem_data"]
+    data: date | None = None
+    hora: str = Field(default="12:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    legenda: str = ""
+    primeiro_comentario: str = ""
+    alt: str = ""
+    imagens: list[str] = []
+    video: str | None = None
+    capa: str | None = None
+    area: str = ""
+    link_publicado: str | None = None
+    media_id: str | None = None
+    publicacao_manual: bool = False  # a Jessica publica à mão (figurinha, enquete, música)
+    de: str = Field(default="", max_length=200)  # de onde veio (ex.: "projeto da Rafa, EDITORIAL/calendario.json")
+
+
+class ImportacaoInvalida(ValueError):
+    """Dados que não fecham; a mensagem vai para quem importou."""
+
+
+def _quando(d: PecaImportada) -> datetime:
+    dia = d.data or date.today()
+    h, m = map(int, d.hora.split(":"))
+    return datetime.combine(dia, time(h, m), BRASILIA).astimezone(timezone.utc)
+
+
+def _corpo(d: PecaImportada, antigo: dict | None) -> dict:
+    corpo = {k: v for k, v in (antigo or {}).items() if k in ("versoes_anteriores",)}
+    corpo.update({
+        "titulo": d.titulo, "legenda": d.legenda, "primeiro_comentario": d.primeiro_comentario, "alt": d.alt,
+        "textos": {"alt": d.alt},
+        "importado": {"origem_id": d.origem_id, "de": d.de, "link": d.link_publicado, "media_id": d.media_id,
+                      "publicacao_manual": d.publicacao_manual},
+    })
+    if d.imagens:
+        corpo["imagens"] = d.imagens
+    if d.video:
+        corpo["video"] = d.video
+    if d.capa:
+        corpo["imagem_capa"] = d.capa
+    if d.situacao == "sem_data":
+        corpo["reserva"] = {"motivo": "veio sem data do projeto de origem"}
+    else:
+        corpo["programacao"] = {"data": d.data.isoformat(), "hora": d.hora}
+    return corpo
+
+
+async def importar_peca(db: AsyncSession, tenant_id: uuid.UUID, d: PecaImportada) -> dict:
+    if d.situacao != "sem_data" and d.data is None:
+        raise ImportacaoInvalida(f"{d.origem_id}: peça {d.situacao} precisa de data.")
+    if not d.imagens and not d.video:
+        raise ImportacaoInvalida(f"{d.origem_id}: sem imagem nem vídeo.")
+
+    pauta = (await db.execute(select(Pauta).where(
+        Pauta.tenant_id == tenant_id, Pauta.origem == ORIGEM, Pauta.fonte == d.origem_id))).scalar_one_or_none()
+    criado = _quando(d)
+    acao = "atualizada"
+    if pauta is None:
+        acao = "criada"
+        pauta = Pauta(tenant_id=tenant_id, titulo=d.titulo[:300], angulo="importado", area=d.area[:100] or "Geral",
+                      origem=ORIGEM, fonte=d.origem_id, status="em_producao", criado_em=criado)
+        db.add(pauta)
+        await db.flush()
+    else:
+        pauta.titulo, pauta.area = d.titulo[:300], d.area[:100] or pauta.area
+
+    peca = (await db.execute(select(ContentPiece).where(ContentPiece.pauta_id == pauta.id))).scalars().first()
+    status_peca = "publicado" if d.situacao == "publicado" else "aprovado"
+    if peca is None:
+        peca = ContentPiece(tenant_id=tenant_id, pauta_id=pauta.id, tipo=d.tipo, status=status_peca, versao=1,
+                            corpo=_corpo(d, None), criado_em=criado)
+        db.add(peca)
+        await db.flush()
+    else:
+        peca.tipo, peca.status, peca.corpo = d.tipo, status_peca, _corpo(d, peca.corpo)
+
+    sp = (await db.execute(select(ScheduledPost).where(ScheduledPost.content_piece_id == peca.id))).scalar_one_or_none()
+    if d.situacao == "sem_data":
+        if sp is not None and sp.status != "publicado":
+            await db.delete(sp)
+    else:
+        if sp is None:
+            sp = ScheduledPost(tenant_id=tenant_id, content_piece_id=peca.id, canal="instagram", tentativas=0)
+            db.add(sp)
+        sp.titulo = d.titulo[:300]
+        sp.formato = FORMATO_POR_TIPO.get(d.tipo, "post")
+        sp.data_agendada, sp.horario = d.data, d.hora
+        if d.situacao == "publicado":
+            sp.status = "publicado"
+        elif sp.status != "pronto":  # já passou para a publicação do Orbit: importar de novo não tira de lá
+            sp.status = "planejado"
+        sp.platform_post_id = d.media_id if d.situacao == "publicado" else None
+    await db.commit()
+    return {"id": str(peca.id), "acao": acao}
