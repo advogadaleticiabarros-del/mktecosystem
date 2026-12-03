@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.scheduled_post import ScheduledPost
+from app.models.tenant import TenantConfig
 from app.services.agendamento_horario import hoje_brasilia
 
 HORARIOS_PLAYBOOK = ["11:00", "17:00"]
@@ -142,7 +143,18 @@ async def agendar_conteudo_aprovado(
     titulo = pauta.titulo if pauta else f"Conteúdo {piece.tipo}"
 
     programacao = _programacao_combinada(piece)
-    if programacao and piece.tipo == "reels" and programacao[0].weekday() not in DIAS_REELS:
+    importado = (piece.corpo or {}).get("importado")
+    status = "pronto"
+    if importado and programacao:
+        # Criação feita no projeto do cliente e aprovada no Orbit: vale a data e a hora combinadas lá (a grade de
+        # Reels daqui é da advocacia). Fica "pronto" só se o cliente passou a publicação para o Orbit e a peça não é
+        # das postadas à mão.
+        dia, horario = programacao
+        cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == piece.tenant_id))
+               ).scalar_one_or_none()
+        if importado.get("publicacao_manual") or not ((cfg.canais if cfg else None) or {}).get("publicacao_pelo_orbit"):
+            status = "planejado"
+    elif programacao and piece.tipo == "reels" and programacao[0].weekday() not in DIAS_REELS:
         # A regra dos 2 Reels por semana vale também para a data combinada: vai para a próxima terça ou sexta livre.
         dia = await dia_livre_no_instagram(db, piece.tenant_id, "reels", a_partir=programacao[0])
         horario = HORARIO_REELS
@@ -163,7 +175,7 @@ async def agendar_conteudo_aprovado(
         formato=FORMATO_POR_TIPO.get(piece.tipo, "post"),
         data_agendada=dia,
         horario=horario,
-        status="pronto",
+        status=status,
     )
     db.add(agendamento)
     return agendamento

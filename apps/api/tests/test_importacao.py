@@ -124,3 +124,107 @@ async def test_publicador_posta_arte_importada_e_stories_so_de_quem_pediu(client
     story_leticia = (await db_session.execute(select(ScheduledPost).where(
         ScheduledPost.tenant_id == leticia_t.id, ScheduledPost.formato == "story"))).scalar_one()
     assert story_leticia.status == "pronto"  # o da Letícia continua para ela postar à mão
+
+
+# --- Criação feita fora do Orbit vai para "Para aprovar" (03/12/2026: "toda a criação vá para lá") ---------------
+
+def _para_aprovar(**extra):
+    quarta = date.today() + timedelta(days=(2 - date.today().weekday()) % 7 + 7)  # uma quarta-feira futura
+    return {**AGENDADA, "origem_id": "criacao-1", "tipo": "reels", "situacao": "para_aprovar",
+            "data": quarta.isoformat(), "hora": "20:30", "imagens": [], "video": "https://exemplo/v1.mp4",
+            "capa": "https://exemplo/c1.jpg", **extra}
+
+
+async def _peca_unica(db):
+    db.expire_all()
+    return (await db.execute(select(ContentPiece))).scalar_one()
+
+
+@pytest.mark.anyio
+async def test_para_aprovar_entra_na_fila_sem_agendamento(client, db_session):
+    _, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    h = _h(outro)
+    r = (await client.post("/producao/importar", headers=h, json=[_para_aprovar()])).json()
+    assert r[0]["acao"] == "criada"
+    peca = await _peca_unica(db_session)
+    assert peca.status == "rascunho" and peca.corpo["programacao"]["hora"] == "20:30"
+    assert (await db_session.execute(select(ScheduledPost))).first() is None
+
+    # refeita no projeto antes de alguém aprovar: atualiza a mesma peça
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar(legenda="Nova")])
+    peca = await _peca_unica(db_session)
+    assert peca.status == "rascunho" and peca.corpo["legenda"] == "Nova"
+
+
+@pytest.mark.anyio
+async def test_aprovar_no_orbit_agenda_na_data_do_projeto_e_importar_de_novo_nao_desfaz(client, db_session):
+    outro_t, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    h = _h(outro)
+    await _orbit_publica(db_session, outro_t)
+    item = _para_aprovar()
+    await client.post("/producao/importar", headers=h, json=[item])
+    peca = await _peca_unica(db_session)
+    r = await client.patch(f"/content/{peca.id}", headers=h, json={"status": "aprovado"})
+    assert r.status_code == 200, r.text
+
+    sp = (await db_session.execute(select(ScheduledPost))).scalar_one()
+    # a data e a hora combinadas no projeto do cliente valem (a grade de Reels da advocacia não se aplica)
+    assert sp.data_agendada.isoformat() == item["data"] and sp.horario == "20:30" and sp.status == "pronto"
+
+    # o envio periódico manda a peça de novo como "para aprovar": a decisão do Orbit fica
+    r2 = (await client.post("/producao/importar", headers=h, json=[_para_aprovar(legenda="Outra")])).json()
+    assert r2[0]["acao"] == "mantida"
+    peca = await _peca_unica(db_session)
+    assert peca.status == "aprovado" and peca.corpo.get("legenda", "") != "Outra"
+    assert len((await db_session.execute(select(ScheduledPost))).scalars().all()) == 1
+
+
+@pytest.mark.anyio
+async def test_alteracao_pedida_volta_para_aprovar_quando_o_projeto_refaz(client, db_session):
+    _, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    h = _h(outro)
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar()])
+    peca = await _peca_unica(db_session)
+    await client.patch(f"/content/{peca.id}", headers=h, json={"status": "ajuste"})
+
+    # mesma peça, sem mudança: continua esperando o ajuste
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar()])
+    assert (await _peca_unica(db_session)).status == "ajuste"
+
+    # refeita: volta para "Para aprovar", com a arte nova
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar(video="https://exemplo/v2.mp4")])
+    peca = await _peca_unica(db_session)
+    assert peca.status == "rascunho" and peca.corpo["video"].endswith("v2.mp4")
+
+
+@pytest.mark.anyio
+async def test_reprovada_no_orbit_nao_volta(client, db_session):
+    _, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    h = _h(outro)
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar()])
+    peca = await _peca_unica(db_session)
+    await client.patch(f"/content/{peca.id}", headers=h, json={"status": "rejeitado"})
+    r = (await client.post("/producao/importar", headers=h, json=[_para_aprovar()])).json()
+    assert r[0]["acao"] == "mantida" and (await _peca_unica(db_session)).status == "rejeitado"
+
+
+@pytest.mark.anyio
+async def test_agendada_que_volta_para_aprovar_sai_da_agenda_e_aprovada_volta(client, db_session):
+    outro_t, outro = await _cliente(db_session, "Estúdio Exemplo", "estudio-exemplo", "estetica", "outro@example.com")
+    h = _h(outro)
+    await _orbit_publica(db_session, outro_t)
+    item = _para_aprovar(situacao="agendado")
+    await client.post("/producao/importar", headers=h, json=[item])
+    assert (await db_session.execute(select(ScheduledPost))).scalar_one().status == "pronto"
+    # o remendo antigo do projeto do cliente devolvia a peça para a fila pela API, sem tirar da agenda
+    peca = await _peca_unica(db_session)
+    await client.patch(f"/content/{peca.id}", headers=h, json={"status": "rascunho"})
+
+    # o projeto manda a mesma peça como "para aprovar": continua na fila e sai da agenda
+    await client.post("/producao/importar", headers=h, json=[_para_aprovar()])
+    peca = await _peca_unica(db_session)
+    assert peca.status == "rascunho" and (await db_session.execute(select(ScheduledPost))).first() is None
+
+    await client.patch(f"/content/{peca.id}", headers=h, json={"status": "aprovado"})
+    sp = (await db_session.execute(select(ScheduledPost))).scalar_one()
+    assert sp.status == "pronto" and sp.horario == "20:30"

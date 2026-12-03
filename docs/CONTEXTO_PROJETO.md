@@ -1794,6 +1794,11 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   da fila; o que o Orbit publicou nunca volta. O publicador posta a arte importada como está, stories só com
   `canais.stories_automaticos` (os "prontos" da Letícia seguem à mão) e o local vem de `canais.instagram_location_id`
   (o global do servidor é o endereço da Letícia e só vale para a advocacia).
+  - **Criação de fora vai para "Para aprovar" (03/12/2026, "toda a criação vá para lá"):** situação `para_aprovar`
+    grava a peça como `rascunho` (fila Aprovar), sem agendamento. Aprovada no Orbit, `agendar_conteudo_aprovado` usa a
+    data e hora do projeto de origem (a grade de Reels da advocacia não vale para peça importada) e fica "pronto" só
+    com `publicacao_pelo_orbit` e sem `publicacao_manual`. Reimportar nunca desfaz decisão (aprovada, publicada ou
+    reprovada: `acao: "mantida"`); com alteração pedida, volta para a fila só quando chega refeita.
 - **Ainda jurídico no código:** `/content/gerar`, e-mails/newsletter, Google (presença), LinkedIn, blog e datas
   editoriais. Revisar antes de ligar esses canais para cliente de outro ramo.
 
