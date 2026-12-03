@@ -1795,3 +1795,9 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   (o global do servidor é o endereço da Letícia e só vale para a advocacia).
 - **Ainda jurídico no código:** `/content/gerar`, e-mails/newsletter, Google (presença), LinkedIn, blog e datas
   editoriais. Revisar antes de ligar esses canais para cliente de outro ramo.
+
+## Conexões no cliente certo (03/12/2026)
+- O `state` do OAuth (Instagram, Google, LinkedIn, TikTok) leva usuário **e cliente** (`?cliente=` no início, vindo do
+  seletor); antes, conexão feita pela administradora caía na conta do login (Letícia). O Google da Rafa, gravado
+  por engano na Letícia, foi movido para a Rafa; **a Letícia precisa reconectar o Google** (posts a partir de 07/12).
+  Relatório: `docs/contexto/relatorios/2026-12-03-conexao-google-no-cliente-certo.md`.
