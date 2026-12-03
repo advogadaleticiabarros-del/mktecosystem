@@ -4,17 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { Loader2, Mail, type LucideIcon } from "lucide-react";
 import { LogoGoogle, LogoInstagram, LogoLinkedIn, LogoSearchConsole, LogoTikTok } from "./marcas";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, clienteEscolhido } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Conexao, type Resumo, numero } from "./tipos";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-/** Leva para o login da plataforma (OAuth); a API volta para o painel depois. */
+/**
+ * Leva para o login da plataforma (OAuth); a API volta para o painel depois. Manda o cliente aberto na tela: sem
+ * ele, a conexão feita pela administradora caía na conta do próprio login.
+ */
 function conectar(caminho: string) {
   const token = localStorage.getItem("token") ?? "";
-  window.location.href = `${API}/integracoes/${caminho}/iniciar?token=${encodeURIComponent(token)}`;
+  const cliente = clienteEscolhido();
+  const extra = cliente ? `&cliente=${encodeURIComponent(cliente)}` : "";
+  window.location.href = `${API}/integracoes/${caminho}/iniciar?token=${encodeURIComponent(token)}${extra}`;
 }
 
 const linkCls = "text-[13px] font-medium underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-ink";

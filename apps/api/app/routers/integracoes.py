@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from urllib.parse import urlencode
 
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
@@ -13,11 +14,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.crypto import encrypt_token
 from app.core.deps import get_current_user
-from app.core.security import create_access_token, decode_access_token
+from app.core.security import decode_access_token
 from app.db import get_db
 from app.integrations.social.google_business_client import GoogleBusinessClient
 from app.integrations.social.meta_client import MetaClient
 from app.models.social_connection import SocialConnection
+from app.models.tenant import Tenant
 from app.models.user import User
 from app.schemas.social_connection import SocialConnectionOut
 
@@ -30,6 +32,51 @@ SCOPES = "pages_show_list,pages_read_engagement,instagram_basic,instagram_conten
 
 def get_meta_client() -> MetaClient:
     return MetaClient(app_id=settings.META_APP_ID, app_secret=settings.META_APP_SECRET)
+
+
+# ---------------------------------------------------------------- de quem é a conexão
+# As telas de login das plataformas são navegação de página inteira (sem o cabeçalho X-Cliente). Por isso o cliente
+# aberto na tela vem em `?cliente=` no início e viaja assinado no `state` até o retorno. Sem isso a administradora,
+# vendo outro cliente, gravava a conexão na conta do próprio login (caso de 03/12/2026: o Google da Rafa caiu na
+# conta da Letícia). Mesma regra de `get_current_user`: só a administradora escolhe outro cliente.
+
+STATE_MINUTOS = 30
+
+
+async def _dono(db: AsyncSession, user_id: uuid.UUID | None, cliente: str | None, erro: int) -> tuple[User, uuid.UUID]:
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none() if user_id else None
+    if user is None:
+        raise HTTPException(status_code=erro, detail="Token inválido" if erro == 401 else "state inválido")
+    if not cliente or cliente == str(user.tenant_id):
+        return user, user.tenant_id
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Sem acesso a este cliente")
+    try:
+        alvo = uuid.UUID(cliente)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado") from None
+    if (await db.execute(select(Tenant.id).where(Tenant.id == alvo))).scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    return user, alvo
+
+
+async def _quem_conecta(db: AsyncSession, token: str, cliente: str | None) -> tuple[User, uuid.UUID, str]:
+    """Início do OAuth: usuário do token, cliente que recebe a conexão e o `state` assinado com os dois."""
+    user, tenant_id = await _dono(db, decode_access_token(token), cliente, 401)
+    expira = datetime.now(timezone.utc) + timedelta(minutes=STATE_MINUTOS)
+    state = jwt.encode({"sub": str(user.id), "cli": str(tenant_id), "exp": expira},
+                       settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    return user, tenant_id, state
+
+
+async def _dono_do_state(db: AsyncSession, state: str) -> tuple[User, uuid.UUID]:
+    """Retorno do OAuth: confere o `state` e devolve usuário e cliente (state antigo, sem cliente = conta do login)."""
+    try:
+        dados = jwt.decode(state, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+        user_id = uuid.UUID(dados["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise HTTPException(status_code=400, detail="state inválido") from None
+    return await _dono(db, user_id, dados.get("cli"), 400)
 
 
 @router.get("", response_model=list[SocialConnectionOut])
@@ -47,19 +94,11 @@ async def listar_conexoes(
 async def iniciar_conexao_instagram(
     token: Annotated[str, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
+    cliente: Annotated[str | None, Query()] = None,
 ) -> RedirectResponse:
     # Navegação de página inteira (não fetch) não envia header Authorization,
     # então o token de sessão chega via query param aqui e é revalidado.
-    user_id = decode_access_token(token)
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-    result = await db.execute(select(User).where(User.id == user_id))
-    current_user = result.scalar_one_or_none()
-    if current_user is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-
-    # o state carrega o tenant_id assinado, para o callback (público) saber a quem associar
-    state = create_access_token(current_user.id)
+    _, _, state = await _quem_conecta(db, token, cliente)
     params = {
         "client_id": settings.META_APP_ID,
         "redirect_uri": settings.META_REDIRECT_URI,
@@ -110,14 +149,7 @@ async def callback_instagram(
     code: Annotated[str, Query()],
     state: Annotated[str, Query()],
 ) -> RedirectResponse:
-    user_id = decode_access_token(state)
-    if user_id is None:
-        raise HTTPException(status_code=400, detail="state inválido")
-
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if user is None:
-        raise HTTPException(status_code=400, detail="usuário não encontrado")
+    _, tenant_id = await _dono_do_state(db, state)
 
     client = get_meta_client()
     token_curto = await client.trocar_code_por_token(code, settings.META_REDIRECT_URI)
@@ -128,7 +160,7 @@ async def callback_instagram(
         raise HTTPException(status_code=422, detail="Nenhuma Página do Facebook encontrada para esta conta")
 
     expira_em = datetime.now(timezone.utc) + timedelta(seconds=token_longo.get("expires_in", 5184000))
-    await _salvar_conexao_a_partir_da_pagina(db, user.tenant_id, client, paginas[0], expira_em)
+    await _salvar_conexao_a_partir_da_pagina(db, tenant_id, client, paginas[0], expira_em)
     return RedirectResponse(f"{settings.FRONTEND_URL}/visao-geral?conectado=instagram")
 
 
@@ -192,16 +224,9 @@ def get_google_client() -> GoogleBusinessClient:
 async def iniciar_conexao_google_business(
     token: Annotated[str, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
+    cliente: Annotated[str | None, Query()] = None,
 ) -> RedirectResponse:
-    user_id = decode_access_token(token)
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-    result = await db.execute(select(User).where(User.id == user_id))
-    current_user = result.scalar_one_or_none()
-    if current_user is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-
-    state = create_access_token(current_user.id)
+    _, _, state = await _quem_conecta(db, token, cliente)
     params = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": settings.GOOGLE_REDIRECT_URI,
@@ -221,13 +246,7 @@ async def callback_google_business(
     code: Annotated[str, Query()],
     state: Annotated[str, Query()],
 ) -> RedirectResponse:
-    user_id = decode_access_token(state)
-    if user_id is None:
-        raise HTTPException(status_code=400, detail="state inválido")
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if user is None:
-        raise HTTPException(status_code=400, detail="usuário não encontrado")
+    _, tenant_id = await _dono_do_state(db, state)
 
     client = get_google_client()
     tokens = await client.trocar_code_por_tokens(code, settings.GOOGLE_REDIRECT_URI)
@@ -244,13 +263,13 @@ async def callback_google_business(
 
     existente = await db.execute(
         select(SocialConnection).where(
-            SocialConnection.tenant_id == user.tenant_id,
+            SocialConnection.tenant_id == tenant_id,
             SocialConnection.plataforma == "google_business",
         )
     )
     conexao = existente.scalar_one_or_none()
     if conexao is None:
-        conexao = SocialConnection(tenant_id=user.tenant_id, plataforma="google_business")
+        conexao = SocialConnection(tenant_id=tenant_id, plataforma="google_business")
         db.add(conexao)
 
     conexao.page_id = conta["name"]
@@ -303,15 +322,13 @@ async def _credenciais_linkedin(db: AsyncSession, tenant_id: uuid.UUID) -> tuple
 
 
 @router.get("/linkedin/iniciar")
-async def iniciar_conexao_linkedin(token: Annotated[str, Query()], db: Annotated[AsyncSession, Depends(get_db)]) -> RedirectResponse:
+async def iniciar_conexao_linkedin(token: Annotated[str, Query()], db: Annotated[AsyncSession, Depends(get_db)],
+                                  cliente: Annotated[str | None, Query()] = None) -> RedirectResponse:
     from app.integrations.social import linkedin_api
 
-    user_id = decode_access_token(token)
-    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none() if user_id else None
-    if user is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-    client_id, _ = await _credenciais_linkedin(db, user.tenant_id)
-    return RedirectResponse(linkedin_api.url_autorizacao(client_id, _redirect_linkedin(), create_access_token(user.id)))
+    _, tenant_id, state = await _quem_conecta(db, token, cliente)
+    client_id, _ = await _credenciais_linkedin(db, tenant_id)
+    return RedirectResponse(linkedin_api.url_autorizacao(client_id, _redirect_linkedin(), state))
 
 
 @router.get("/linkedin/callback")
@@ -325,20 +342,17 @@ async def callback_linkedin(
 
     if error or not code:
         return RedirectResponse(f"{settings.FRONTEND_URL}/visao-geral?erro=linkedin")
-    user_id = decode_access_token(state)
-    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none() if user_id else None
-    if user is None:
-        raise HTTPException(status_code=400, detail="state inválido")
-    client_id, client_secret = await _credenciais_linkedin(db, user.tenant_id)
+    _, tenant_id = await _dono_do_state(db, state)
+    client_id, client_secret = await _credenciais_linkedin(db, tenant_id)
     transport = linkedin_transport()
     tokens = await linkedin_api.trocar_code(client_id, client_secret, code, _redirect_linkedin(), transport)
     perfil = await linkedin_api.perfil(tokens["access_token"], transport)
 
     conexao = (await db.execute(select(SocialConnection).where(
-        SocialConnection.tenant_id == user.tenant_id, SocialConnection.plataforma == "linkedin"
+        SocialConnection.tenant_id == tenant_id, SocialConnection.plataforma == "linkedin"
     ))).scalar_one_or_none()
     if conexao is None:
-        conexao = SocialConnection(tenant_id=user.tenant_id, plataforma="linkedin")
+        conexao = SocialConnection(tenant_id=tenant_id, plataforma="linkedin")
         db.add(conexao)
     conexao.page_id = f"urn:li:person:{perfil['sub']}"
     conexao.ig_user_id = ""
@@ -383,15 +397,13 @@ async def _credenciais_tiktok(db: AsyncSession, tenant_id: uuid.UUID) -> tuple[s
 
 
 @router.get("/tiktok/iniciar")
-async def iniciar_conexao_tiktok(token: Annotated[str, Query()], db: Annotated[AsyncSession, Depends(get_db)]) -> RedirectResponse:
+async def iniciar_conexao_tiktok(token: Annotated[str, Query()], db: Annotated[AsyncSession, Depends(get_db)],
+                                  cliente: Annotated[str | None, Query()] = None) -> RedirectResponse:
     from app.integrations.social import tiktok_api
 
-    user_id = decode_access_token(token)
-    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none() if user_id else None
-    if user is None:
-        raise HTTPException(status_code=401, detail="Token inválido")
-    client_key, _ = await _credenciais_tiktok(db, user.tenant_id)
-    return RedirectResponse(tiktok_api.url_autorizacao(client_key, _redirect_tiktok(), create_access_token(user.id)))
+    _, tenant_id, state = await _quem_conecta(db, token, cliente)
+    client_key, _ = await _credenciais_tiktok(db, tenant_id)
+    return RedirectResponse(tiktok_api.url_autorizacao(client_key, _redirect_tiktok(), state))
 
 
 @router.get("/tiktok/callback")
@@ -406,11 +418,8 @@ async def callback_tiktok(
 
     if error or not code:
         return RedirectResponse(f"{settings.FRONTEND_URL}/visao-geral?erro=tiktok")
-    user_id = decode_access_token(state)
-    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none() if user_id else None
-    if user is None:
-        raise HTTPException(status_code=400, detail="state inválido")
-    client_key, client_secret = await _credenciais_tiktok(db, user.tenant_id)
+    _, tenant_id = await _dono_do_state(db, state)
+    client_key, client_secret = await _credenciais_tiktok(db, tenant_id)
     transport = tiktok_transport()
     try:
         tokens = await tiktok_api.trocar_code_por_tokens(client_key, client_secret, code, _redirect_tiktok(), transport)
@@ -418,7 +427,7 @@ async def callback_tiktok(
     except tiktok_api.ErroTikTok:
         logger.exception("TikTok: falha ao concluir a conexão")
         return RedirectResponse(f"{settings.FRONTEND_URL}/visao-geral?erro=tiktok")
-    await salvar_conexao(db, user.tenant_id, tokens, perfil)
+    await salvar_conexao(db, tenant_id, tokens, perfil)
     return RedirectResponse(f"{settings.FRONTEND_URL}/visao-geral?conectado=tiktok")
 
 
