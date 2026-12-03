@@ -17,7 +17,11 @@ os ganchos para que eu possa usar mesmo". Durante a tarefa: "precisa nichar a ca
 ## Verificado
 - Testes da API: 491 passaram (inclui 6 novos em `tests/test_criacao_pesquisa.py` e o do gancho em `tests/test_criacao.py`).
 - `tsc --noEmit` do painel sem erro. ESLint não rodou (configuração antiga do eslint no projeto).
-- **Não verificado:** pesquisa real com IA e Tavily (qualidade dos ganchos de verdade) e a tela no navegador. Não foi para a VPS.
+- **Não verificado:** pesquisa real com IA e Tavily (qualidade dos ganchos de verdade) e a tela logada no navegador.
+- **Publicado na VPS** com o ok da Jessica ("pode publicar"), junto com `d41a71c` e `fc74ac5` (ela escolheu publicar
+  a main inteira): API reconstruída ("Application startup complete", `/health` ok) e painel montado e copiado (o
+  arquivo da tela Criação já tem "Ganchos prontos"; `/criacao/` responde 200). Backups: banco em
+  `/root/backup-orbit-db-20261203-ganchos.dump`, painel anterior em `/root/backup-orbit-web-20261203-ganchos`.
 
 ## Decisões e porquês
 - Ganchos vêm em toda pesquisa, não só na curta: são úteis sempre; a busca extra só entra no assunto curto (custo).
@@ -25,9 +29,8 @@ os ganchos para que eu possa usar mesmo". Durante a tarefa: "precisa nichar a ca
 - Escolher o gancho troca o assunto pelo recorte e manda o gancho à parte, em vez de colar tudo no assunto.
 
 ## Pendente
-- Deploy na VPS (Jessica decide quando).
 - Contas sem `voz["redacao"].publico` próprio usam o público padrão do ramo; vale preencher pelo `orbit_salvar_marca`.
 
 ## Próxima sessão
-Depois do deploy, pesquisar "início do verão" numa conta de estética e numa de advocacia e conferir se os ganchos
+Pesquisar "início do verão" numa conta de estética e numa de advocacia e conferir se os ganchos
 saem do nicho certo. Skills: `contexto-orbit`.

@@ -1537,7 +1537,7 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   `situacoes`, `perguntas`, `profundidade` (rasa se < 3 fatos concretos com fonte; o aviso sugere um recorte). Os
   campos antigos (`resumo`, `base_legal`, `pontos`, `cuidados`, `fontes`, `aviso`) continuam. A escrita recebe tudo e
   tem regra de usar fato concreto na arte e dois na legenda. Custo: 3 créditos do Tavily por pesquisa (antes 1).
-- **Ganchos prontos e assunto curto (03/12/2026, Jessica: "pesquisar assuntos com poucas palavras, como início do
+- **Ganchos prontos e assunto curto (03/12/2026, no ar desde `dce4320`; Jessica: "pesquisar assuntos com poucas palavras, como início do
   verão, para que dê os ganchos para eu usar mesmo" + "precisa nichar a cada usuário"):** a pesquisa devolve
   `ganchos` (6 a 8: `gancho` = primeira frase até 90 caracteres, `angulo` = recorte que vira o assunto, `formato`,
   `url` da fonte) e `amplo`. Assunto com até 4 palavras (`assunto_amplo`) ganha bloco "ASSUNTO AMPLO" no prompt
