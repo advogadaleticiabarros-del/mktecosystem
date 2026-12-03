@@ -1804,6 +1804,13 @@ os e-mails que ela mandou são os logins de cliente, e o login dela de administr
   (`core/deps.py`), canal "claude" quando o User-Agent é `orbit-mcp` (o MCP manda) ou httpx, senão "painel"; as rotas
   `/admin` não contam. Trabalho fora do Orbit: tabela `horas_lancadas`. Migração `c7e9a1b3d5f7`. No ar na VPS desde
   02/12/2026 (`c5cb380`).
+- **Clientes vindos de outro projeto (03/12/2026):** `POST /producao/importar` (`services/importacao.py`) recebe peças
+  prontas (idempotente por `origem_id`). Com `canais.publicacao_pelo_orbit` o que é futuro e automático fica "pronto";
+  manual e passado ficam "planejado"; o que o Orbit publicou nunca volta para a fila. O publicador posta a arte
+  importada como está (nada é redesenhado), stories só com `canais.stories_automaticos` (os "prontos" da Letícia
+  seguem à mão) e o local do post vem de `canais.instagram_location_id` (o global do servidor só vale para a
+  advocacia). **Rafaela Diniz publicada pelo Orbit desde 03/12/2026:** o projeto dela manda tudo com
+  `EDITORIAL/enviar_para_orbit.py` (no repositório da Rafa) e o publicador antigo de lá está desligado.
 - **Ainda jurídico no código (não entra na produção das novas):** `/content/gerar` (artigo de blog, carrossel antigo),
   e-mails/newsletter (`email_campaigns.py`, só gera com artigo aprovado), Google (presença), LinkedIn, blog no site da
   Letícia, datas editoriais. Revisar antes de ligar esses canais para outro cliente.
