@@ -63,6 +63,7 @@ class RascunhoIn(PesquisarIn):
     estilo: str
     pesquisa: dict | None = None
     pauta_id: uuid.UUID | None = None  # assunto escolhido (Planejamento ou pesquisado): a peça fica ligada a ele
+    gancho: str = Field(default="", max_length=300)  # gancho escolhido na apuração: a peça abre com ele
 
 
 class ReescreverIn(BaseModel):
@@ -321,7 +322,8 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
     pesquisa = payload.pesquisa or (pesquisa_da_pauta(pauta) if pauta else None) \
         or await estudio.pesquisar(payload.tema, area, nicho)
     textos = await estudio.escrever(payload.tema, area, estilo, pesquisa, cfg.voz if cfg else {},
-                                    await memorias_de_edicao(db, user.tenant_id), marca["nome"], nicho=nicho)
+                                    await memorias_de_edicao(db, user.tenant_id), marca["nome"], nicho=nicho,
+                                    gancho=payload.gancho)
     fotos = await estudio.buscar_fotos(textos.get("busca_foto", "")) if estilo.usa_foto else []
     foto = fotos[0] if fotos else None
     arte = await estudio.desenhar_peca(estilo, textos, marca, foto["url"] if foto else None,

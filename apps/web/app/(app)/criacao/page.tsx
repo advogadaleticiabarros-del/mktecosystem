@@ -23,6 +23,8 @@ type Pesquisa = {
   fatos?: { fato: string; url: string }[]; jurisprudencia?: { referencia: string; o_que_decide: string; url: string }[];
   novidades?: string[]; mitos?: { mito: string; verdade: string }[]; situacoes?: string[]; perguntas?: string[];
   profundidade?: { nivel: string; fatos_concretos: number; fontes: number; fontes_oficiais: number };
+  // Desde 03/12/2026: primeiras frases prontas, do nicho da conta; assunto curto ("início do verão") vem "amplo".
+  ganchos?: { gancho: string; angulo: string; formato: string; url: string }[]; amplo?: boolean;
 };
 type Foto = { url: string; autor?: string; pagina?: string; fonte?: string };
 type Aviso = { nivel: string; motivo: string };
@@ -85,6 +87,7 @@ type Aba = "apuracao" | "peca";
 export default function CriacaoPage() {
   const [estilos, setEstilos] = useState<Estilo[]>([]);
   const [tema, setTema] = useState("");
+  const [gancho, setGancho] = useState(""); // gancho escolhido na apuração: a peça abre com ele
   const [area, setArea] = useState(AREAS[0]);
   const areas = useAreas(AREAS);
   useEffect(() => {
@@ -157,12 +160,12 @@ export default function CriacaoPage() {
     if (tema.trim().length < 3) return;
     const r = await rodar("pesquisar", () =>
       chamar<Pesquisa>("/criacao/pesquisar", { method: "POST", body: JSON.stringify({ tema, area }) }));
-    if (r) { setPesquisa(r); setAba("apuracao"); }
+    if (r) { setPesquisa(r); setGancho(""); setAba("apuracao"); }
   }
 
   async function gerar() {
     const p = await rodar("gerar", () => chamar<Peca>("/criacao/rascunho", {
-      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id }),
+      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id, gancho }),
     }));
     if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
   }
@@ -254,7 +257,8 @@ export default function CriacaoPage() {
 
       <Card className="mb-4 space-y-3 p-4 hover:translate-y-0">
         <form onSubmit={pesquisar} className="flex flex-wrap items-center gap-2">
-          <Input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Assunto. Ex.: assédio moral na festa da firma"
+          <Input value={tema} onChange={(e) => { setTema(e.target.value); setGancho(""); }}
+            placeholder="Assunto, mesmo curto. Ex.: início do verão"
             className="min-w-[220px] flex-1" aria-label="Assunto" />
           <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área"
             className="h-8 rounded-lg border border-border bg-background px-2 text-sm">
@@ -383,7 +387,7 @@ export default function CriacaoPage() {
         <Painel titulo="Apuração"
           className={cn(aba === "apuracao" ? "block" : "hidden", "lg:col-start-2 lg:row-start-2 2xl:col-start-1 2xl:row-start-1 2xl:block")}>
           {!pesquisa ? (
-            <p className="text-sm text-muted-foreground">Escreva o assunto lá em cima e toque em Pesquisar. A apuração (fatos com fonte, base legal, tribunais e ângulos) aparece aqui. Também dá para gerar direto, sem pesquisa.</p>
+            <p className="text-sm text-muted-foreground">Escreva o assunto lá em cima, mesmo curto (ex.: início do verão), e toque em Pesquisar. Aqui aparecem ganchos prontos do seu ramo, fatos com fonte e ângulos. Também dá para gerar direto, sem pesquisa.</p>
           ) : (
             <div className="space-y-3 text-sm">
               {pesquisa.profundidade && (
@@ -393,6 +397,28 @@ export default function CriacaoPage() {
                 </p>
               )}
               {pesquisa.aviso && <p className="text-amber-600">{pesquisa.aviso}</p>}
+              {!!pesquisa.ganchos?.length && (
+                <div className="rounded-lg border border-border bg-muted/40 p-3">
+                  <p className="font-medium">Ganchos prontos <span className="text-xs font-normal text-muted-foreground">(toque em um para a peça abrir com ele)</span></p>
+                  <ul className="mt-2 space-y-2">{pesquisa.ganchos.map((g) => {
+                    const escolhido = gancho === g.gancho;
+                    return (
+                      <li key={g.gancho}>
+                        <button type="button" aria-pressed={escolhido}
+                          onClick={() => { setGancho(escolhido ? "" : g.gancho); if (!escolhido && g.angulo) setTema(g.angulo); }}
+                          className={cn("w-full rounded-md border px-3 py-2 text-left hover:bg-background",
+                            escolhido ? "border-primary bg-background" : "border-border")}>
+                          <span className="block font-medium">{escolhido && <Check className="mr-1 inline h-3.5 w-3.5 text-primary" />}{g.gancho}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {g.angulo}{g.formato && <> · {g.formato}</>}
+                          </span>
+                        </button>
+                        {g.url && <a href={g.url} target="_blank" rel="noreferrer" className="ml-3 text-xs text-primary hover:underline">fonte</a>}
+                      </li>);
+                  })}</ul>
+                  {gancho && <p className="mt-2 text-xs text-muted-foreground">Agora escolha o estilo e toque em Gerar peça.</p>}
+                </div>
+              )}
               <p>{pesquisa.resumo}</p>
               {!!pesquisa.fatos?.length && (
                 <div><p className="font-medium">Fatos com fonte</p>

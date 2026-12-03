@@ -112,7 +112,7 @@ class Estudio:
 
     async def escrever(self, tema: str, area: str, estilo_id: str, pesquisa: dict, voz: dict | None = None,
                        licoes: str = "", marca: str = "", pedido: str = "", atuais: dict | None = None,
-                       nicho=None) -> dict:
+                       nicho=None, gancho: str = "") -> dict:
         nicho = nicho or JURIDICO
         estilo = _estilo(estilo_id)
         voz = voz or {}
@@ -135,6 +135,11 @@ class Estudio:
             exemplo=json.dumps(estilo.exemplo, ensure_ascii=False), chaves=chaves, foto_dica=estilo.foto_dica,
             licoes=("\nLIÇÕES DE EDIÇÕES ANTERIORES (evite repetir):\n" + licoes) if licoes else "",
         )
+        if gancho.strip():
+            # Gancho que a usuária escolheu na apuração (03/12/2026): a peça abre com ele.
+            prompt += ("\n\nGANCHO ESCOLHIDO PELA USUÁRIA: abra a peça com esta ideia (no título ou na primeira página; "
+                       "pode encurtar para caber no limite de caracteres, sem mudar o sentido) e desenvolva o resto "
+                       "a partir dela:\n" + gancho.strip())
         if pedido.strip():
             # Correção pedida pela usuária (Pedir ajuste): a IA corrige em cima do texto atual, sem recomeçar.
             prompt += ("\n\nCORREÇÃO PEDIDA PELA USUÁRIA (aplique com prioridade, mude só o que ela pede e mantenha "

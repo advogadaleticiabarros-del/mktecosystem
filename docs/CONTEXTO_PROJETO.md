@@ -1537,6 +1537,16 @@ leves (Python, HTML/CSS e o Next.js que já existe); **sem custo novo de IA** (G
   `situacoes`, `perguntas`, `profundidade` (rasa se < 3 fatos concretos com fonte; o aviso sugere um recorte). Os
   campos antigos (`resumo`, `base_legal`, `pontos`, `cuidados`, `fontes`, `aviso`) continuam. A escrita recebe tudo e
   tem regra de usar fato concreto na arte e dois na legenda. Custo: 3 créditos do Tavily por pesquisa (antes 1).
+- **Ganchos prontos e assunto curto (03/12/2026, Jessica: "pesquisar assuntos com poucas palavras, como início do
+  verão, para que dê os ganchos para eu usar mesmo" + "precisa nichar a cada usuário"):** a pesquisa devolve
+  `ganchos` (6 a 8: `gancho` = primeira frase até 90 caracteres, `angulo` = recorte que vira o assunto, `formato`,
+  `url` da fonte) e `amplo`. Assunto com até 4 palavras (`assunto_amplo`) ganha bloco "ASSUNTO AMPLO" no prompt
+  (ligar o momento ao ramo e ao público) e 1 busca a mais (`tema + consulta_padrao` do nicho: 4 créditos do Tavily).
+  O prompt leva a data de hoje e o perfil da conta (`perfil_da_conta`: `redacao.quem` + `redacao.publico` do nicho do
+  cliente, com o que a conta gravou em `voz["redacao"]`), então cada usuário recebe ganchos do nicho dele. Assunto amplo
+  com ganchos troca o aviso de "pesquisa rasa" por "escolha um gancho". Na tela, bloco "Ganchos prontos" no topo da
+  Apuração: tocar põe o ângulo no assunto e manda `gancho` no `/criacao/rascunho`; `Estudio.escrever(gancho=...)`
+  acrescenta "GANCHO ESCOLHIDO" ao prompt (a peça abre com ele). Testes em `test_criacao_pesquisa.py` e `test_criacao.py`.
 - **Peça guardada** como `ContentPiece` `tipo="estatico"`, `corpo.origem="criacao"`, com `imagem`, `textos`, `pesquisa`,
   `fotos_opcoes`, `avisos` (limites + `conformidade_oab` + máx. 5 hashtags; "bloqueia" trava o Aprovar). Cada redesenho é
   arquivo novo em `/media/criacao-*.jpg` e o anterior fica em `versoes_anteriores`.

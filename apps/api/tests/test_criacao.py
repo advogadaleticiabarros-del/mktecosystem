@@ -131,7 +131,7 @@ def test_assinatura_usa_o_logotipo_oficial_e_sem_ele_as_iniciais():
 
 @pytest.mark.anyio
 async def test_estudio_pesquisa_escreve_e_desenha(tmp_path):
-    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA])
+    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA, TEXTOS_IA])
     desenhista = DesenhistaFalso()
     estudio = Estudio(ia, BuscadorFalso(), FotosFalsas(), desenhista, tmp_path, "https://api/media")
 
@@ -142,6 +142,11 @@ async def test_estudio_pesquisa_escreve_e_desenha(tmp_path):
     textos = await estudio.escrever("atraso", "Trabalhista", "palavra_de_ouro", pesquisa, {"principios": ["Sem juridiquês"]})
     assert textos["palavra"] == "ATRASO" and textos["legenda"].startswith("Atrasou")
     assert "Sem juridiquês" in ia.prompts[1] and '"palavra" (11 caracteres' in ia.prompts[1]
+    assert "GANCHO ESCOLHIDO" not in ia.prompts[1]
+
+    # Gancho escolhido na apuração (03/12/2026): a peça abre com ele.
+    await estudio.escrever("atraso", "Trabalhista", "palavra_de_ouro", pesquisa, gancho="Três atrasos não dão justa causa.")
+    assert "GANCHO ESCOLHIDO" in ia.prompts[2] and "Três atrasos não dão justa causa." in ia.prompts[2]
 
     fotos = await estudio.buscar_fotos(textos["busca_foto"])
     url = await estudio.desenhar("palavra_de_ouro", textos, MARCA, fotos[0]["url"])

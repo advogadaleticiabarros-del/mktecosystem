@@ -114,3 +114,66 @@ def test_area_constitucional_e_reconhecida_no_jornalista_e_na_analise():
     assert _area("Direito Constitucional") == "Constitucional"
     assert any("STF" in c for c in _consultas([], None))
     assert any(nome == "Constitucional" for nome, _ in _AREAS)
+
+
+# Assunto em poucas palavras ("início do verão"): a pesquisa liga ao ramo e devolve ganchos prontos (03/12/2026).
+GANCHOS_IA = {**FATOS_IA, "ganchos": [
+    {"gancho": "O sol de dezembro mancha mais do que o de julho.", "angulo": "índice UV no começo do verão",
+     "formato": "carrossel", "fonte": 1},
+    {"gancho": "", "angulo": "vazio é descartado"},
+    "texto solto é descartado",
+    {"gancho": "Protetor de manhã só não segura até a praia.", "angulo": "reaplicação do protetor",
+     "formato": "frase", "fonte": 99},
+]}
+
+
+def test_assunto_amplo_reconhece_poucas_palavras():
+    from app.criacao.pesquisa import assunto_amplo
+    assert assunto_amplo("início do verão") and assunto_amplo("Natal") and assunto_amplo("volta às aulas")
+    assert not assunto_amplo("estabilidade da gestante no contrato de experiência")
+
+
+@pytest.mark.anyio
+async def test_assunto_amplo_pede_ganchos_ligados_ao_ramo_com_a_data_de_hoje():
+    from datetime import date
+    ia = IAFalsa(GANCHOS_IA)
+    web = WebFalsa()
+    r = await Pesquisadora(ia, web, None, hoje=date(2026, 12, 3)).pesquisar("início do verão", "Direito Trabalhista")
+    prompt = ia.prompts[0]
+    assert "03/12/2026" in prompt and "ASSUNTO AMPLO" in prompt and "ganchos" in prompt
+    assert len(web.chamadas) == 4  # uma busca a mais para achar o lado do ramo no assunto amplo
+    assert [g["gancho"] for g in r["ganchos"]] == ["O sol de dezembro mancha mais do que o de julho.",
+                                                  "Protetor de manhã só não segura até a praia."]
+    assert r["ganchos"][0]["url"].startswith("https://") and r["ganchos"][1]["url"] == ""
+    assert r["ganchos"][0]["angulo"] == "índice UV no começo do verão" and r["ganchos"][0]["formato"] == "carrossel"
+    assert r["amplo"] is True
+
+
+@pytest.mark.anyio
+async def test_assunto_especifico_tambem_traz_ganchos_sem_busca_extra():
+    ia = IAFalsa(GANCHOS_IA)
+    web = WebFalsa()
+    r = await Pesquisadora(ia, web, None).pesquisar("estabilidade da gestante no contrato de experiência",
+                                                    "Direito Trabalhista")
+    assert "ASSUNTO AMPLO" not in ia.prompts[0] and len(web.chamadas) == 3
+    assert r["ganchos"] and r["amplo"] is False
+
+
+@pytest.mark.anyio
+async def test_assunto_amplo_raso_manda_escolher_um_gancho():
+    rasa = {"resumo": "Verão chegando.", "fatos": [], "ganchos": [
+        {"gancho": "Férias de dezembro: quem marca a data é a empresa.", "angulo": "quem escolhe as férias"}]}
+    r = await Pesquisadora(IAFalsa(rasa), WebFalsa(), None).pesquisar("início do verão", "Trabalhista")
+    assert "gancho" in r["aviso"].lower() and "rasa" not in r["aviso"].lower()
+
+
+@pytest.mark.anyio
+async def test_ganchos_saem_do_nicho_e_do_publico_de_cada_conta():
+    """'Precisa nichar a cada usuário' (03/12/2026): o pedido leva quem é a conta e o público dela."""
+    from app.nicho import nicho_do_cliente
+    nicho = nicho_do_cliente("estetica", voz={"redacao": {"publico": "Mulheres de 30 a 50 anos com melasma."}},
+                             cliente="Estúdio Teste")
+    ia = IAFalsa(GANCHOS_IA)
+    await Pesquisadora(ia, WebFalsa(), None, nicho).pesquisar("início do verão", "Pele sem mistério")
+    assert "Estúdio Teste" in ia.prompts[0] and "Mulheres de 30 a 50 anos com melasma." in ia.prompts[0]
+    assert "esteticista" in ia.prompts[0] and "advogad" not in ia.prompts[0].lower()

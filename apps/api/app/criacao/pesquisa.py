@@ -13,6 +13,7 @@ requisito ou exceção, cada um ligado a uma fonte, e a pesquisa diz se ficou ra
 import asyncio
 import re
 from dataclasses import dataclass
+from datetime import date
 from typing import Protocol
 from urllib.parse import urlparse
 
@@ -20,6 +21,12 @@ OFICIAIS = ["planalto.gov.br", "gov.br", "tst.jus.br", "stj.jus.br", "stf.jus.br
             "senado.leg.br", "lexml.gov.br"]
 _OFICIAL = re.compile(r"(\.|^)(gov|jus|leg|mp)\.br$", re.I)
 MAX_FONTES = 14
+MAX_PALAVRAS_AMPLO = 4  # "início do verão", "Natal", "volta às aulas": momento ou tema largo, não um recorte
+
+
+def assunto_amplo(tema: str) -> bool:
+    """Assunto em poucas palavras: a pesquisa liga ao ramo do perfil e foca em ganchos (pedido de 03/12/2026)."""
+    return len(tema.split()) <= MAX_PALAVRAS_AMPLO
 
 
 class BuscaWeb(Protocol):
@@ -58,7 +65,8 @@ def consultas(tema: str, area: str) -> list[Consulta]:
 PROMPT = """\
 Você é {pesquisadora} de um perfil de Instagram de {area} no Brasil. O perfil já é cheio de post genérico na
 concorrência; o nosso só se destaca com informação específica, que a pessoa não acha em qualquer lugar.
-Tema: "{tema}"
+{perfil}Tema: "{tema}"
+Hoje é {hoje}.{amplo}
 
 FONTES (numeradas; as marcadas [OFICIAL] valem mais; use só o que for confiável; data quando houver):
 {fontes}
@@ -81,8 +89,30 @@ Devolva JSON:
   "situacoes": [str] (3 a 5 cenas concretas do dia a dia em que isso acontece),
   "perguntas": [str] (3 a 5 perguntas como o público escreve nos comentários),
   "pontos": [str] (4 a 6 ângulos de post, cada um um gancho específico, nunca o tema repetido),
+  "ganchos": [{{"gancho": str (a primeira frase do post, até 90 caracteres, que faz a pessoa parar de rolar:
+               número, contraste, erro comum, mito, cena ou pergunta; nada de clichê nem promessa),
+               "angulo": str (o recorte específico em uma frase, que vira o assunto da peça),
+               "formato": "carrossel" | "frase" | "pergunta" | "reels",
+               "fonte": int (número da fonte que sustenta; 0 se for só cena do dia a dia)}}] (6 a 8, variados),
   "cuidados": [str] (o que está em disputa, desatualizado ou depende do caso)}}
 """
+
+
+AMPLO = """
+ASSUNTO AMPLO: o tema veio em poucas palavras (um momento do ano, data, estação ou assunto largo). Não pesquise o
+tema solto: descubra onde ele encosta no ramo deste perfil ({area}) e na vida do público dele neste momento (o que muda, o que aparece mais,
+o erro que as pessoas cometem, a dúvida que surge agora) e transforme isso em ganchos. Os ganchos são a parte mais
+importante: concretos, de época, usáveis como primeira frase de um post hoje."""
+
+
+def perfil_da_conta(nicho) -> str:
+    """Quem é a conta e quem a segue, da conta do cliente (TenantConfig.voz["redacao"]): os ganchos saem do nicho
+    de cada usuário, nunca de um padrão geral."""
+    redacao = getattr(nicho, "redacao", None)
+    if redacao is None:
+        return ""
+    quem = re.sub(r"^a jornalista da redação d[aeo]s?\s+", "", redacao.quem).strip()
+    return f"PERFIL (os ganchos são para ele e para o público dele): {quem}. {redacao.publico}\n"
 
 
 def _dominio(url: str) -> str:
@@ -98,8 +128,10 @@ def _lista(valor) -> list:
 
 
 class Pesquisadora:
-    def __init__(self, ia, web: BuscaWeb | None, noticias: BuscaNoticias | None = None, nicho=None) -> None:
+    def __init__(self, ia, web: BuscaWeb | None, noticias: BuscaNoticias | None = None, nicho=None,
+                 hoje: date | None = None) -> None:
         from app.nicho import JURIDICO  # o padrão de sempre (Dra. Letícia)
+        self._hoje = hoje
         self._ia = ia
         self._web = web
         self._noticias = noticias
@@ -119,7 +151,10 @@ class Pesquisadora:
     async def _coletar(self, tema: str, area: str) -> tuple[list[dict], list[str]]:
         tarefas, nomes = [], []
         if self._web is not None:
-            for texto, oficial in self._nicho.consultas_pesquisa(tema, area):
+            buscas = self._nicho.consultas_pesquisa(tema, area)
+            if assunto_amplo(tema):  # o lado do ramo no assunto largo ("início do verão" + o que o setor discute)
+                buscas.append((f"{tema} {self._nicho.consulta_padrao}", False))
+            for texto, oficial in buscas:
                 c = Consulta(texto, oficial)
                 tarefas.append(self._buscar_web(c))
                 nomes.append("web")
@@ -143,12 +178,14 @@ class Pesquisadora:
 
     async def pesquisar(self, tema: str, area: str) -> dict:
         fontes, falhas = await self._coletar(tema, area)
+        amplo = assunto_amplo(tema)
         texto_fontes = "\n\n".join(
             f"[{i + 1}]{' [OFICIAL]' if f['oficial'] else ''} {f['titulo']} ({f['url']}){' · ' + f['data'] if f['data'] else ''}"
             f"\n{f['trecho']}" for i, f in enumerate(fontes)) or "(nenhuma fonte encontrada; use só o que tiver certeza)"
         bruto = await self._ia.generate_json(PROMPT.format(
             area=area, tema=tema, fontes=texto_fontes, pesquisadora=self._nicho.pesquisadora,
-            proibido=self._nicho.proibido_generico))
+            proibido=self._nicho.proibido_generico, hoje=(self._hoje or date.today()).strftime("%d/%m/%Y"),
+            amplo=AMPLO.format(area=area) if amplo else "", perfil=perfil_da_conta(self._nicho)))
 
         def link(n) -> str:
             return fontes[n - 1]["url"] if isinstance(n, int) and 0 < n <= len(fontes) else ""
@@ -169,6 +206,10 @@ class Pesquisadora:
             "perguntas": [str(x) for x in _lista(bruto.get("perguntas"))],
             "pontos": [str(x) for x in _lista(bruto.get("pontos"))],
             "cuidados": [str(x) for x in _lista(bruto.get("cuidados"))],
+            "ganchos": [{"gancho": str(g["gancho"]).strip(), "angulo": str(g.get("angulo") or "").strip(),
+                         "formato": str(g.get("formato") or ""), "url": link(g.get("fonte"))}
+                        for g in _lista(bruto.get("ganchos")) if isinstance(g, dict) and str(g.get("gancho") or "").strip()],
+            "amplo": amplo,
             "fontes": fontes,
         }
         r["profundidade"] = self._profundidade(r)
@@ -191,7 +232,9 @@ class Pesquisadora:
             partes.append(f"A busca na web falhou ({'; '.join(falhas)[:120]}); o resumo veio só da IA. Confira a lei.")
         elif falhas:
             partes.append(f"Parte da busca falhou ({'; '.join(falhas)[:120]}).")
-        if r["profundidade"]["nivel"] == "rasa":
+        if r["amplo"] and r["ganchos"]:
+            partes.append("Assunto amplo: escolha um dos ganchos abaixo para a peça sair específica.")
+        elif r["profundidade"]["nivel"] == "rasa":
             sugestoes = (r["perguntas"] + r["pontos"])[:2]
             partes.append("Pesquisa rasa: poucos fatos concretos com fonte. Tente um assunto mais específico"
                           + (f", por exemplo: {' / '.join(sugestoes)}" if sugestoes else "") + ".")
