@@ -553,7 +553,7 @@ descarta matéria antiga pela data (na ronda diária trazia notícias de meses
 atrás); resposta pedida em texto com citações (JSON não traz `url_citation`).
 Pendência: decidir se vale ativar o faturamento do Gemini.
 
-**Pedido sob encomenda mais amplo (04/12/2026, Jessica: "a pesquisa seja mais ampla, não precisa ser apenas por
+**Pedido sob encomenda mais amplo (04/12/2026, no ar desde `0483306`; Jessica: "a pesquisa seja mais ampla, não precisa ser apenas por
 onde está sendo"; "Pacote estético para casal" voltava "nada novo e confiável"):** o pedido não fica mais preso a
 notícia do mês. `DIAS_PEDIDO = 365` (a ronda continua 7); consultas a mais (`SUFIXOS_PEDIDO`: tendência, dúvidas
 mais comuns); `OpenAINoticias(amplo=True)` no pedido, com `PROMPT_AMPLO` (guia, estudo, pesquisa de mercado,
