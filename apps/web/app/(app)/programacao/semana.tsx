@@ -153,7 +153,10 @@ export function VistaSemana({ pecas, pautas, onAbrir, onEditar, onAprovarEmSeque
                       onClick={() => (x.peca ? onAbrir(x.peca) : x.agendamento && onEditar(x.agendamento))}
                       className={cn("rounded border-l-2 px-2 py-1 text-left text-xs leading-tight", CANAL_COR[x.canal])}
                     >
-                      <span className="text-muted-foreground">{x.canal === "email" ? "E-mail" : "Blog"} {x.hora}</span>
+                      <span className="text-muted-foreground">
+                        {publicado(x) && <BolinhaPublicado />}
+                        {x.canal === "email" ? "E-mail" : "Blog"} {x.hora}
+                      </span>
                       <span className="line-clamp-2">{x.titulo}</span>
                     </button>
                   ))}
@@ -178,6 +181,7 @@ function CartaoDoFeed({ item, pautas, onAbrir, onEditar }: { item: ItemDia; paut
         className="rounded-lg border border-dashed border-primary/50 p-2 text-left text-xs"
       >
         <span className="text-muted-foreground">
+          {publicado(item) && <BolinhaPublicado />}
           {item.hora} · {item.agendamento?.status ?? "planejado"}
         </span>
         <span className="line-clamp-2 font-medium">{item.titulo}</span>
@@ -194,12 +198,29 @@ function CartaoDoFeed({ item, pautas, onAbrir, onEditar }: { item: ItemDia; paut
       <Miniatura peca={peca} className="h-16 w-12" />
       <span className="min-w-0">
         <span className="block text-muted-foreground">
+          {publicado(item) && <BolinhaPublicado />}
           {item.hora} · {TIPOS[peca.tipo] ?? peca.tipo}
         </span>
         <span className="line-clamp-2 font-medium">{titulo(peca, pautas)}</span>
         {pendente && <span className="text-amber-700">para aprovar</span>}
       </span>
     </button>
+  );
+}
+
+/* Já foi ao ar: a peça marcada como publicada (ou o agendamento sem peça com situação "publicado"). */
+function publicado(item: ItemDia) {
+  return item.peca?.status === "publicado" || item.agendamento?.status === "publicado";
+}
+
+function BolinhaPublicado() {
+  return (
+    <span
+      role="img"
+      aria-label="Publicado"
+      title="Publicado"
+      className="mr-1 inline-block size-2 rounded-full bg-emerald-500 align-middle ring-2 ring-emerald-500/20"
+    />
   );
 }
 
