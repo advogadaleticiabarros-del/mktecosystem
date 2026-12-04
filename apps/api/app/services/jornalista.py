@@ -362,7 +362,9 @@ def criar_jornalista(openai_key: str | None = None, pedido: bool = False) -> tup
     from app.integrations.noticias.google_news import GoogleNewsRSS
 
     fontes: list[Buscador] = [GoogleNewsRSS()]
-    if settings.TAVILY_API_KEY:
+    # Tavily só no pedido sob encomenda (04/12/2026): na ronda diária ele gastava ~33 buscas por dia, quase o plano
+    # gratuito inteiro; o Google Notícias (sem custo) cobre a ronda.
+    if settings.TAVILY_API_KEY and pedido:
         from app.integrations.noticias.tavily_noticias import TavilyNoticias
         from app.integrations.search.tavily_client import TavilyClient
 

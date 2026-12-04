@@ -257,3 +257,17 @@ async def test_busca_na_web_aberta_vira_noticia_sem_data():
     achadas = await TavilyWeb(t).buscar("pacote estético para casal", 365)
     assert t.chamadas == [{"topic": "general", "days": None}]  # web aberta, sem limite de data
     assert len(achadas) == 1 and achadas[0].fonte == "revistaestetica.com.br" and achadas[0].publicado_em is None
+
+
+def test_ronda_diaria_nao_gasta_tavily_e_o_pedido_usa(monkeypatch):
+    """04/12/2026: a ronda gastava ~33 buscas do Tavily por dia (quase o plano gratuito inteiro)."""
+    from app.config import settings
+    from app.services.jornalista import criar_jornalista
+
+    monkeypatch.setattr(settings, "TAVILY_API_KEY", "t")
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "g")
+    ronda, _ = criar_jornalista(openai_key="o")
+    pedido, _ = criar_jornalista(openai_key="o", pedido=True)
+    nomes = lambda b: {type(x).__name__ for x in b._buscadores}
+    assert not {"TavilyNoticias", "TavilyWeb"} & nomes(ronda) and "GoogleNewsRSS" in nomes(ronda)
+    assert {"TavilyNoticias", "TavilyWeb", "OpenAINoticias"} <= nomes(pedido)

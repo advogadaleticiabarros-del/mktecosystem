@@ -38,11 +38,12 @@ async def get_estudio(db: Banco, user: Usuario) -> Estudio:
     from app.integrations.ai.fabrica import criar_ia
     from app.integrations.ai.gemini import GeminiClient
     from app.integrations.imagens.banco import criar_banco_de_fotos
-    from app.integrations.search.tavily_client import TavilyClient
+    from app.integrations.search.busca_web import criar_busca_web
     from app.services.chaves_api import obter_chave
 
-    ia = criar_ia(await obter_chave(db, user.tenant_id, "openai")) or GeminiClient(api_key=settings.GEMINI_API_KEY)
-    buscador = TavilyClient(api_key=settings.TAVILY_API_KEY) if settings.TAVILY_API_KEY else None
+    chave_openai = await obter_chave(db, user.tenant_id, "openai")
+    ia = criar_ia(chave_openai) or GeminiClient(api_key=settings.GEMINI_API_KEY)
+    buscador = criar_busca_web(chave_openai)  # Tavily com a pesquisa web da OpenAI de reserva (04/12/2026)
     fotos = criar_banco_de_fotos(pexels=await obter_chave(db, user.tenant_id, "pexels") or settings.PEXELS_API_KEY,
                                  pixabay=await obter_chave(db, user.tenant_id, "pixabay"))
     from app.integrations.noticias.google_news import GoogleNewsRSS

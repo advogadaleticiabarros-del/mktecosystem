@@ -4,6 +4,7 @@ Ativado só com ENABLE_SCHEDULER=true (produção). Em dev/testes fica desligado
 para não disparar envios acidentais.
 """
 import logging
+from datetime import datetime, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -15,7 +16,7 @@ from app.integrations.ai.fabrica import criar_ia
 from app.integrations.ai.gemini import GeminiClient
 from app.integrations.ai.groq_client import GroqClient
 from app.integrations.email.resend_client import ResendClient
-from app.integrations.search.tavily_client import TavilyClient
+from app.integrations.search.busca_web import criar_busca_web
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.tenant import Tenant
@@ -33,7 +34,7 @@ from app.services.instagram_publisher import publicar_agendamentos_prontos
 from app.services.chaves_api import obter_chave
 from app.services.jornalista import apurar, criar_jornalista
 from app.services.radar_referencias import LeitorInstagram, vigiar
-from app.services.verificacao_atualidade import verificar_atualidade
+from app.services.verificacao_atualidade import pautas_para_verificar, verificar_atualidade
 from app.services.agendamento_horario import hoje_brasilia
 
 logger = logging.getLogger(__name__)
@@ -93,50 +94,36 @@ async def job_rascunho_newsletter() -> None:
 
 
 async def job_verificacao_atualidade() -> None:
-    """Reverifica diariamente pautas e conteúdos ainda não publicados —
-    pega mudanças de lei/decisão que aconteceram depois da aprovação
-    (foi assim que a revisão da vida toda quase saiu errada, 2026-07-30).
+    """Reverifica pautas e peças que vão ao ar logo — pega mudanças de lei/decisão que aconteceram depois da
+    aprovação (foi assim que a revisão da vida toda quase saiu errada, 2026-07-30).
+
+    Desde 04/12/2026 só o que vai ao ar nos próximos dias e as pautas aprovadas, cada pauta no máximo 1 vez por
+    semana (`pautas_para_verificar`): conferir tudo todo dia gastava ~1.000 buscas por dia. O alerta da pauta vale
+    para as peças dela que ainda não saíram.
     """
-    if not settings.TAVILY_API_KEY:
+    busca = criar_busca_web()
+    if busca is None:
         return
 
     ai = GroqClient(api_key=settings.GROQ_API_KEY)
-    tavily = TavilyClient(api_key=settings.TAVILY_API_KEY)
     total = 0
-
     async with SessionLocal() as db:
-        pautas = (
-            (await db.execute(select(Pauta).where(Pauta.status.in_(["sugerida", "aprovada"]))))
-            .scalars()
-            .all()
-        )
-        for pauta in pautas:
-            alerta, verificado_em = await verificar_atualidade(pauta.titulo, pauta.area, ai, tavily)
+        agora = datetime.now(timezone.utc)
+        for pauta in await pautas_para_verificar(db, hoje_brasilia(), agora):
+            alerta, verificado_em = await verificar_atualidade(pauta.titulo, pauta.area, ai, busca)
             pauta.alerta_atualidade = alerta
             pauta.verificado_em = verificado_em
+            pecas = (await db.execute(select(ContentPiece).where(
+                ContentPiece.pauta_id == pauta.id, ContentPiece.status != "publicado"))).scalars().all()
+            for piece in pecas:
+                piece.alerta_atualidade = alerta
+                piece.verificado_em = verificado_em
             if alerta:
                 total += 1
-
-        pieces = (
-            (await db.execute(select(ContentPiece).where(ContentPiece.status != "publicado")))
-            .scalars()
-            .all()
-        )
-        for piece in pieces:
-            pauta_result = await db.execute(select(Pauta).where(Pauta.id == piece.pauta_id))
-            pauta = pauta_result.scalar_one_or_none()
-            if pauta is None:
-                continue
-            alerta, verificado_em = await verificar_atualidade(pauta.titulo, pauta.area, ai, tavily)
-            piece.alerta_atualidade = alerta
-            piece.verificado_em = verificado_em
-            if alerta:
-                total += 1
-
         await db.commit()
 
     if total:
-        logger.warning("Verificação de atualidade: %d itens com alerta de desatualização.", total)
+        logger.warning("Verificação de atualidade: %d pautas com alerta de desatualização.", total)
 
 
 async def job_jornalista() -> None:

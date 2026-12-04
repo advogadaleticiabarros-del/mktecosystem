@@ -564,6 +564,19 @@ busca ampla da OpenAI trouxe 6 páginas para "pacote estético para casal" (Goog
 relação em 365). **Tavily com limite do plano estourado (erro 432) em 04/12/2026**: a pesquisa da Criação e o
 Jornalista estão sem ele até renovar.
 
+**Busca na web com reserva e economia do Tavily (04/12/2026, Jessica: "faça isso [OpenAI quando o Tavily falhar]...
+com a mesma qualidade; tem algo mais para gastar menos?"):** o plano gratuito do Tavily (Researcher, 1.000 buscas
+por mês) acabava no 1º dia: a verificação de atualidade das 5h conferia todas as pautas sugeridas/aprovadas (542) e
+peças não publicadas (452), ~994 buscas por dia, e a ronda do Jornalista gastava mais ~33 por dia. Mudanças:
+`app/integrations/search/busca_web.py` (`criar_busca_web(openai_key)` → `BuscaComReserva(Tavily, OpenAIBuscaWeb)`,
+mesma interface `search` do TavilyClient; a OpenAI devolve só páginas citadas, com o parágrafo de dados, e respeita
+`include_domains` via `filters.allowed_domains`, com nova tentativa sem filtro se der 400; 401/403/429/432/433 pausam
+o Tavily por 6 h para a mesma chave) usada na Criação (`get_estudio`), na aprovação de peça (`content.py`) e na
+verificação; `pautas_para_verificar` (peças agendadas para hoje até +3 dias e pautas aprovadas, cada pauta no
+máximo 1 vez a cada 7 dias, até 20 por dia; o alerta da pauta vale para as peças dela não publicadas); ronda diária
+do Jornalista sem Tavily (só Google Notícias; Tavily fica no pedido sob encomenda). Teste real na VPS: Tavily 432 →
+reserva OpenAI respondeu em 6-7 s com páginas oficiais (gov.br, saude.gov.br, sbd.org.br).
+
 ### Primeira programação automática (08/10/2026)
 
 Peças prontas do Editorial (Desktop\Editorial 28/09–04/10) + artes novas
