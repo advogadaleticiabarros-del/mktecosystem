@@ -19,16 +19,15 @@ Print da aba Melhorias (7 itens) com "vamos resolver essas questões".
 ## Verificado
 - `curl` nas duas páginas: HTTP 200 e GA presente.
 - `pytest tests/test_checagem_site.py`: 3 passaram (o teste novo falhava antes da correção).
-- **Não verificado:** a API na VPS ainda não tem o `a97a581` — o deploy foi barrado pela trava do modo automático.
-  Até o deploy, o item do blog continua aparecendo no painel.
+- API publicada na VPS com autorização da Jessica (VPS em `040813e`; `vps-api-1` no ar, sem erro no log, correção
+  presente no contêiner). **Não verificado:** o painel depois de "Atualizar agora".
 
 ## Decisões e porquês
 - Editar só o GA no arquivo do servidor (não subir a cópia local), para não publicar trabalho alheio inacabado.
 - Itens do Perfil da Empresa (descrição do serviço, fotos) mudam conteúdo público: ficam para a Jessica confirmar.
 
 ## Pendente
-- Deploy da API (Jessica): `cd /home/orbit-src && git pull --ff-only && cd deploy/vps && docker compose up -d --build api`.
-- Depois do deploy, "Atualizar agora" no painel e marcar Analytics como feito.
+- "Atualizar agora" no painel para os dois itens do site sumirem.
 - Perfil (Jessica/Dra.): descrever o serviço "Advogada Penal" (confirmar se o serviço é da Dra. Carolina Prado), enviar
   fotos novas (espaço, Dra., atendimento), pedir avaliações a clientes com caso encerrado, olhar a queda de aparições.
 - Commit dos arquivos de `lp/` junto com o trabalho das calculadoras, por quem estiver nele.
