@@ -1874,3 +1874,9 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
     para conta jurídica (os outros agrupam pelos serviços do Perfil), região pela cidade do Perfil. A API devolve
     `cliente: {nome, juridico}` em `/presenca`.
   - Relatório: `docs/contexto/relatorios/2026-12-04-melhorias-google-por-cliente.md`.
+
+### LPs e páginas (04/12/2026)
+Menu Canais → **LPs e páginas** (`/paginas`): páginas do site do cliente para abrir com um clique. A lista fica na conta
+de cada cliente, em `canais.paginas` da marca (`{site, lista:[{grupo,titulo,endereco,nota}]}`), editada na própria tela
+em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um cliente no repositório. Lógica em
+`apps/web/lib/paginas.ts` (teste `paginas.test.mts`). Relatório: `docs/contexto/relatorios/2026-12-04-secao-lps-e-paginas.md`.
