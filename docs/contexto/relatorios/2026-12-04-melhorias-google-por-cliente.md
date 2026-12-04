@@ -38,5 +38,5 @@ nada misturado, nenhum material, nada."
   recomendações já saem sem o site da Letícia (a checagem antiga é descartada).
 
 ## Pendente
-- Publicar na VPS: o deploy puxa a `main` inteira, que tem também o commit `09459f2` (busca na web OpenAI/Tavily) de outra
-  sessão, ainda sem o ok da Jessica para ir ao ar.
+- Publicado na VPS em 04/12 (API recriada, painel copiado; backup do painel em `/root/backup-orbit-web-20261204-1440-google-cliente`), com o ok da Jessica, junto com o `09459f2`.
+- A trava do site compara com o domínio recalculado do link do Perfil (a coleta antiga da Rafa gravou "vercel.app" no painel e na checagem).

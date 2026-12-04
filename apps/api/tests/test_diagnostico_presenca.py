@@ -28,7 +28,7 @@ def _painel(**mudancas) -> dict:
         "palavras_chave": [{"termo": "advogada gestante"}],
         "search_console": {"consultas": [], "paginas": []},
         "analytics": {"ia": {"total_90d": 3}},
-        "site": {"paginas_sem_analytics": [], "paginas_sem_descricao": [], "robos_ia_bloqueados": [],
+        "site": {"dominio": "advogadaleticiabarros.com.br", "paginas_sem_analytics": [], "paginas_sem_descricao": [], "robos_ia_bloqueados": [],
                  "llms_txt": True, "home": {"schemas": ["LegalService"]}},
     }
     painel.update(mudancas)
@@ -98,7 +98,7 @@ def test_site_ia_e_configuracao():
         erros={"avaliacoes": {"tipo": "api_desativada", "ativar_em": "https://console"},
                "analytics": {"tipo": "reconectar"}},
         analytics={"ia": {"total_90d": 0}},
-        site={"paginas_sem_analytics": ["lp/guia.html"], "paginas_sem_descricao": [], "robos_ia_bloqueados": ["GPTBot"],
+        site={"dominio": "advogadaleticiabarros.com.br", "paginas_sem_analytics": ["lp/guia.html"], "paginas_sem_descricao": [], "robos_ia_bloqueados": ["GPTBot"],
               "llms_txt": False, "home": {"schemas": []}},
     ))
     assert chaves[:2] == ["config-ativar-avaliacoes", "config-reconectar"]
@@ -121,16 +121,16 @@ def test_teste_mensal_nas_ias_aparece_a_partir_do_dia_24_com_chave_do_mes():
 
 
 def _painel_rafa(**mudancas) -> dict:
-    return _painel(
-        dominio="rafaeladiniz.vercel.app",
-        perfil={"titulo": "Rafaela Diniz Estética", "cidade": "Serra",
+    return _painel(**{
+        "dominio": "rafaeladiniz.vercel.app",
+        "perfil": {"titulo": "Rafaela Diniz Estética", "cidade": "Serra",
                 "descricao": "Estética facial e corporal em Serra. " + "x" * 500,
                 "site": "https://rafaeladiniz.vercel.app/bio",
                 "servicos": [{"nome": "Limpeza de pele", "descricao": "3º passo do protocolo"}],
                 "link_avaliar": "https://review"},
-        avaliacoes={"media": 5.0, "total": 37, "sem_resposta": 37, "ultimos_30d": 2, "lista": []},
+        "avaliacoes": {"media": 5.0, "total": 37, "sem_resposta": 37, "ultimos_30d": 2, "lista": []},
         **mudancas,
-    )
+    })
 
 
 def test_conta_de_estetica_nao_recebe_nada_da_advocacia():
@@ -141,6 +141,9 @@ def test_conta_de_estetica_nao_recebe_nada_da_advocacia():
                        "home": {"schemas": ["LegalService"]}}
     recs = {r["chave"]: r for r in diagnosticar(_painel_rafa(site=site_da_leticia), date(2026, 12, 24), ESTETICISTA)}
     assert "site-sem-analytics" not in recs and "site-schema" not in recs
+    # coleta antiga: domínio da plataforma gravado no painel e na checagem
+    antiga = _painel_rafa(dominio="vercel.app", site={**site_da_leticia, "dominio": "vercel.app"})
+    assert "site-sem-analytics" not in {r["chave"] for r in diagnosticar(antiga, HOJE, ESTETICISTA)}
     assert "perfil-servicos-digitacao" not in recs
     assert recs["perfil-site-utm"]["itens"] == [
         "https://rafaeladiniz.vercel.app/bio?utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa"]

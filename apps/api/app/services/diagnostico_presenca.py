@@ -16,6 +16,8 @@ from datetime import date, datetime
 from typing import Callable
 from urllib.parse import urlparse, urlunparse
 
+from app.services.presenca_google import dominio_raiz
+
 ORDEM = {"alta": 0, "media": 1, "baixa": 2}
 NOMES_SECAO = {
     "perfil": "dados do Perfil", "atributos": "atributos do Perfil", "desempenho": "desempenho do Perfil",
@@ -300,8 +302,10 @@ def _site_e_ia(painel: dict, hoje: date, cliente: Cliente) -> list[dict]:
             itens=perguntas,
         ))
     site = painel.get("site")
-    # A checagem tem que ser do site deste cliente; uma de outro domínio (coleta antiga) não vale.
-    if site and site.get("dominio") not in (None, painel.get("dominio")):
+    # A checagem tem que ser do site deste cliente: o domínio é recalculado do link do Perfil, porque coletas
+    # antigas gravaram o domínio da plataforma ("vercel.app") e leram o site de outro cliente.
+    dominio = dominio_raiz((painel.get("perfil") or {}).get("site")) or painel.get("dominio")
+    if site and site.get("dominio") != dominio:
         site = None
     if site:
         if site["paginas_sem_analytics"]:
