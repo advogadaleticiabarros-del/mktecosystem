@@ -89,12 +89,12 @@ function CartaoAvaliacao({ a, aoResponder }: { a: Avaliacao; aoResponder: () => 
       {a.comentario && <p className="m-0 max-w-[75ch] text-sm leading-5">{a.comentario}</p>}
       {a.resposta ? (
         <div className="grid gap-1 rounded-md bg-surface-sunken px-4 py-3 text-sm leading-5">
-          <span className="text-xs text-ink-muted">Resposta da Dra.</span>
+          <span className="text-xs text-ink-muted">Resposta publicada</span>
           <span>{a.resposta}</span>
         </div>
       ) : (
         <div className="grid gap-2">
-          <TextoComOab valor={texto} aoMudar={setTexto} linhas={3} contexto="resposta_avaliacao" aoConferir={setOab} placeholder="Resposta pública da Dra." />
+          <TextoComOab valor={texto} aoMudar={setTexto} linhas={3} contexto="resposta_avaliacao" aoConferir={setOab} placeholder="Resposta pública" />
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -218,7 +218,7 @@ export function AbaPosts({ painel, recarregar }: { painel: Painel; recarregar: (
   const [texto, setTexto] = useState("");
   const [oab, setOab] = useState<ProblemaOab[]>([]);
   const [botao, setBotao] = useState("LEARN_MORE");
-  const [link, setLink] = useState(`https://${painel.dominio ?? "advogadaleticiabarros.com.br"}/blog/`);
+  const [link, setLink] = useState(painel.dominio ? `https://${painel.dominio}/blog/` : "");
   const [imagem, setImagem] = useState<string | null>(null);
   const [enviandoImagem, setEnviandoImagem] = useState(false);
   const [dataHora, setDataHora] = useState(paraDatetimeLocal());
@@ -254,7 +254,7 @@ export function AbaPosts({ painel, recarregar }: { painel: Painel; recarregar: (
 
   return (
     <div className="grid gap-6">
-      <Secao titulo="Novo post no Google" descricao="O post aparece no Perfil, na Busca e no Maps. Todo texto passa pela checagem da OAB">
+      <Secao titulo="Novo post no Google" descricao="O post aparece no Perfil, na Busca e no Maps. Todo texto passa pela checagem das regras de publicidade do ramo">
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <Campo rotulo="Tema" htmlFor="tema-post">
             <Input id="tema-post" value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ex.: estabilidade da gestante no contrato de experiência" />

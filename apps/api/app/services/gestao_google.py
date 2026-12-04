@@ -7,11 +7,15 @@ Interface (todas recebem um `GoogleApi` já autenticado):
 - `enviar_foto(api, conta, local, url_publica, categoria)`
 - `definir_botao(api, local, tipo, url)`: botões "Agendar" etc. (cria ou atualiza)
 E os rascunhos por IA, que nunca publicam sozinhos:
-- `sugerir_resposta(ia, avaliacao)`, `sugerir_descricao(ia, perfil, palavras)`, `sugerir_post(ia, tema)`.
+- `sugerir_resposta(ia, avaliacao, quem)`, `sugerir_descricao(ia, perfil, palavras, quem)`, `sugerir_post(ia, tema, quem)`,
+  escritos em nome do cliente da conta: `quem = quem_escreve(nicho_do_cliente(...), nome, registro)`.
 
 Todo texto passa por `verificar_texto_oab` antes de ir para o Google; se houver
 problema que bloqueia, levanta `TextoBloqueadoOab` e nada é enviado.
 """
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
 from urllib.parse import quote
 
 from app.integrations.ai.base import AIClient
@@ -31,8 +35,12 @@ class TextoBloqueadoOab(Exception):
         self.problemas = problemas
 
 
-def _conferir(texto: str, contexto: str = "geral") -> None:
-    problemas = verificar_texto_oab(texto, contexto)
+Verificador = Callable[[str, str], list[dict]]
+
+
+def _conferir(texto: str, contexto: str = "geral", verificar: Verificador | None = None) -> None:
+    """Regras do ramo do cliente (`QuemEscreve.verificar`); sem elas, as da OAB (o comportamento de antes)."""
+    problemas = (verificar or verificar_texto_oab)(texto, contexto)
     if bloqueia(problemas):
         raise TextoBloqueadoOab([p for p in problemas if p["nivel"] == "bloqueia"])
 
@@ -40,10 +48,11 @@ def _conferir(texto: str, contexto: str = "geral") -> None:
 async def publicar_post(
     api: GoogleApi, conta: str, local: str, texto: str,
     botao: str | None = None, link: str | None = None, imagem_url: str | None = None,
+    verificar: Verificador | None = None,
 ) -> dict:
     if len(texto) > LIMITE_POST:
         raise ValueError(f"O post passa de {LIMITE_POST} caracteres.")
-    _conferir(texto)
+    _conferir(texto, "geral", verificar)
     corpo: dict = {"languageCode": "pt-BR", "summary": texto, "topicType": "STANDARD"}
     if botao:
         if botao not in BOTOES_POST:
@@ -55,14 +64,14 @@ async def publicar_post(
     return {"name": resultado.get("name"), "link": resultado.get("searchUrl")}
 
 
-async def responder_avaliacao(api: GoogleApi, review_name: str, texto: str) -> None:
-    _conferir(texto, "resposta_avaliacao")
+async def responder_avaliacao(api: GoogleApi, review_name: str, texto: str, verificar: Verificador | None = None) -> None:
+    _conferir(texto, "resposta_avaliacao", verificar)
     await api.chamar("PUT", f"{V4_URL}/{review_name}/reply", json={"comment": texto})
 
 
 async def editar_perfil(
     api: GoogleApi, local: str, *, descricao: str | None = None, site: str | None = None,
-    servicos: list[dict] | None = None,
+    servicos: list[dict] | None = None, verificar: Verificador | None = None,
 ) -> list[str]:
     """Muda só os campos passados. Devolve os campos alterados (`updateMask`)."""
     corpo: dict = {}
@@ -70,14 +79,14 @@ async def editar_perfil(
     if descricao is not None:
         if len(descricao) > LIMITE_DESCRICAO:
             raise ValueError(f"A descrição passa de {LIMITE_DESCRICAO} caracteres.")
-        _conferir(descricao)
+        _conferir(descricao, "geral", verificar)
         corpo["profile"] = {"description": descricao}
         mascara.append("profile.description")
     if site is not None:
         corpo["websiteUri"] = site
         mascara.append("websiteUri")
     if servicos is not None:
-        _conferir(" ".join(f"{s['nome']} {s.get('descricao', '')}" for s in servicos))
+        _conferir(" ".join(f"{s['nome']} {s.get('descricao', '')}" for s in servicos), "geral", verificar)
         atual = await api.get(f"{INFO_URL}/{local}", {"readMask": "serviceItems,categories"})
         categoria = atual.get("categories", {}).get("primaryCategory", {}).get("name")
         estruturados = [i for i in atual.get("serviceItems", []) if "structuredServiceItem" in i]
@@ -136,42 +145,67 @@ async def definir_botao(api: GoogleApi, local: str, tipo: str, url: str) -> dict
 
 # ---------------------------------------------------------------- Rascunhos por IA
 
-VOZ = """Você escreve em nome da Dra. Letícia Barros, advogada (OAB/ES 39.948), em Vitória/ES.
-Tom: acolhedor, direto, sem juridiquês, frases curtas, fala com "você", assina com "eu".
-Regras da OAB (obrigatórias): sem promessa de resultado, sem autoelogio ou comparação, sem preço,
-desconto ou "grátis", sem apelo de urgência ("ligue já"), sem "me chama". CTA sempre impessoal."""
+@dataclass(frozen=True)
+class QuemEscreve:
+    """Em nome de quem as sugestões saem e com que regras são conferidas: tirado da conta do cliente
+    (nome, registro, ramo), nunca escrito aqui. Monte com `quem_escreve`."""
+    nome: str
+    profissao: str               # "a advogada", "a esteticista"
+    voz: str                     # abertura do prompt: quem é, tom e regras do ramo
+    juridico: bool
+    verificar: Verificador
+
+    @property
+    def um_profissional(self) -> str:
+        """"a esteticista" -> "uma esteticista", para o convite impessoal do fim do post."""
+        return re.sub(r"^(a|o)\s", lambda m: "uma " if m.group(1) == "a" else "um ", self.profissao)
 
 
-async def _escrever(ia: AIClient, prompt: str, contexto: str = "geral") -> str:
+def quem_escreve(nicho, nome: str, registro: str = "") -> QuemEscreve:
+    """`nicho` é o do cliente (`nicho_do_cliente`): dá a profissão, as regras de escrita e a conferência."""
+    profissao = nicho.redacao.quem_pede
+    sem_artigo = re.sub(r"^(a|o|as|os)\s", "", profissao)
+    quem = f"{nome}, {sem_artigo}" + (f" ({registro})" if registro else "")
+    voz = (f"Você escreve em nome de {quem}.\n"
+           'Tom: acolhedor, direto, frases curtas, sem jargão técnico, fala com "você", assina com "eu".\n'
+           f"{nicho.regras_escrita}")
+    return QuemEscreve(nome, profissao, voz, nicho.id == "juridico", nicho.verificar)
+
+
+async def _escrever(ia: AIClient, prompt: str, quem: QuemEscreve, contexto: str = "geral") -> str:
     texto = (await ia.generate_text(prompt)).strip().strip('"')
-    problemas = [p for p in verificar_texto_oab(texto, contexto) if p["nivel"] == "bloqueia"]
+    problemas = [p for p in quem.verificar(texto, contexto) if p["nivel"] == "bloqueia"]
     if problemas:
         motivos = "; ".join(f"\"{p['trecho']}\" ({p['motivo']})" for p in problemas)
         texto = (await ia.generate_text(f"{prompt}\n\nA versão anterior foi recusada por: {motivos}. Reescreva sem isso.")).strip().strip('"')
     return texto
 
 
-async def sugerir_resposta(ia: AIClient, avaliacao: dict) -> str:
-    prompt = f"""{VOZ}
+async def sugerir_resposta(ia: AIClient, avaliacao: dict, quem: QuemEscreve) -> str:
+    sigilo = ("SIGILO PROFISSIONAL: não confirme que a pessoa é cliente, não fale de processo, causa, acordo, valores "
+              "ou do caso." if quem.juridico else
+              "DISCRIÇÃO: não cite procedimento, tratamento, saúde, valores ou detalhes do atendimento da pessoa.")
+    prompt = f"""{quem.voz}
 
-Escreva a resposta pública da Dra. a esta avaliação do Google.
+Escreva a resposta pública de {quem.nome} a esta avaliação do Google.
 - Agradeça pelo nome ({avaliacao.get('autor', '')}), de 1 a 3 frases, calorosa e natural, sem emoji em excesso.
-- SIGILO PROFISSIONAL: não confirme que a pessoa é cliente, não fale de processo, causa, acordo, valores ou do caso.
-- Nota baixa: reconheça a experiência, sem discutir, e convide a conversar pelos canais do escritório.
+- {sigilo}
+- Nota baixa: reconheça a experiência, sem discutir, e convide a conversar pelos canais de contato.
 - Responda só com o texto da resposta.
 
 Nota: {avaliacao.get('nota')} estrelas
 Comentário: {avaliacao.get('comentario') or '(sem comentário)'}"""
-    return await _escrever(ia, prompt, "resposta_avaliacao")
+    return await _escrever(ia, prompt, quem, "resposta_avaliacao")
 
 
-async def sugerir_descricao(ia: AIClient, perfil: dict, palavras: list[str]) -> str:
-    prompt = f"""{VOZ}
+async def sugerir_descricao(ia: AIClient, perfil: dict, palavras: list[str], quem: QuemEscreve) -> str:
+    padrao = "direitos da gestante, demissão, rescisão" if quem.juridico else "os serviços oferecidos"
+    prompt = f"""{quem.voz}
 
-Reescreva a descrição do Perfil da Empresa no Google deste escritório.
+Reescreva a descrição do Perfil da Empresa no Google de {quem.nome}.
 - Até 700 caracteres, em parágrafos curtos, sem emojis e sem links.
 - Cite a cidade ({perfil.get('cidade')}) e a região atendida de forma natural.
-- Use naturalmente os assuntos que as pessoas buscam: {', '.join(palavras[:12]) or 'direitos da gestante, demissão, rescisão'}.
+- Use naturalmente os assuntos que as pessoas buscam: {', '.join(palavras[:12]) or padrao}.
 - Não use "especialista" (a não ser que já esteja na descrição atual e seja título dela).
 - Responda só com o texto.
 
@@ -179,16 +213,16 @@ Descrição atual:
 {perfil.get('descricao', '')}
 
 Serviços: {', '.join(s['nome'] for s in perfil.get('servicos', []))}"""
-    texto = await _escrever(ia, prompt)
+    texto = await _escrever(ia, prompt, quem)
     return texto[:LIMITE_DESCRICAO]
 
 
-async def sugerir_post(ia: AIClient, tema: str) -> str:
-    prompt = f"""{VOZ}
+async def sugerir_post(ia: AIClient, tema: str, quem: QuemEscreve) -> str:
+    prompt = f"""{quem.voz}
 
 Escreva um post para o Perfil da Empresa no Google sobre: {tema}
 - De 400 a 900 caracteres. Abra com a situação concreta da pessoa, explique o direito em linguagem simples,
-  termine com uma frase impessoal como "Se esse é o seu caso, procure uma advogada de confiança."
+  termine com uma frase impessoal como "Se esse é o seu caso, procure {quem.um_profissional} de confiança."
 - Sem hashtags, sem links no texto, no máximo 1 emoji.
 - Responda só com o texto do post."""
-    return (await _escrever(ia, prompt))[:LIMITE_POST]
+    return (await _escrever(ia, prompt, quem))[:LIMITE_POST]

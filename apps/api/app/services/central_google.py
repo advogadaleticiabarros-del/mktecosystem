@@ -25,6 +25,8 @@ from app.integrations.social.google_business_client import GoogleBusinessClient
 from app.models.presenca_google import GooglePost
 from app.models.social_connection import SocialConnection
 from app.models.social_metric import SocialMetric
+from app.models.tenant import Tenant, TenantConfig
+from app.nicho import nicho_do_cliente
 from app.services import gestao_google
 from app.services.checagem_site import Site, SiteSftp, checar_site
 from app.services.presenca_google import EVENTOS_CONTATO, coletar_painel
@@ -155,8 +157,12 @@ async def atualizar_todos(db: AsyncSession) -> int:
 
 async def publicar_post(db: AsyncSession, post: GooglePost, transport: httpx.AsyncBaseTransport | None = None) -> None:
     api, conexao = await abrir(db, post.tenant_id, transport)
+    tenant = await db.get(Tenant, post.tenant_id)
+    cfg = (await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == post.tenant_id))).scalar_one_or_none()
+    nicho = nicho_do_cliente(tenant.nicho if tenant else None, cfg.regras_compliance if cfg else None)
     resultado = await gestao_google.publicar_post(
-        api, conexao.page_id, conexao.ig_user_id, post.texto, post.botao, post.link, post.imagem_url
+        api, conexao.page_id, conexao.ig_user_id, post.texto, post.botao, post.link, post.imagem_url,
+        verificar=nicho.verificar,
     )
     post.google_name = resultado["name"]
     post.link_publicado = resultado["link"]

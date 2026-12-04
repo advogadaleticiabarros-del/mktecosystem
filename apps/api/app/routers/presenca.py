@@ -19,6 +19,7 @@ from app.integrations.social.google_api import GoogleApiErro
 from app.models.presenca_google import GooglePost, RecomendacaoStatus
 from app.models.user import User
 from app.services import central_google, gestao_google
+from app.routers.criacao import _config, marca_do_cliente, nicho_de
 from app.services.conformidade_oab import verificar_texto_oab
 from app.services.diagnostico_presenca import diagnosticar
 from app.services.presenca_google import buscar_perfil
@@ -48,6 +49,13 @@ def _erro_http(erro: Exception) -> HTTPException:
     if isinstance(erro, ValueError):
         return HTTPException(422, str(erro))
     raise erro
+
+
+async def _quem(db: AsyncSession, user: User) -> gestao_google.QuemEscreve:
+    """Em nome de quem as sugestões saem: o cliente desta conta (nome, registro e ramo), nunca outro."""
+    tenant, cfg = await _config(db, user.tenant_id)
+    marca = marca_do_cliente(tenant, cfg)
+    return gestao_google.quem_escreve(nicho_de(tenant, cfg), marca["nome"] or "o profissional", marca["registro"])
 
 
 async def _abrir(db: AsyncSession, user: User):
@@ -113,8 +121,8 @@ class TextoIn(BaseModel):
 
 
 @router.post("/conferir-oab")
-async def conferir_oab(payload: TextoIn, user: Usuario) -> dict:
-    return {"problemas": verificar_texto_oab(payload.texto, payload.contexto)}
+async def conferir_oab(payload: TextoIn, db: Banco, user: Usuario) -> dict:
+    return {"problemas": (await _quem(db, user)).verificar(payload.texto, payload.contexto)}
 
 
 # ---------------------------------------------------------------- Avaliações
@@ -127,9 +135,10 @@ class SugerirRespostaIn(BaseModel):
 
 
 @router.post("/avaliacoes/sugerir")
-async def sugerir_resposta(payload: SugerirRespostaIn, user: Usuario) -> dict:
-    texto = await gestao_google.sugerir_resposta(get_ia(), payload.model_dump())
-    return {"texto": texto, "problemas": verificar_texto_oab(texto, "resposta_avaliacao")}
+async def sugerir_resposta(payload: SugerirRespostaIn, db: Banco, user: Usuario) -> dict:
+    quem = await _quem(db, user)
+    texto = await gestao_google.sugerir_resposta(get_ia(), payload.model_dump(), quem)
+    return {"texto": texto, "problemas": quem.verificar(texto, "resposta_avaliacao")}
 
 
 class ResponderIn(BaseModel):
@@ -143,7 +152,7 @@ async def responder(payload: ResponderIn, db: Banco, user: Usuario) -> dict:
     if not payload.name.startswith(f"{conexao.page_id}/{conexao.ig_user_id}/reviews/"):
         raise HTTPException(422, "Avaliação de outro perfil.")
     try:
-        await gestao_google.responder_avaliacao(api, payload.name, payload.texto)
+        await gestao_google.responder_avaliacao(api, payload.name, payload.texto, (await _quem(db, user)).verificar)
     except Exception as erro:
         raise _erro_http(erro) from erro
     painel, _ = await central_google.ultimo_painel(db, user.tenant_id)
@@ -174,16 +183,19 @@ async def sugerir_descricao(db: Banco, user: Usuario) -> dict:
         raise HTTPException(422, "Atualize o painel antes.")
     palavras = [p["termo"] for p in painel.get("palavras_chave") or []]
     palavras += [c["termo"] for c in (painel.get("search_console") or {}).get("consultas", [])[:15]]
-    texto = await gestao_google.sugerir_descricao(get_ia(), painel["perfil"], palavras)
-    return {"texto": texto, "problemas": verificar_texto_oab(texto)}
+    quem = await _quem(db, user)
+    texto = await gestao_google.sugerir_descricao(get_ia(), painel["perfil"], palavras, quem)
+    return {"texto": texto, "problemas": quem.verificar(texto, "geral")}
 
 
 @router.patch("/perfil")
 async def editar_perfil(payload: PerfilIn, db: Banco, user: Usuario) -> dict:
     api, conexao = await _abrir(db, user)
+    verificar = (await _quem(db, user)).verificar
     try:
         campos = await gestao_google.editar_perfil(
-            api, conexao.ig_user_id, descricao=payload.descricao, site=payload.site, servicos=payload.servicos
+            api, conexao.ig_user_id, descricao=payload.descricao, site=payload.site, servicos=payload.servicos,
+            verificar=verificar,
         )
         perfil = await buscar_perfil(api, conexao.ig_user_id)
     except Exception as erro:
@@ -335,6 +347,7 @@ class TemaIn(BaseModel):
 
 
 @router.post("/posts/sugerir")
-async def sugerir_post(payload: TemaIn, user: Usuario) -> dict:
-    texto = await gestao_google.sugerir_post(get_ia(), payload.tema)
-    return {"texto": texto, "problemas": verificar_texto_oab(texto)}
+async def sugerir_post(payload: TemaIn, db: Banco, user: Usuario) -> dict:
+    quem = await _quem(db, user)
+    texto = await gestao_google.sugerir_post(get_ia(), payload.tema, quem)
+    return {"texto": texto, "problemas": quem.verificar(texto, "geral")}

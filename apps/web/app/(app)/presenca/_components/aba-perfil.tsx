@@ -176,7 +176,9 @@ export function AbaPerfil({ painel, recarregar }: { painel: Painel; recarregar: 
   const salvarPerfil = (corpo: object, sucesso: string) =>
     acao.rodar("perfil", () => apiFetch("/presenca/perfil", { method: "PATCH", body: JSON.stringify(corpo) }), sucesso, recarregar);
 
-  const utm = `https://${painel.dominio ?? "advogadaleticiabarros.com.br"}/?utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa`;
+  // O site do próprio cliente: o domínio do painel ou, sem ele, o site que já está no Perfil.
+  const raiz = painel.dominio ? `https://${painel.dominio}` : site.split("?")[0].replace(/\/$/, "");
+  const utm = `${raiz}/?utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa`;
   const temRastreio = site.includes("utm_source=google");
 
   async function enviarFoto(arquivo: File) {

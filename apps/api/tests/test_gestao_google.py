@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from app.integrations.social.google_api import GoogleApi
+from app.nicho import nicho_do_cliente
 from app.services import gestao_google as g
 
 
@@ -97,9 +98,31 @@ class IaFalsa:
 @pytest.mark.anyio
 async def test_rascunho_da_ia_e_refeito_quando_fere_a_oab():
     ia = IaFalsa(["Obrigada! Que bom que seu processo deu certo.", "Obrigada pela confiança, Ana!"])
-    texto = await g.sugerir_resposta(ia, {"autor": "Ana", "nota": 5, "comentario": "Ótima"})
+    quem = g.quem_escreve(nicho_do_cliente("juridico"), "Ana Lima", "OAB/XX 1")
+    texto = await g.sugerir_resposta(ia, {"autor": "Ana", "nota": 5, "comentario": "Ótima"}, quem)
     assert texto == "Obrigada pela confiança, Ana!"
     assert "recusada" in ia.prompts[1]
+
+
+@pytest.mark.anyio
+async def test_sugestoes_escrevem_em_nome_do_proprio_cliente():
+    """Cliente de outro ramo: o texto sai em nome dele, com as regras do ramo dele, sem a advocacia."""
+    quem = g.quem_escreve(nicho_do_cliente("estetica"), "Clara Souza")
+    ia = IaFalsa(["Obrigada, Bia!", "Descrição.", "Post."])
+    await g.sugerir_resposta(ia, {"autor": "Bia", "nota": 5, "comentario": "Amei"}, quem)
+    await g.sugerir_descricao(ia, {"cidade": "Serra", "descricao": "", "servicos": []}, [], quem)
+    await g.sugerir_post(ia, "limpeza de pele", quem)
+    for prompt in ia.prompts:
+        assert "Clara Souza" in prompt and "esteticista" in prompt
+        for alheio in ("Letícia", "OAB", "advogad", "escritório", "Dra."):
+            assert alheio not in prompt, (alheio, prompt[:300])
+
+
+def test_quem_escreve_confere_com_as_regras_do_ramo():
+    estetica = g.quem_escreve(nicho_do_cliente("estetica"), "Clara Souza")
+    assert any("garantid" in p["trecho"].lower() for p in estetica.verificar("Resultado garantido!", "geral"))
+    juridico = g.quem_escreve(nicho_do_cliente("juridico"), "Ana Lima", "OAB/XX 1")
+    assert "Ana Lima" in juridico.voz and "OAB/XX 1" in juridico.voz
 
 
 @pytest.mark.anyio

@@ -104,6 +104,34 @@ async def test_responder_avaliacao_atualiza_o_painel(client, db_session, google)
 
 
 @pytest.mark.anyio
+async def test_sugestao_e_conferencia_seguem_o_cliente_da_conta(client, db_session):
+    """Conta de outro ramo: a sugestão sai em nome dela e a conferência usa as regras do ramo dela, não as da OAB."""
+    tenant = Tenant(nome="Clara Souza", slug="clara-souza", nicho="estetica")
+    db_session.add(tenant)
+    await db_session.flush()
+    user = User(tenant_id=tenant.id, email="c@example.com", nome="C", hashed_password=hash_password("s"), role="owner")
+    db_session.add(user)
+    await db_session.commit()
+    auth = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    class Ia:
+        prompts: list = []
+
+        async def generate_text(self, prompt):
+            self.prompts.append(prompt)
+            return "Obrigada pelo carinho, Bia!"
+
+    ia = Ia()
+    with patch("app.routers.presenca.get_ia", return_value=ia):
+        resp = await client.post("/presenca/avaliacoes/sugerir", headers=auth, json={"autor": "Bia", "nota": 5, "comentario": "Amei"})
+    assert resp.status_code == 200
+    assert "Clara Souza" in ia.prompts[0] and "Letícia" not in ia.prompts[0] and "OAB" not in ia.prompts[0]
+
+    conferir = await client.post("/presenca/conferir-oab", headers=auth, json={"texto": "Resultado garantido!"})
+    assert conferir.json()["problemas"], "a regra da estética (resultado garantido) precisa avisar"
+
+
+@pytest.mark.anyio
 async def test_editar_perfil(client, db_session, google):
     _, auth = await _setup(db_session)
     resp = await client.patch("/presenca/perfil", headers=auth, json={"site": "https://a.com.br/?utm_source=google"})

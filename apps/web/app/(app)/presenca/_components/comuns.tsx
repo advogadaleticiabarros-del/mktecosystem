@@ -103,7 +103,7 @@ export function ListaOab({ problemas }: { problemas: ProblemaOab[] }) {
   const bloqueia = problemas.some((p) => p.nivel === "bloqueia");
   return (
     <Aviso tom={bloqueia ? "erro" : "atencao"}>
-      <b className="font-semibold">{bloqueia ? "Regra da OAB: corrija antes de publicar" : "Regra da OAB: vale revisar"}</b>
+      <b className="font-semibold">{bloqueia ? "Regra de publicidade: corrija antes de publicar" : "Regra de publicidade: vale revisar"}</b>
       <ul className="m-0 grid list-none gap-1 p-0">
         {problemas.map((p, i) => (
           <li key={i}>
@@ -116,7 +116,7 @@ export function ListaOab({ problemas }: { problemas: ProblemaOab[] }) {
   );
 }
 
-/** Caixa de texto que confere as regras da OAB enquanto a pessoa digita. */
+/** Caixa de texto que confere as regras de publicidade do ramo do cliente (OAB, estética...) enquanto a pessoa digita. */
 export function TextoComOab({
   valor,
   aoMudar,
