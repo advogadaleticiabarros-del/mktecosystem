@@ -164,7 +164,7 @@ async def test_pedido_com_foco_busca_o_assunto_em_janela_maior(db_session):
     pautas = await apurar(db_session, tenant.id, buscador, redator, QUINTA, foco="golpe do Pix")
 
     assert all("golpe do Pix" in c for c, _ in buscador.consultas)
-    assert all(d == 30 for _, d in buscador.consultas)
+    assert all(d == 365 for _, d in buscador.consultas)  # pedido: até 1 ano (04/12/2026)
     assert pautas[0].apuracao["verificacao"]["nivel"] == "fonte_unica"
     assert pautas[0].apuracao["pedido"] == "golpe do Pix"
 
@@ -217,3 +217,43 @@ async def test_manchete_sem_exclamacao_e_gestante_vira_trabalhista(db_session):
     pautas = await apurar(db_session, tenant.id, BuscadorFalso([GESTANTE_TST]), RedatorFalso([sugestao]), QUINTA)
     assert pautas[0].titulo == "TST condena demissão na licença"
     assert pautas[0].area == "Trabalhista"
+
+
+# Pedido sob encomenda mais amplo (04/12/2026, Jessica: "a pesquisa seja mais ampla, não precisa ser apenas o que
+# está sendo noticiado"): mais variações de busca, assunto perene aceito e busca na web aberta.
+def test_pedido_tem_variacoes_amplas_da_busca():
+    from app.services.jornalista import _consultas
+    qs = _consultas([], "pacote estético para casal")
+    assert qs[0] == "pacote estético para casal"
+    assert any("tendência" in q for q in qs) and any("dúvidas" in q for q in qs)
+    assert len(qs) == len(set(qs))
+
+
+@pytest.mark.anyio
+async def test_pedido_aceita_assunto_perene_e_a_ronda_nao(db_session):
+    tenant = await _tenant(db_session)
+    redator = RedatorFalso([_pauta_redator([1], "Pacote para casal no estúdio")])
+    await apurar(db_session, tenant.id, BuscadorFalso([PIX_BLOG]), redator, QUINTA, foco="pacote para casal")
+    assert "PERENE" in redator.prompts[0]
+    redator2 = RedatorFalso([])
+    await apurar(db_session, tenant.id, BuscadorFalso([PIX_BLOG]), redator2, QUINTA)
+    assert "PERENE" not in redator2.prompts[0]
+
+
+@pytest.mark.anyio
+async def test_busca_na_web_aberta_vira_noticia_sem_data():
+    from app.integrations.noticias.tavily_web import TavilyWeb
+
+    class TavilyFalso:
+        def __init__(self):
+            self.chamadas = []
+
+        async def search(self, query, max_results=5, topic="general", days=None, include_domains=None):
+            self.chamadas.append({"topic": topic, "days": days})
+            return [{"title": "Spa para casal: como montar", "url": "https://www.revistaestetica.com.br/spa-casal",
+                     "content": "Guia do setor"}, {"title": "", "url": "https://x.com/sem-titulo"}]
+
+    t = TavilyFalso()
+    achadas = await TavilyWeb(t).buscar("pacote estético para casal", 365)
+    assert t.chamadas == [{"topic": "general", "days": None}]  # web aberta, sem limite de data
+    assert len(achadas) == 1 and achadas[0].fonte == "revistaestetica.com.br" and achadas[0].publicado_em is None

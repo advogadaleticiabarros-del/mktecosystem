@@ -75,3 +75,19 @@ async def test_materia_antiga_pela_data_do_titulo_fica_de_fora():
     ]}]}]}
     transporte = httpx.MockTransport(lambda r: httpx.Response(200, json=resposta))
     assert await OpenAINoticias(api_key="k", model="m", transport=transporte).buscar("INSS", 7) == []
+
+
+@pytest.mark.anyio
+async def test_modo_amplo_pede_guias_estudos_e_tendencias_alem_de_noticia():
+    """Pedido sob encomenda (04/12/2026): assunto que não é notícia também precisa de material."""
+    enviados = []
+
+    def responder(request):
+        enviados.append(json.loads(request.content)["input"])
+        return httpx.Response(200, json=_resposta())
+
+    t = httpx.MockTransport(responder)
+    await OpenAINoticias(api_key="k", model="m", transport=t, amplo=True).buscar("pacote estético para casal", 365)
+    await OpenAINoticias(api_key="k", model="m", transport=t).buscar("INSS", 30)
+    assert "tendência" in enviados[0] and "guia" in enviados[0] and "fontes oficiais" not in enviados[0]
+    assert "tendência" not in enviados[1] and "fontes oficiais" in enviados[1].lower()

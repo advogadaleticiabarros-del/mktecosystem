@@ -25,6 +25,15 @@ publicou e a data, citando a fonte. Ignore páginas institucionais antigas, PDFs
 painéis de dados: só fatos novos do período.
 """
 
+# Modo amplo (pedido sob encomenda, 04/12/2026): o assunto pode não ser notícia ("pacote estético para casal").
+PROMPT_AMPLO = """\
+Pesquise na web, no Brasil, sobre: {consulta}.
+Vale notícia, guia, estudo, pesquisa de mercado, tendência do setor e página de quem trabalha com isso, \
+publicados nos últimos {dias} dias ou ainda atuais. Escreva uma lista curta (até 6 itens): para cada página, \
+uma frase com o dado mais concreto que ela traz (número, tendência, como funciona, dúvida comum), citando a fonte. \
+Ignore loja, anúncio e página sem conteúdo.
+"""
+
 
 def _sem_rastreio(url: str) -> str:
     return url.split("?utm_")[0].split("&utm_")[0].rstrip("/")
@@ -49,8 +58,10 @@ def _veiculo(url: str) -> str:
 
 class OpenAINoticias:
     def __init__(
-        self, api_key: str, model: str, transport: httpx.AsyncBaseTransport | None = None, max_buscas: int = 8
+        self, api_key: str, model: str, transport: httpx.AsyncBaseTransport | None = None, max_buscas: int = 8,
+        amplo: bool = False,
     ) -> None:
+        self._prompt = PROMPT_AMPLO if amplo else PROMPT
         self._api_key = api_key
         self._model = model
         self._transport = transport
@@ -67,7 +78,7 @@ class OpenAINoticias:
                 json={
                     "model": self._model,
                     "tools": [{"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}],
-                    "input": PROMPT.format(dias=dias, consulta=consulta),
+                    "input": self._prompt.format(dias=dias, consulta=consulta),
                 },
             )
             resposta.raise_for_status()

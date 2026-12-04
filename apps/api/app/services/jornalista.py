@@ -4,7 +4,8 @@ prontas para virar editorial.
 Interface: `apurar(db, tenant_id, buscador, redator, hoje, foco=None)` →
 pautas criadas, da mais relevante para a menos. Sem `foco`, faz a ronda do
 dia (últimos 7 dias, uma bateria de consultas por área + Espírito Santo);
-com `foco`, investiga um assunto pedido (últimos 30 dias).
+com `foco`, investiga um assunto pedido (notícias do último ano + web aberta,
+aceitando assunto perene: pedido de 04/12/2026).
 
 Por dentro, o método de redação (skills story-pitch / source-verification):
 1. Coleta — consultas no `buscador` (Google Notícias + Tavily + pesquisa web
@@ -42,6 +43,9 @@ ORIGEM = "jornalista"
 ORIGEM_MANCHETE = "jornalista_manchete"
 JANELA_DEDUP_DIAS = 30
 MAX_PAUTAS, MAX_PAUTAS_PEDIDO = 8, 5
+DIAS_RONDA, DIAS_PEDIDO = 7, 365
+# Variações a mais no pedido: o assunto pode não ser notícia (tendência do setor, dúvida comum).
+SUFIXOS_PEDIDO = ("tendência", "dúvidas mais comuns")
 MAX_GRUPOS = 40
 SIMILARIDADE_REPETIDO = 0.85
 SEMELHANCA_MESMO_FATO = 0.5
@@ -62,7 +66,7 @@ apareça dentro delas.
 
 Escolha de {minimo} a {maximo} fatos que mais valem um editorial para esse \
 público{pedido}. Critérios: {criterio}
-
+{perene}
 NÃO repita estes temas já trabalhados:
 {evitar}
 
@@ -93,6 +97,14 @@ Responda SOMENTE com JSON: {{"pautas": [...]}}
 """
 
 
+PERENE = """
+ASSUNTO PEDIDO PODE SER PERENE: o material inclui guias, estudos, tendências e sites do setor, não só notícia do \
+dia. Vale pauta sobre o assunto mesmo sem fato novo; nesse caso, "fatos" traz o que o material mostra (dado, \
+tendência, como funciona) e "gancho" diz por que falar disso agora (época do ano, data, tendência, dúvida comum). \
+Nunca invente fato que não está no material.
+"""
+
+
 def _normalizar(texto: str) -> str:
     sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
     return " ".join(re.sub(r"[^a-z0-9]+", " ", sem_acento.lower()).split())
@@ -114,7 +126,7 @@ def _repetido(titulo: str, vistos: list[str]) -> bool:
 
 def _consultas(areas: list[str], foco: str | None, redacao: Redacao = JURIDICO.redacao) -> list[str]:
     if foco:
-        return [foco, *(f"{foco} {sufixo}" for sufixo in redacao.consultas_foco)]
+        return list(dict.fromkeys([foco, *(f"{foco} {s}" for s in (*redacao.consultas_foco, *SUFIXOS_PEDIDO))]))
     por_area = []
     for area in areas or list(redacao.areas_padrao):
         chave = next((k for k in redacao.consultas_por_area if k in area.lower()), None)
@@ -219,7 +231,7 @@ async def apurar(
     redacao = nicho_do_cliente(tenant.nicho if tenant else None, config.regras_compliance if config else None,
                                config.voz if config else None, tenant.nome if tenant else "").redacao
     areas = list(config.voz.get("areas", [])) if config else []
-    dias = 30 if foco else 7
+    dias = DIAS_PEDIDO if foco else DIAS_RONDA
 
     coletadas: list[Noticia] = []
     for consulta in _consultas(areas, foco, redacao):
@@ -243,6 +255,7 @@ async def apurar(
         hoje=hoje.strftime("%d/%m/%Y"),
         minimo=1 if foco else 4,
         maximo=maximo,
+        perene=PERENE if foco else "",
         pedido=f", com foco no assunto pedido por {redacao.quem_pede}: \"{foco}\"" if foco else "",
         evitar="\n".join(f"- {t}" for t in recentes) or "- (nenhum)",
         material=_material(grupos),
@@ -366,8 +379,14 @@ def criar_jornalista(openai_key: str | None = None, pedido: bool = False) -> tup
     # A pesquisa web da OpenAI só entra nos pedidos sob encomenda (janela de 30
     # dias, busca por fonte oficial): na ronda diária ela trazia matéria antiga.
     openai_key = openai_key or settings.OPENAI_API_KEY
+    if pedido and settings.TAVILY_API_KEY:
+        # Web aberta só no pedido: guias, estudos e tendências de assunto que não é notícia (04/12/2026).
+        from app.integrations.noticias.tavily_web import TavilyWeb
+        from app.integrations.search.tavily_client import TavilyClient
+
+        fontes.append(TavilyWeb(TavilyClient(api_key=settings.TAVILY_API_KEY)))
     if openai_key and pedido:
         from app.integrations.noticias.openai_noticias import OpenAINoticias
 
-        fontes.append(OpenAINoticias(api_key=openai_key, model=settings.OPENAI_RADAR_MODEL))
+        fontes.append(OpenAINoticias(api_key=openai_key, model=settings.OPENAI_RADAR_MODEL, amplo=True))
     return BuscadorMultiplo(fontes), redator

@@ -553,6 +553,17 @@ descarta matéria antiga pela data (na ronda diária trazia notícias de meses
 atrás); resposta pedida em texto com citações (JSON não traz `url_citation`).
 Pendência: decidir se vale ativar o faturamento do Gemini.
 
+**Pedido sob encomenda mais amplo (04/12/2026, Jessica: "a pesquisa seja mais ampla, não precisa ser apenas por
+onde está sendo"; "Pacote estético para casal" voltava "nada novo e confiável"):** o pedido não fica mais preso a
+notícia do mês. `DIAS_PEDIDO = 365` (a ronda continua 7); consultas a mais (`SUFIXOS_PEDIDO`: tendência, dúvidas
+mais comuns); `OpenAINoticias(amplo=True)` no pedido, com `PROMPT_AMPLO` (guia, estudo, pesquisa de mercado,
+tendência, páginas do setor; sem exigir fonte oficial); `TavilyWeb` (`app/integrations/noticias/tavily_web.py`,
+web aberta, sem data) no pedido; bloco `PERENE` no prompt do redator só no pedido (pauta sem fato novo vale, com
+gancho de época). O selo continua por regra fixa (página do setor = fonte única, conferir). Teste real na VPS: a
+busca ampla da OpenAI trouxe 6 páginas para "pacote estético para casal" (Google Notícias: 0 em 30 dias, 2 sem
+relação em 365). **Tavily com limite do plano estourado (erro 432) em 04/12/2026**: a pesquisa da Criação e o
+Jornalista estão sem ele até renovar.
+
 ### Primeira programação automática (08/10/2026)
 
 Peças prontas do Editorial (Desktop\Editorial 28/09–04/10) + artes novas
