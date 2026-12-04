@@ -564,7 +564,7 @@ busca ampla da OpenAI trouxe 6 páginas para "pacote estético para casal" (Goog
 relação em 365). **Tavily com limite do plano estourado (erro 432) em 04/12/2026**: a pesquisa da Criação e o
 Jornalista estão sem ele até renovar.
 
-**Busca na web com reserva e economia do Tavily (04/12/2026, Jessica: "faça isso [OpenAI quando o Tavily falhar]...
+**Busca na web com reserva e economia do Tavily (04/12/2026, no ar; Jessica: "faça isso [OpenAI quando o Tavily falhar]...
 com a mesma qualidade; tem algo mais para gastar menos?"):** o plano gratuito do Tavily (Researcher, 1.000 buscas
 por mês) acabava no 1º dia: a verificação de atualidade das 5h conferia todas as pautas sugeridas/aprovadas (542) e
 peças não publicadas (452), ~994 buscas por dia, e a ronda do Jornalista gastava mais ~33 por dia. Mudanças:

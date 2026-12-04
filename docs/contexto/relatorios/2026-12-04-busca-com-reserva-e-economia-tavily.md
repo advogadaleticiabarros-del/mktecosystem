@@ -24,6 +24,9 @@ Tavily", e "tem algo mais que podemos fazer para gastar menos?".
 - Teste real na VPS com o módulo novo: Tavily 432 → OpenAI respondeu em 6-7 s; filtro de sites oficiais funcionou
   (gov.br, saude.gov.br, sbd.org.br) e cada página veio com parágrafo de dados concretos.
 - Google Notícias na verificação, de verdade: 5 notícias recentes e certas para "jornada de 42 horas hora extra".
+- **No ar na VPS** (Jessica: "PODE PUBLICAR"): a API já rodava `ef7ba4f` (publicada por outra sessão depois de
+  `7633982`); conferido no contêiner: Criação com `BuscaComReserva`, ronda só com `GoogleNewsRSS`, `/health` ok.
+  Backup do banco: `/root/backup-orbit-db-20261204-tavily.dump`.
 - **Não verificado:** a pesquisa completa pela tela da Criação e a verificação das 5h rodando no agendador.
 
 ## Decisões e porquês
@@ -32,9 +35,8 @@ Tavily", e "tem algo mais que podemos fazer para gastar menos?".
 - Verificação: pautas só sugeridas não são conferidas (ninguém escolheu ainda); o que vai ao ar é conferido antes.
 
 ## Pendente
-- Publicar na VPS (Jessica autoriza).
 - Nenhuma decisão de plano: ~100 buscas por mês cabem com folga no gratuito (1.000).
 
 ## Próxima sessão
-Depois de publicar: pesquisar um assunto na Criação e conferir fontes e ganchos; no dia seguinte, ver no log das 5h
+Pesquisar um assunto na Criação e conferir fontes e ganchos; no dia seguinte, ver no log das 5h
 quantas pautas foram verificadas. Skills: `contexto-orbit`.
