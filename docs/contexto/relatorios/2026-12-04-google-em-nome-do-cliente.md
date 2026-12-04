@@ -31,9 +31,16 @@ resposta" (print da aba Avaliações com sugestões assinadas "Dra. Letícia Bar
 - Fora do escopo: `_post_dict` (lista de posts) ainda mostra avisos pela OAB, e `nicho.JURIDICO.redacao` tem o nome
   da Letícia (é anterior a esta tarefa).
 
+## Publicado (04/12/2026, com o ok da Jessica)
+- API recriada e painel copiado na VPS (`4042fdf`). Backup do painel em `/root/backup-orbit-web-20261204-1354-google`.
+- Conferido: a API responde 401 sem login e `/presenca/` responde 200. Lendo as três contas, cada uma tem o próprio
+  nome e a própria profissão (advogada, esteticista, equipe de software).
+- Não verificado: a sugestão gerada de fato na tela, logada.
+- Pedido da Jessica: "tem que ser assim, diferente para cada usuário novo que eu incluir". Cliente novo precisa de
+  `tenants.nicho` e nome da marca. O registro (`voz.oab`) é opcional.
+
 ## Pendente
-- Publicar na VPS (API e painel), com o ok da Jessica.
+- Ela conferir na tela: "Sugerir resposta" na conta de estética sai no nome dela.
 
 ## Próxima sessão
-Com o ok: `git pull` na VPS, rebuild da API e do painel (`deploy/vps/README.md`). Depois, na conta de outro ramo,
-"Sugerir resposta" deve sair no nome dela.
+Se a sugestão sair errada em alguma conta, conferir `nicho` e nome da marca dessa conta.
