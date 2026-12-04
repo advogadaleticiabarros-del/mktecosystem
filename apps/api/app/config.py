@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     BLOG_SFTP_USER: str = ""
     BLOG_SFTP_PASSWORD: str = ""
     BLOG_SFTP_PATH: str = ""
+    # Domínio do site que mora nessa hospedagem: a checagem do site e a conferência "artigo no ar" só leem
+    # o SFTP para o cliente com este domínio (os outros clientes não têm site nessa hospedagem).
+    BLOG_SFTP_DOMINIO: str = "advogadaleticiabarros.com.br"
 
 
 settings = Settings()

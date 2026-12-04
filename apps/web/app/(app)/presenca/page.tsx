@@ -147,7 +147,7 @@ export default function PresencaPage() {
             {aba === "perfil" && <AbaPerfil painel={painel} recarregar={carregar} />}
             {aba === "avaliacoes" && <AbaAvaliacoes painel={painel} recarregar={carregar} />}
             {aba === "posts" && <AbaPosts painel={painel} recarregar={carregar} />}
-            {aba === "buscas" && <AbaBuscas painel={painel} />}
+            {aba === "buscas" && <AbaBuscas painel={painel} cliente={dados!.cliente ?? null} />}
             {aba === "site" && <AbaSite painel={painel} />}
           </>
         )}

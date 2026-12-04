@@ -258,6 +258,20 @@ def test_dominio_raiz():
     assert dominio_raiz("https://contato.advogadaleticiabarros.com.br/") == "advogadaleticiabarros.com.br"
     assert dominio_raiz("https://www.exemplo.com/x") == "exemplo.com"
     assert dominio_raiz(None) is None
+    # Site em plataforma: o domínio é o endereço do cliente, não o da plataforma (caso da Rafa, 04/12/2026).
+    assert dominio_raiz("https://rafaeladiniz.vercel.app/bio") == "rafaeladiniz.vercel.app"
+    assert dominio_raiz("https://www.loja.netlify.app") == "loja.netlify.app"
+
+
+def test_site_da_hospedagem_so_para_o_cliente_dono(monkeypatch):
+    from app.config import settings
+    from app.services import central_google
+
+    monkeypatch.setattr(settings, "BLOG_SFTP_HOST", "sftp.exemplo")
+    monkeypatch.setattr(settings, "BLOG_SFTP_DOMINIO", "advogadaleticiabarros.com.br")
+    assert central_google._site_padrao("rafaeladiniz.vercel.app") is None
+    assert central_google._site_padrao("") is None
+    assert central_google._site_padrao("advogadaleticiabarros.com.br") is not None
 
 
 def test_secao_da_pagina():

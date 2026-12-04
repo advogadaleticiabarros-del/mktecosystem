@@ -28,9 +28,9 @@ export function porFaixa(buscas: Busca[]) {
   });
 }
 
-/* Temas do escritório, na ordem em que são testados (o primeiro que bate vence). */
-const TEMAS: { tema: string; padrao: RegExp }[] = [
-  { tema: "Busca pelo nome", padrao: /let[ií]cia|leticia barros|barros advoga/i },
+/* Temas da advocacia trabalhista, na ordem em que são testados (o primeiro que bate vence).
+   Só valem para conta jurídica; os outros clientes agrupam pelos serviços do próprio Perfil. */
+const TEMAS_JURIDICOS: { tema: string; padrao: RegExp }[] = [
   { tema: "Gestante e maternidade", padrao: /gestant|gr[aá]vid|gravidez|maternidade|aborto|amament|pr[eé].?natal|beb[eê]/i },
   { tema: "13º salário", padrao: /\b13\b|13[ºo°]|d[eé]cimo/i },
   { tema: "Demissão e rescisão", padrao: /demiss|demit|rescis|justa causa|aviso pr[eé]vio|artigo 500|art\.? ?500|multa (de )?40|seguro.desemprego/i },
@@ -42,16 +42,47 @@ const TEMAS: { tema: string; padrao: RegExp }[] = [
   { tema: "Procura por advogado", padrao: /advogad|advocacia|escrit[oó]rio|jur[ií]dic/i },
 ];
 
-export function temaDa(termo: string): string {
-  return TEMAS.find((t) => t.padrao.test(termo))?.tema ?? "Outros assuntos";
+/* Cidades da Grande Vitória: quem está numa delas conta buscas de qualquer uma como da região. */
+const GRANDE_VITORIA = ["vitória", "vila velha", "serra", "cariacica", "guarapari", "viana", "fundão"];
+const PALAVRAS_VAZIAS = new Set(["para", "com", "dos", "das", "de", "da", "do", "em", "e", "a", "o", "estetica", "estética", "advocacia", "advogada", "advogado", "studio", "estúdio", "clinica", "clínica"]);
+
+const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Palavras que identificam um texto (sem acento, 4+ letras, sem as genéricas), como raiz de até 6 letras. */
+function raizes(texto: string): string[] {
+  return [...new Set(semAcento(texto).split(/[^a-z0-9]+/).filter((p) => p.length >= 4 && !PALAVRAS_VAZIAS.has(p)).map((p) => p.slice(0, 6)))];
+}
+const padraoDe = (partes: string[]) => (partes.length ? new RegExp(partes.map(escapar).join("|"), "i") : null);
+
+export type ClienteBuscas = { nome: string; juridico: boolean };
+export type PerfilBuscas = { titulo?: string; cidade?: string; servicos?: { nome: string }[] } | null;
+export type Classificador = { temaDa: (termo: string) => string; ehLocal: (termo: string) => boolean; regiao: string };
+
+/** Temas e região das buscas de UM cliente, tirados da conta e do Perfil dele: nada de outro cliente. */
+export function classificador(cliente: ClienteBuscas | null, perfil: PerfilBuscas): Classificador {
+  const nome = padraoDe(raizes(`${cliente?.nome ?? ""} ${(perfil?.titulo ?? "").split("|")[0]}`));
+  const temas: { tema: string; padrao: RegExp }[] = [];
+  if (nome) temas.push({ tema: "Busca pelo nome", padrao: nome });
+  if (cliente?.juridico) temas.push(...TEMAS_JURIDICOS);
+  else {
+    for (const s of perfil?.servicos ?? []) {
+      const p = padraoDe(raizes(s.nome));
+      if (p) temas.push({ tema: s.nome, padrao: p });
+    }
+  }
+  const cidade = (perfil?.cidade ?? "").trim();
+  const naGrandeVitoria = GRANDE_VITORIA.includes(cidade.toLowerCase());
+  const lugares = naGrandeVitoria ? [...GRANDE_VITORIA, "espírito santo", "grande vit"] : cidade ? [cidade] : [];
+  const alternativas = lugares.map((l) => escapar(semAcento(l))).join("|");
+  const local = lugares.length ? new RegExp(String.raw`\b(${alternativas})\b` + (naGrandeVitoria ? String.raw`|\bes\b` : ""), "i") : null;
+  return {
+    temaDa: (termo) => temas.find((t) => t.padrao.test(semAcento(termo)))?.tema ?? "Outros assuntos",
+    ehLocal: (termo) => !!local && local.test(semAcento(termo)),
+    regiao: naGrandeVitoria ? "Vitória, Vila Velha, Serra, ES" : cidade,
+  };
 }
 
-const LOCAL = /vit[oó]ria|vila velha|serra\b|cariacica|guarapari|esp[ií]rito santo|\bes\b|grande vit/i;
-export function ehLocal(termo: string): boolean {
-  return LOCAL.test(termo);
-}
-
-export function porTema(buscas: Busca[]) {
+export function porTema(buscas: Busca[], temaDa: (termo: string) => string) {
   const mapa = new Map<string, { tema: string; buscas: number; impressoes: number; cliques: number; somaPos: number }>();
   for (const b of buscas) {
     const tema = temaDa(b.termo);

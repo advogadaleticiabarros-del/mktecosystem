@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { ehLocal, mudancas, oportunidades, porFaixa, porTema, posicaoMedia, semClique, temaDa, type Busca } from "../_lib/buscas";
+import { classificador, mudancas, oportunidades, porFaixa, porTema, posicaoMedia, semClique, type Busca, type ClienteBuscas } from "../_lib/buscas";
 import { Aviso, AvisoSecao, Etiqueta, Faixa, Kpi, Secao, Tabela } from "./comuns";
 import { numero, type Painel } from "./tipos";
 
@@ -20,7 +20,7 @@ function Barra({ valor, maximo, destaque }: { valor: number; maximo: number; des
   );
 }
 
-function ListaBuscas({ itens, extra, vazio }: { itens: Busca[]; extra: (b: Busca) => React.ReactNode; vazio: string }) {
+function ListaBuscas({ itens, extra, vazio, temaDa }: { itens: Busca[]; extra: (b: Busca) => React.ReactNode; vazio: string; temaDa: (termo: string) => string }) {
   if (!itens.length) return <p className="m-0 text-sm text-ink-muted">{vazio}</p>;
   return (
     <ul className="m-0 grid list-none divide-y divide-line p-0">
@@ -37,8 +37,10 @@ function ListaBuscas({ itens, extra, vazio }: { itens: Busca[]; extra: (b: Busca
   );
 }
 
-export function AbaBuscas({ painel }: { painel: Painel }) {
+export function AbaBuscas({ painel, cliente }: { painel: Painel; cliente: ClienteBuscas | null }) {
   const gsc = painel.search_console;
+  // Temas e região deste cliente (nome, ramo, serviços e cidade do Perfil dele), nunca os de outro.
+  const { temaDa, ehLocal, regiao } = useMemo(() => classificador(cliente, painel.perfil), [cliente, painel.perfil]);
   const palavras = painel.palavras_chave ?? [];
   const [tema, setTema] = useState<string | null>(null);
   const [filtro, setFiltro] = useState("");
@@ -49,7 +51,7 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
     const impListadas = buscas.reduce((s, b) => s + b.impressoes, 0);
     const cliListados = buscas.reduce((s, b) => s + b.cliques, 0);
     const faixas = porFaixa(buscas);
-    const temas = porTema(buscas);
+    const temas = porTema(buscas, temaDa);
     const locais = buscas.filter((b) => ehLocal(b.termo));
     return {
       buscas,
@@ -65,7 +67,7 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
       locais: { buscas: locais.length, impressoes: locais.reduce((s, b) => s + b.impressoes, 0) },
       posicao: posicaoMedia(buscas),
     };
-  }, [gsc]);
+  }, [gsc, temaDa, ehLocal]);
 
   if (!gsc || !dados) {
     return <AvisoSecao erro={painel.erros.search_console} nome="Search Console" />;
@@ -91,7 +93,7 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
       </Faixa>
       <p className="-mt-3 m-0 text-[13px] leading-5 text-ink-muted">
         Search Console, últimos 28 dias. O Google listou {numero(dados.buscas.length)} buscas diferentes, que somam {numero(dados.impListadas)} das {numero(gsc.totais_28d.impressoes)} aparições do site ({pct(dados.cobertura)}): o Google
-        não mostra as buscas feitas por poucas pessoas. {numero(dados.locais.buscas)} buscas citam a região (Vitória, Vila Velha, Serra, ES).
+        não mostra as buscas feitas por poucas pessoas. {regiao && <>{numero(dados.locais.buscas)} buscas citam a região ({regiao}).</>}
       </p>
 
       {dados.oportunidades.length > 0 && (
@@ -155,7 +157,7 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Secao titulo="Perto do topo" descricao="Da 4ª à 20ª posição. Cliques a mais por mês se chegar ao 3º lugar, pela taxa média de clique de cada posição (estimativa)">
-          <ListaBuscas
+          <ListaBuscas temaDa={temaDa}
             itens={dados.oportunidades}
             vazio="Nenhuma busca entre a 4ª e a 20ª posição com aparições suficientes."
             extra={(b) => {
@@ -170,7 +172,7 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
           />
         </Secao>
         <Secao titulo="Aparece e ninguém clica" descricao="Na 1ª página, com 10 ou mais aparições e nenhum clique. Vale rever o título e a descrição da página que aparece">
-          <ListaBuscas
+          <ListaBuscas temaDa={temaDa}
             itens={dados.semClique}
             vazio="Toda busca da 1ª página com 10 ou mais aparições teve clique."
             extra={(b) => (
@@ -190,21 +192,21 @@ export function AbaBuscas({ painel }: { painel: Painel }) {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="grid content-start gap-2">
               <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-positivo"><ArrowUp className="size-4" /> Subiram</h3>
-              <ListaBuscas itens={dados.mudancas.subiram} vazio="Nenhuma subiu 3 posições ou mais." extra={(b) => {
+              <ListaBuscas temaDa={temaDa} itens={dados.mudancas.subiram} vazio="Nenhuma subiu 3 posições ou mais." extra={(b) => {
                 const x = dados.mudancas!.subiram.find((s) => s.termo === b.termo)!;
                 return <>{pos(x.antes)}º → {pos(b.posicao)}º</>;
               }} />
             </div>
             <div className="grid content-start gap-2">
               <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-erro"><ArrowDown className="size-4" /> Caíram</h3>
-              <ListaBuscas itens={dados.mudancas.cairam} vazio="Nenhuma caiu 3 posições ou mais." extra={(b) => {
+              <ListaBuscas temaDa={temaDa} itens={dados.mudancas.cairam} vazio="Nenhuma caiu 3 posições ou mais." extra={(b) => {
                 const x = dados.mudancas!.cairam.find((s) => s.termo === b.termo)!;
                 return <>{pos(x.antes)}º → {pos(b.posicao)}º</>;
               }} />
             </div>
             <div className="grid content-start gap-2">
               <h3 className="text-[13px] font-medium">Novas · {numero(dados.mudancas.totalNovas)}</h3>
-              <ListaBuscas itens={dados.mudancas.novas} vazio="Nenhuma busca nova com 5 ou mais aparições." extra={(b) => <>{numero(b.impressoes)}<span className="block text-[11px] text-ink-muted">{pos(b.posicao)}º</span></>} />
+              <ListaBuscas temaDa={temaDa} itens={dados.mudancas.novas} vazio="Nenhuma busca nova com 5 ou mais aparições." extra={(b) => <>{numero(b.impressoes)}<span className="block text-[11px] text-ink-muted">{pos(b.posicao)}º</span></>} />
             </div>
           </div>
         )}

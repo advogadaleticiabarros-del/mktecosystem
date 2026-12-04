@@ -67,7 +67,8 @@ async def test_atualizar_mostra_painel_e_melhorias_com_status(client, db_session
     _, auth = await _setup(db_session)
 
     vazio = await client.get("/presenca", headers=auth)
-    assert vazio.json() == {"painel": None, "coletado_em": None, "recomendacoes": []}
+    assert vazio.json() == {"painel": None, "coletado_em": None, "recomendacoes": [],
+                            "cliente": {"nome": "Letícia", "juridico": True}}
 
     resp = await client.post("/presenca/atualizar", headers=auth)
     assert resp.status_code == 200

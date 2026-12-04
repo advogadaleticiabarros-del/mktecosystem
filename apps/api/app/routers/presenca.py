@@ -53,7 +53,11 @@ def _erro_http(erro: Exception) -> HTTPException:
 
 async def _quem(db: AsyncSession, user: User) -> gestao_google.QuemEscreve:
     """Em nome de quem as sugestões saem: o cliente desta conta (nome, registro e ramo), nunca outro."""
-    tenant, cfg = await _config(db, user.tenant_id)
+    return await _quem_do_cliente(db, user.tenant_id)
+
+
+async def _quem_do_cliente(db: AsyncSession, tenant_id: uuid.UUID) -> gestao_google.QuemEscreve:
+    tenant, cfg = await _config(db, tenant_id)
     marca = marca_do_cliente(tenant, cfg)
     return gestao_google.quem_escreve(nicho_de(tenant, cfg), marca["nome"] or "o profissional", marca["registro"])
 
@@ -70,8 +74,10 @@ async def _abrir(db: AsyncSession, user: User):
 
 async def _resposta_painel(db: AsyncSession, tenant_id: uuid.UUID) -> dict:
     painel, coletado_em = await central_google.ultimo_painel(db, tenant_id)
+    quem = await _quem_do_cliente(db, tenant_id)
+    cliente = {"nome": quem.nome, "juridico": quem.juridico}  # a aba Buscas agrupa pelos temas deste cliente
     if painel is None:
-        return {"painel": None, "coletado_em": None, "recomendacoes": []}
+        return {"painel": None, "coletado_em": None, "recomendacoes": [], "cliente": cliente}
     status = {
         s.chave: s.status
         for s in (await db.execute(select(RecomendacaoStatus).where(RecomendacaoStatus.tenant_id == tenant_id))).scalars()
@@ -79,8 +85,8 @@ async def _resposta_painel(db: AsyncSession, tenant_id: uuid.UUID) -> dict:
     from app.services import linkedin
 
     extras = [a for a in [linkedin.aviso_conexao(await linkedin.conexao(db, tenant_id), datetime.now(timezone.utc).date())] if a]
-    recomendacoes = [{**r, "status": status.get(r["chave"], "pendente")} for r in extras + diagnosticar(painel)]
-    return {"painel": painel, "coletado_em": coletado_em, "recomendacoes": recomendacoes}
+    recomendacoes = [{**r, "status": status.get(r["chave"], "pendente")} for r in extras + diagnosticar(painel, cliente=quem)]
+    return {"painel": painel, "coletado_em": coletado_em, "recomendacoes": recomendacoes, "cliente": cliente}
 
 
 @router.get("")
@@ -326,7 +332,7 @@ async def publicar_agora(post_id: uuid.UUID, db: Banco, user: Usuario) -> dict:
     if post.status == "publicado":
         raise HTTPException(422, "Post já publicado.")
     painel, _ = await central_google.ultimo_painel(db, user.tenant_id)
-    site = central_google._site_padrao()
+    site = central_google._site_padrao((painel or {}).get("dominio") or "")
     try:
         no_ar = await central_google.artigo_no_ar(site, post.link, (painel or {}).get("dominio"))
     finally:

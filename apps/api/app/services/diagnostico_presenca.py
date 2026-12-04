@@ -1,17 +1,20 @@
 """Transforma o painel "Presença no Google" numa lista de melhorias, da mais urgente para a menos.
 
-Interface: `diagnosticar(painel, hoje)` devolve uma lista de recomendações:
+Interface: `diagnosticar(painel, hoje, cliente)` devolve uma lista de recomendações:
 `{chave, area, prioridade, titulo, motivo, acao, itens, link, aplicar}`.
 - `chave` é estável entre coletas (é por ela que a usuária marca "feita" ou "ignorar");
 - `aplicar` diz o que o Orbit faz sozinho a partir da recomendação ("editar_perfil",
   "responder_avaliacoes", "criar_post", "enviar_fotos") ou None se é tarefa manual.
+`cliente` diz de quem é o painel (nome, profissão, ramo, conferência do ramo): todo texto sai em nome dele,
+sem nada de outro cliente. Sem `cliente`, os textos são neutros (sem OAB, sem "Dra.").
 Só lê o painel: nenhuma chamada externa, nenhuma escrita.
 """
 import re
 import unicodedata
-from datetime import date, datetime, timedelta
-
-from app.services.conformidade_oab import verificar_texto_oab
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Callable
+from urllib.parse import urlparse, urlunparse
 
 ORDEM = {"alta": 0, "media": 1, "baixa": 2}
 NOMES_SECAO = {
@@ -21,7 +24,22 @@ NOMES_SECAO = {
     "analytics": "Google Analytics", "search_console": "Search Console", "site": "checagem do site",
     "eventos_principais": "marcação dos contatos como conversão no Analytics",
 }
-LETRAS_PT = set("abcdefghijklmnopqrstuvwxyzáàâãéêíóôõúüç")
+LETRAS_PT = set("abcdefghijklmnopqrstuvwxyzáàâãéêíóôõúüçºª")
+SCHEMAS_NEGOCIO = {"LegalService", "Attorney", "LocalBusiness", "ProfessionalService", "HealthAndBeautyBusiness",
+                   "BeautySalon", "DaySpa", "MedicalBusiness", "Store", "Organization", "Corporation"}
+SCHEMAS_JURIDICO = {"LegalService", "Attorney", "LocalBusiness", "ProfessionalService"}
+
+
+@dataclass(frozen=True)
+class Cliente:
+    """De quem é o painel. `gestao_google.QuemEscreve` serve (tem os mesmos campos)."""
+    nome: str = "o profissional"
+    profissao: str = "o profissional"   # "a advogada", "a esteticista"
+    juridico: bool = False
+    verificar: Callable[..., list[dict]] | None = None
+
+
+NEUTRO = Cliente()
 
 
 def _sem_acento(texto: str) -> str:
@@ -37,6 +55,8 @@ def _dias_desde(iso: str | None, hoje: date) -> int | None:
 def palavra_suspeita(palavra: str) -> bool:
     """Erro de digitação provável: letra fora do português ou vogal acentuada dobrada ("assedíio")."""
     minuscula = palavra.lower()
+    if any(c.isdigit() for c in minuscula):  # "3º", "13º", "1ª": número, não erro de digitação
+        return False
     if any(c.isalpha() and c not in LETRAS_PT for c in minuscula):
         return True
     return any(a != b and _sem_acento(a) == _sem_acento(b) for a, b in zip(minuscula, minuscula[1:]))
@@ -76,7 +96,14 @@ def _configuracao(erros: dict) -> list[dict]:
     return recs
 
 
-def _perfil(painel: dict) -> list[dict]:
+def _link_com_utm(site: str) -> str:
+    """O próprio link do Perfil (mesmo endereço e caminho), com a marcação de origem."""
+    url = urlparse(site if "//" in site else f"https://{site}")
+    query = "utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa"
+    return urlunparse((url.scheme or "https", url.netloc, url.path or "/", "", f"{url.query}&{query}" if url.query else query, ""))
+
+
+def _perfil(painel: dict, cliente: Cliente) -> list[dict]:
     perfil = painel.get("perfil")
     if not perfil:
         return []
@@ -87,15 +114,17 @@ def _perfil(painel: dict) -> list[dict]:
             "perfil-site-utm", "perfil", "media", "Rastrear as visitas que vêm do Perfil do Google",
             f"O link do site no Perfil ({site}) não tem marcação, então o Analytics mistura essas visitas com as do Google comum.",
             "Trocar o link do site no Perfil para a versão com marcação (utm).",
-            itens=[f"https://{painel.get('dominio') or 'seusite.com.br'}/?utm_source=google&utm_medium=organic&utm_campaign=perfil-empresa"],
+            itens=[_link_com_utm(site)],
             aplicar="editar_perfil",
         ))
     descricao = perfil.get("descricao") or ""
-    problemas = verificar_texto_oab(descricao)
+    problemas = cliente.verificar(descricao) if cliente.verificar and descricao else []
     if problemas:
         recs.append(_rec(
-            "perfil-descricao-oab", "perfil", "alta" if any(p["nivel"] == "bloqueia" for p in problemas) else "media",
-            "Revisar a descrição do Perfil pelas regras da OAB",
+            "perfil-descricao-oab" if cliente.juridico else "perfil-descricao-regras", "perfil",
+            "alta" if any(p["nivel"] == "bloqueia" for p in problemas) else "media",
+            "Revisar a descrição do Perfil pelas regras da OAB" if cliente.juridico
+            else "Revisar a descrição do Perfil pelas regras do ramo",
             "Trechos que pedem atenção na descrição atual.",
             "Ajustar a descrição (o Orbit sugere um texto e você aprova antes de ir para o Google).",
             itens=[f"\"{p['trecho']}\": {p['motivo']}" for p in problemas], aplicar="editar_perfil",
@@ -104,14 +133,14 @@ def _perfil(painel: dict) -> list[dict]:
     if cidade and _sem_acento(cidade) not in _sem_acento(descricao):
         recs.append(_rec(
             "perfil-descricao-cidade", "perfil", "media", f"Citar {cidade} na descrição do Perfil",
-            "A busca local usa a descrição para entender onde o escritório atende. A cidade não aparece nela.",
+            "A busca local usa a descrição para entender onde é o atendimento. A cidade não aparece nela.",
             f"Incluir {cidade} e a região atendida de forma natural na descrição.", aplicar="editar_perfil",
         ))
     if len(descricao) < 450:
         recs.append(_rec(
             "perfil-descricao-curta", "perfil", "baixa", "Aproveitar os 750 caracteres da descrição",
             f"A descrição tem {len(descricao)} caracteres.",
-            "Completar com as áreas de atuação e como é o atendimento.", aplicar="editar_perfil",
+            "Completar com os serviços e como é o atendimento.", aplicar="editar_perfil",
         ))
     servicos = perfil.get("servicos") or []
     suspeitos = sorted({
@@ -134,7 +163,7 @@ def _perfil(painel: dict) -> list[dict]:
     return recs
 
 
-def _avaliacoes(painel: dict) -> list[dict]:
+def _avaliacoes(painel: dict, cliente: Cliente) -> list[dict]:
     avaliacoes = painel.get("avaliacoes")
     if not avaliacoes:
         return []
@@ -144,13 +173,14 @@ def _avaliacoes(painel: dict) -> list[dict]:
             "avaliacoes-sem-resposta", "avaliacoes", "alta",
             f"Responder {avaliacoes['sem_resposta']} avaliação(ões) sem resposta",
             "Responder avaliações é um dos sinais que o Google usa no ranking local e mostra cuidado para quem lê.",
-            "O Orbit escreve a resposta no tom da Dra. e você aprova.", aplicar="responder_avaliacoes",
+            f"O Orbit escreve a resposta no tom de {cliente.nome} e você aprova.", aplicar="responder_avaliacoes",
         ))
     if avaliacoes["ultimos_30d"] == 0:
         recs.append(_rec(
             "avaliacoes-ritmo", "avaliacoes", "media", "Pedir avaliações a clientes satisfeitos",
             "Nenhuma avaliação nova nos últimos 30 dias. Avaliações recentes pesam no ranking local.",
-            "Enviar o link de avaliação para clientes com caso encerrado (sem oferecer nada em troca).",
+            ("Enviar o link de avaliação para clientes com caso encerrado (sem oferecer nada em troca)." if cliente.juridico
+             else "Enviar o link de avaliação para clientes que já foram atendidos (sem oferecer nada em troca)."),
             link=(painel.get("perfil") or {}).get("link_avaliar"),
         ))
     if avaliacoes["media"] is not None and avaliacoes["media"] < 4.5:
@@ -162,7 +192,7 @@ def _avaliacoes(painel: dict) -> list[dict]:
     return recs
 
 
-def _conteudo(painel: dict, hoje: date) -> list[dict]:
+def _conteudo(painel: dict, hoje: date, cliente: Cliente) -> list[dict]:
     recs = []
     posts = painel.get("posts")
     if posts is not None:
@@ -171,15 +201,15 @@ def _conteudo(painel: dict, hoje: date) -> list[dict]:
             recs.append(_rec(
                 "posts-frequencia", "conteudo", "media", "Publicar no Perfil do Google toda semana",
                 "Último post há " + (f"{dias} dias." if dias is not None else "muito tempo (nenhum post encontrado)."),
-                "Agendar 1 post por semana pelo Orbit, ligado a um artigo do blog.", aplicar="criar_post",
+                "Agendar 1 post por semana pelo Orbit, ligado a uma página ou artigo do site.", aplicar="criar_post",
             ))
     midia = painel.get("midia")
     if midia is not None:
         if midia["fotos"] < 15:
             recs.append(_rec(
                 "fotos-poucas", "conteudo", "media", "Colocar mais fotos no Perfil",
-                f"O Perfil tem {midia['fotos']} foto(s). Perfis com fotos variadas (fachada, sala, equipe) recebem mais cliques.",
-                "Enviar fotos do escritório, da Dra. e da recepção pelo Orbit.", aplicar="enviar_fotos",
+                f"O Perfil tem {midia['fotos']} foto(s). Perfis com fotos variadas (fachada, ambiente, equipe) recebem mais cliques.",
+                f"Enviar fotos do espaço, de {cliente.nome} e do atendimento pelo Orbit.", aplicar="enviar_fotos",
             ))
         dias = _dias_desde(midia.get("ultima_em"), hoje)
         if dias is not None and dias > 30:
@@ -197,7 +227,7 @@ def _conteudo(painel: dict, hoje: date) -> list[dict]:
     return recs
 
 
-def _desempenho(painel: dict) -> list[dict]:
+def _desempenho(painel: dict, cliente: Cliente) -> list[dict]:
     recs = []
     desempenho = painel.get("desempenho")
     if desempenho:
@@ -216,9 +246,10 @@ def _desempenho(painel: dict) -> list[dict]:
         de_marca = [p for p in palavras if marca & set(re.findall(r"\w+", _sem_acento(p["termo"])))]
         if len(de_marca) / len(palavras) > 0.6:
             recs.append(_rec(
-                "palavras-so-marca", "busca", "media", "Ser encontrada por assunto, não só pelo nome",
-                f"{len(de_marca)} das {len(palavras)} buscas que levaram ao Perfil têm o nome da Dra. Quem ainda não a conhece não está chegando.",
-                "Usar os termos dos assuntos (gestante, demissão, rescisão) nos serviços, na descrição e nos posts.",
+                "palavras-so-marca", "busca", "media", "Ser encontrado por assunto, não só pelo nome",
+                f"{len(de_marca)} das {len(palavras)} buscas que levaram ao Perfil têm o nome de {cliente.nome}. "
+                "Quem ainda não conhece não está chegando.",
+                "Usar os termos dos assuntos que as pessoas buscam nos serviços, na descrição e nos posts.",
                 itens=[p["termo"] for p in palavras if p not in de_marca][:10], aplicar="editar_perfil",
             ))
     gsc = painel.get("search_console")
@@ -243,26 +274,35 @@ def _desempenho(painel: dict) -> list[dict]:
     return recs
 
 
-PERGUNTAS_TESTE_IA = [
-    "Advogada trabalhista em Vitória ES", "Advogada para gestante demitida em Vitória",
-    "Licença-maternidade mudou para 180 dias?", "Quem tem direito a 180 dias de licença-maternidade?",
-    "Atendente pode ser obrigada a lavar banheiro?", "Grávida pode pedir demissão?",
-    "O pai não paga pensão, o que fazer?", "Rescisão indireta: quando posso pedir?",
-]
 DIA_TESTE_IA = 24
 
 
-def _site_e_ia(painel: dict, hoje: date) -> list[dict]:
+def perguntas_teste_ia(painel: dict, cliente: Cliente) -> list[str]:
+    """Perguntas do teste mensal, tiradas do Perfil do próprio cliente (profissão, cidade e serviços)."""
+    perfil = painel.get("perfil") or {}
+    cidade = perfil.get("cidade") or ""
+    em = f" em {cidade}" if cidade else ""
+    profissao = re.sub(r"^(a|o|as|os)\s", "", cliente.profissao)
+    perguntas = [f"{profissao.capitalize()}{em}", f"Melhor {profissao}{em}"] if cliente is not NEUTRO else []
+    perguntas += [f"{s['nome']}{em}" for s in perfil.get("servicos") or [] if s.get("nome")]
+    return list(dict.fromkeys(perguntas))[:8]
+
+
+def _site_e_ia(painel: dict, hoje: date, cliente: Cliente) -> list[dict]:
     recs = []
-    if hoje.day >= DIA_TESTE_IA:
+    perguntas = perguntas_teste_ia(painel, cliente)
+    if hoje.day >= DIA_TESTE_IA and perguntas:
         # Uma chave por mês: marcar como feita resolve só o mês corrente; no dia 24 seguinte volta.
         recs.append(_rec(
-            f"ia-teste-mensal-{hoje:%Y-%m}", "ia", "media", "Teste mensal nas IAs: a Dra. aparece?",
-            "Uma vez por mês, conferir se ChatGPT, Gemini, Perplexity e o resumo de IA do Google citam o site ou a Dra.",
-            "Fazer as perguntas abaixo em janela anônima em cada IA e anotar na tabela da Frente 4 do plano.",
-            itens=PERGUNTAS_TESTE_IA, link="https://claude.ai/artifact/HdTr66d4Hzd27VqrFjmQpd",
+            f"ia-teste-mensal-{hoje:%Y-%m}", "ia", "media", f"Teste mensal nas IAs: {cliente.nome} aparece?",
+            f"Uma vez por mês, conferir se ChatGPT, Gemini, Perplexity e o resumo de IA do Google citam o site ou {cliente.nome}.",
+            "Fazer as perguntas abaixo em janela anônima em cada IA e anotar o resultado.",
+            itens=perguntas,
         ))
     site = painel.get("site")
+    # A checagem tem que ser do site deste cliente; uma de outro domínio (coleta antiga) não vale.
+    if site and site.get("dominio") not in (None, painel.get("dominio")):
+        site = None
     if site:
         if site["paginas_sem_analytics"]:
             recs.append(_rec(
@@ -279,7 +319,7 @@ def _site_e_ia(painel: dict, hoje: date) -> list[dict]:
         if site["robos_ia_bloqueados"]:
             recs.append(_rec(
                 "site-robos-ia", "ia", "alta", "Robôs de IA bloqueados no robots.txt",
-                "Esses assistentes não podem ler o site, então não citam a Dra.",
+                f"Esses assistentes não podem ler o site, então não citam {cliente.nome}.",
                 "Liberar esses robôs no robots.txt.", itens=site["robos_ia_bloqueados"],
             ))
         if not site["llms_txt"]:
@@ -288,30 +328,39 @@ def _site_e_ia(painel: dict, hoje: date) -> list[dict]:
                 "É um resumo do site feito para assistentes de IA lerem.", "Publicar /llms.txt com as áreas e os artigos principais.",
             ))
         schemas = set(site["home"]["schemas"])
-        if not schemas & {"LegalService", "Attorney", "LocalBusiness", "ProfessionalService"}:
+        if cliente.juridico and not schemas & SCHEMAS_JURIDICO:
             recs.append(_rec(
                 "site-schema", "ia", "media", "Identificar o escritório com dados estruturados",
                 "A página inicial não diz em linguagem de máquina que é um escritório de advocacia (schema LegalService).",
                 "Adicionar o bloco LegalService com nome, OAB, endereço, telefone e áreas.",
+            ))
+        elif not cliente.juridico and not schemas & SCHEMAS_NEGOCIO:
+            recs.append(_rec(
+                "site-schema", "ia", "media", "Identificar o negócio com dados estruturados",
+                "A página inicial não diz em linguagem de máquina quem é o negócio (schema LocalBusiness).",
+                "Adicionar o bloco LocalBusiness com nome, endereço, telefone e serviços.",
             ))
     analytics = painel.get("analytics")
     if analytics and analytics["ia"]["total_90d"] == 0:
         recs.append(_rec(
             "ia-sem-visitas", "ia", "media", "As IAs ainda não mandam visitas para o site",
             "Nenhuma visita vinda de ChatGPT, Gemini, Perplexity ou Copilot nos últimos 90 dias.",
-            "Artigos com perguntas e respostas diretas, autoria com OAB visível e páginas por assunto aumentam as citações.",
+            ("Artigos com perguntas e respostas diretas, autoria com OAB visível e páginas por assunto aumentam as citações."
+             if cliente.juridico else
+             "Páginas com perguntas e respostas diretas, autoria visível e uma página por serviço aumentam as citações."),
         ))
     return recs
 
 
-def diagnosticar(painel: dict, hoje: date | None = None) -> list[dict]:
+def diagnosticar(painel: dict, hoje: date | None = None, cliente: Cliente | None = None) -> list[dict]:
     hoje = hoje or date.today()
+    cliente = cliente or NEUTRO
     recs = (
         _configuracao(painel.get("erros", {}))
-        + _perfil(painel)
-        + _avaliacoes(painel)
-        + _conteudo(painel, hoje)
-        + _desempenho(painel)
-        + _site_e_ia(painel, hoje)
+        + _perfil(painel, cliente)
+        + _avaliacoes(painel, cliente)
+        + _conteudo(painel, hoje, cliente)
+        + _desempenho(painel, cliente)
+        + _site_e_ia(painel, hoje, cliente)
     )
     return sorted(recs, key=lambda r: ORDEM[r["prioridade"]])

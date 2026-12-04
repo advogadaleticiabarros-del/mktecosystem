@@ -61,8 +61,12 @@ async def abrir(
     return GoogleApi(access_token, transport=transport), conexao
 
 
-def _site_padrao() -> Site | None:
+def _site_padrao(dominio: str | None = None) -> Site | None:
+    """Hospedagem SFTP configurada. Com `dominio`, só devolve o site se ele for desse cliente: cada conta
+    só enxerga o próprio site, nunca o de outro cliente."""
     if not settings.BLOG_SFTP_HOST:
+        return None
+    if dominio is not None and dominio != settings.BLOG_SFTP_DOMINIO:
         return None
     from app.integrations.publish.sftp_client import SFTPClient
 
@@ -81,7 +85,7 @@ async def atualizar_painel(
     api, conexao = await abrir(db, tenant_id, transport)
     painel = await coletar_painel(api, conexao.page_id, conexao.ig_user_id)
 
-    site = site or _site_padrao()
+    site = site or _site_padrao(painel.get("dominio") or "")
     if site is not None and painel.get("dominio"):
         try:
             painel["site"] = await checar_site(site, painel["dominio"])
@@ -200,12 +204,15 @@ async def publicar_posts_prontos(
     ))).scalars().all()
     if not prontos:
         return 0
-    site = site or _site_padrao()
+    padrao = site or _site_padrao()
     publicados = 0
     for post in prontos:
         painel, _ = await ultimo_painel(db, post.tenant_id)
+        dominio = (painel or {}).get("dominio")
+        # Só confere no site da hospedagem o cliente dono dele; os outros não têm site lá.
+        site_do_cliente = padrao if site is not None or dominio == settings.BLOG_SFTP_DOMINIO else None
         try:
-            no_ar = await artigo_no_ar(site, post.link, (painel or {}).get("dominio"))
+            no_ar = await artigo_no_ar(site_do_cliente, post.link, dominio)
         except Exception:
             logger.exception("Não deu para conferir o artigo do post %s; publica mesmo assim", post.id)
             no_ar = True
@@ -222,7 +229,7 @@ async def publicar_posts_prontos(
             post.status = "erro"
             post.erro = getattr(erro, "mensagem", None) or str(erro)
             await db.commit()
-    fechar = getattr(getattr(site, "_sftp", None), "close", None)
+    fechar = getattr(getattr(padrao, "_sftp", None), "close", None)
     if fechar:
         await fechar()
     return publicados

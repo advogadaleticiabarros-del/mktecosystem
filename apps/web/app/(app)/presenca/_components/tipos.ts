@@ -131,7 +131,12 @@ export type Recomendacao = {
   status: "pendente" | "feita" | "ignorada";
 };
 
-export type RespostaPainel = { painel: Painel | null; coletado_em: string | null; recomendacoes: Recomendacao[] };
+export type RespostaPainel = {
+  painel: Painel | null;
+  coletado_em: string | null;
+  recomendacoes: Recomendacao[];
+  cliente?: { nome: string; juridico: boolean }; // de quem é o painel (temas da aba Buscas)
+};
 
 export type ProblemaOab = { trecho: string; motivo: string; nivel: "bloqueia" | "atencao" };
 

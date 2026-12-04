@@ -1,6 +1,11 @@
 // node --experimental-strip-types "app/(app)/presenca/_lib/buscas.test.mts"
 import assert from "node:assert";
-import { ehLocal, mudancas, oportunidades, porFaixa, porTema, posicaoMedia, semClique, taxaEsperada, temaDa } from "./buscas.ts";
+import { classificador, mudancas, oportunidades, porFaixa, porTema, posicaoMedia, semClique, taxaEsperada } from "./buscas.ts";
+
+const { temaDa, ehLocal, regiao } = classificador(
+  { nome: "Letícia Barros", juridico: true },
+  { titulo: "Letícia Barros | Advocacia", cidade: "Vitória", servicos: [] },
+);
 
 const b = (termo: string, impressoes: number, cliques: number, posicao: number) => ({ termo, impressoes, cliques, posicao, ctr: impressoes ? Math.round((cliques / impressoes) * 10000) / 100 : 0 });
 
@@ -30,8 +35,23 @@ assert.equal(temaDa("advogado usucapião grande vitória"), "Procura por advogad
 assert.equal(temaDa("receita de bolo"), "Outros assuntos");
 assert.ok(ehLocal("advogado usucapião grande vitória"));
 assert.ok(!ehLocal("artigo 500 da clt"));
+assert.equal(regiao, "Vitória, Vila Velha, Serra, ES");
 
-const temas = porTema(atuais);
+// outro cliente (estética): temas vêm dos serviços do Perfil dele; nada da advocacia nem da Letícia
+const rafa = classificador(
+  { nome: "Rafaela Diniz", juridico: false },
+  { titulo: "Rafaela Diniz Estética", cidade: "Belo Horizonte", servicos: [{ nome: "Limpeza de pele" }, { nome: "Drenagem linfática" }] },
+);
+assert.equal(rafa.temaDa("leticia barros advogada"), "Outros assuntos");
+assert.equal(rafa.temaDa("13 salario"), "Outros assuntos");
+assert.equal(rafa.temaDa("rafaela diniz"), "Busca pelo nome");
+assert.equal(rafa.temaDa("limpeza de pele preço"), "Limpeza de pele");
+assert.equal(rafa.temaDa("drenagem linfatica pos parto"), "Drenagem linfática");
+assert.ok(rafa.ehLocal("limpeza de pele belo horizonte"));
+assert.ok(!rafa.ehLocal("advogado vitória"));
+assert.equal(rafa.regiao, "Belo Horizonte");
+
+const temas = porTema(atuais, temaDa);
 assert.equal(temas[0].tema, "Gestante e maternidade");
 assert.equal(temas[0].impressoes, 72);
 

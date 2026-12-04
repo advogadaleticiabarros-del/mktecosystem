@@ -1848,3 +1848,18 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   antes de publicar (resposta, perfil, post e o job de posts em `central_google.publicar_post`) usa as regras do ramo do
   cliente (`nicho.verificar`); sem `verificar`, continua a OAB. Painel: textos "da Dra."/"da OAB" e o site da Letícia
   como reserva saíram da tela de Google e site.
+- **Melhorias e Buscas do Google por cliente (04/12/2026, no repositório):** a aba Melhorias da Rafa mostrava páginas
+  do site da Letícia (`lp/calculadora-13-salario.html`, `bio/index.html`), "tom da Dra.", link com utm quebrado
+  (`https://vercel.app/...`) e "3º" como erro de digitação. Causas e correções:
+  - `central_google._site_padrao(dominio)`: o SFTP da hospedagem só é lido para o cliente cujo domínio é
+    `settings.BLOG_SFTP_DOMINIO` (padrão `advogadaleticiabarros.com.br`); vale para a checagem do site e para
+    "artigo no ar" dos posts. `diagnosticar` também descarta checagem de site de outro domínio (coleta antiga).
+  - `presenca_google.dominio_raiz`: site em plataforma (`*.vercel.app`, `netlify.app`, `github.io`...) usa o endereço
+    inteiro (`rafaeladiniz.vercel.app`), senão Analytics e Search Console procuram "vercel.app".
+  - `diagnostico_presenca.diagnosticar(painel, hoje, cliente)`: recebe o `QuemEscreve` da conta; OAB, "escritório",
+    LegalService e "caso encerrado" só para conta jurídica; teste mensal nas IAs com perguntas tiradas do Perfil do
+    próprio cliente (profissão, cidade, serviços), sem a lista fixa da Letícia nem o link do plano dela.
+  - Aba Buscas: `classificador(cliente, perfil)` em `presenca/_lib/buscas.ts`; nome vem do cliente, temas jurídicos só
+    para conta jurídica (os outros agrupam pelos serviços do Perfil), região pela cidade do Perfil. A API devolve
+    `cliente: {nome, juridico}` em `/presenca`.
+  - Relatório: `docs/contexto/relatorios/2026-12-04-melhorias-google-por-cliente.md`.

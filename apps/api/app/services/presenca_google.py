@@ -80,6 +80,10 @@ def _sem_acento(texto: str) -> str:
     return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
 
 
+PLATAFORMAS = {"vercel.app", "netlify.app", "github.io", "pages.dev", "web.app", "firebaseapp.com",
+               "onrender.com", "herokuapp.com", "wixsite.com", "blogspot.com", "wordpress.com", "carrd.co"}
+
+
 def dominio_raiz(url: str | None) -> str | None:
     """`https://contato.exemplo.com.br/x` -> `exemplo.com.br`."""
     if not url:
@@ -88,6 +92,10 @@ def dominio_raiz(url: str | None) -> str | None:
     partes = host.split(".")
     if len(partes) < 2:
         return None
+    # Site em plataforma (rafaeladiniz.vercel.app): o domínio é o endereço inteiro, não o da plataforma,
+    # senão o Analytics e o Search Console procurariam "vercel.app".
+    if ".".join(partes[-2:]) in PLATAFORMAS:
+        return ".".join(partes[1:] if partes[0] == "www" else partes)
     if len(partes) >= 3 and len(partes[-1]) == 2 and partes[-2] in {"com", "org", "net", "gov", "edu", "adv", "art"}:
         return ".".join(partes[-3:])
     return ".".join(partes[-2:])
