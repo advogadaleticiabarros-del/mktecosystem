@@ -44,3 +44,29 @@ resposta" (print da aba Avaliações com sugestões assinadas "Dra. Letícia Bar
 
 ## Próxima sessão
 Se a sugestão sair errada em alguma conta, conferir `nicho` e nome da marca dessa conta.
+
+## Segunda parte: respostas menos genéricas e com SEO local (04/12/2026)
+**Pedido:** "Respostas muito genéricas, vamos melhorar, pegar o contexto e colocar com a voz da Rafa, gentil e
+preocupada com cuidado, além disso, respostas em SEO, para ranquear mais ela no Google."
+
+**Feito** (`apps/api/app/services/gestao_google.py`, `apps/api/app/routers/presenca.py`):
+- `quem_escreve(..., voz=)` põe no prompt os `principios`, `frases_exemplo` (só como tom) e `proibicoes` do
+  `TenantConfig.voz` da conta. Vale para qualquer cliente novo que tenha esses campos.
+- `sugerir_resposta(..., perfil=, ja_publicadas=)`:
+  - responde ao que a pessoa escreveu, tirando a tradução automática "(Translated by Google)";
+  - chama pelo primeiro nome e evita frases prontas;
+  - não assina "eu" (antes saía "Um abraço, eu.");
+  - SEO local: "profissão em cidade" (ex.: esteticista em Vitória) ou o bairro citado, uma vez, sem lista de
+    palavras-chave;
+  - o serviço entra só se a pessoa o citou (discrição);
+  - não repete as respostas já publicadas no painel.
+- No jurídico, o sigilo continua: entra só a cidade ou o bairro, nunca o serviço.
+
+**Verificado:**
+- A suíte completa (514) passou antes do ajuste final; depois dele, 17 testes de Google e presença passaram.
+- Sugestões geradas com a IA real dentro do contêiner da API, com a voz e o painel da conta de estética. Nada foi
+  publicado e o serviço não mudou.
+- Resultado: as 5 respostas partem do comentário, usam "esteticista em Vitória" ou "região de São Pedro" e não
+  repetem frase entre si. Avisos da conferência: nenhum.
+
+**Pendente:** publicar com o ok da Jessica e ela conferir na tela.

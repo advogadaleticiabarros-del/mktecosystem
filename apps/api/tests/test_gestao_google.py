@@ -118,6 +118,26 @@ async def test_sugestoes_escrevem_em_nome_do_proprio_cliente():
             assert alheio not in prompt, (alheio, prompt[:300])
 
 
+@pytest.mark.anyio
+async def test_resposta_usa_a_voz_da_conta_o_comentario_e_o_lugar():
+    """A resposta sai com os princípios e frases da própria conta, parte do que a pessoa escreveu, cita o lugar
+    uma vez (busca local do Google) e não repete as respostas já publicadas."""
+    voz = {"principios": ["Tom próximo e carinhoso"], "proibicoes": ["Nunca prometer resultado"],
+           "frases_exemplo": ["Cuidar de você é o que me move."]}
+    quem = g.quem_escreve(nicho_do_cliente("estetica"), "Clara Souza", voz=voz)
+    ia = IaFalsa(["Obrigada, Bia!"])
+    perfil = {"cidade": "Vitória", "area_atendimento": ["São Pedro"], "categoria_principal": "Clínica de estética",
+              "servicos": [{"nome": "Limpeza de pele"}]}
+    await g.sugerir_resposta(ia, {"autor": "Bia Lima", "nota": 5, "comentario": "A melhor de São Pedro"}, quem,
+                             perfil=perfil, ja_publicadas=["Muito obrigada pelo seu carinho, Ana!"])
+    prompt = ia.prompts[0]
+    for trecho in ("Tom próximo e carinhoso", "Nunca prometer resultado", "Cuidar de você é o que me move.",
+                   "A melhor de São Pedro", "Vitória", "São Pedro", "Limpeza de pele",
+                   "Muito obrigada pelo seu carinho, Ana!", "Bia"):
+        assert trecho in prompt, trecho
+    assert 'assina com "eu"' not in prompt  # gerava "Um abraço, eu."
+
+
 def test_quem_escreve_confere_com_as_regras_do_ramo():
     estetica = g.quem_escreve(nicho_do_cliente("estetica"), "Clara Souza")
     assert any("garantid" in p["trecho"].lower() for p in estetica.verificar("Resultado garantido!", "geral"))
@@ -144,3 +164,8 @@ async def test_eventos_principais_cria_so_os_que_faltam():
         {"eventName": "contato_ligacao", "countingMethod": "ONCE_PER_EVENT"},
     ]
     assert str(posts[0].url) == "https://analyticsadmin.googleapis.com/v1beta/properties/7/keyEvents"
+
+
+def test_comentario_sem_a_traducao_do_google():
+    assert g._comentario_original("Super recomendo! (Translated by Google) I highly recommend it!") == "Super recomendo!"
+    assert g._comentario_original("(Translated by Google) Great\n\n(Original)\nÓtima") == "Ótima"

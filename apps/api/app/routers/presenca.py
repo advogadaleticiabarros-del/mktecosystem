@@ -59,7 +59,8 @@ async def _quem(db: AsyncSession, user: User) -> gestao_google.QuemEscreve:
 async def _quem_do_cliente(db: AsyncSession, tenant_id: uuid.UUID) -> gestao_google.QuemEscreve:
     tenant, cfg = await _config(db, tenant_id)
     marca = marca_do_cliente(tenant, cfg)
-    return gestao_google.quem_escreve(nicho_de(tenant, cfg), marca["nome"] or "o profissional", marca["registro"])
+    return gestao_google.quem_escreve(nicho_de(tenant, cfg), marca["nome"] or "o profissional", marca["registro"],
+                                      voz=(cfg.voz if cfg else None) or {})
 
 
 async def _abrir(db: AsyncSession, user: User):
@@ -143,7 +144,11 @@ class SugerirRespostaIn(BaseModel):
 @router.post("/avaliacoes/sugerir")
 async def sugerir_resposta(payload: SugerirRespostaIn, db: Banco, user: Usuario) -> dict:
     quem = await _quem(db, user)
-    texto = await gestao_google.sugerir_resposta(get_ia(), payload.model_dump(), quem)
+    painel, _ = await central_google.ultimo_painel(db, user.tenant_id)
+    painel = painel or {}
+    publicadas = [a["resposta"] for a in (painel.get("avaliacoes") or {}).get("lista", []) if a.get("resposta")]
+    texto = await gestao_google.sugerir_resposta(get_ia(), payload.model_dump(), quem,
+                                                 perfil=painel.get("perfil") or {}, ja_publicadas=publicadas)
     return {"texto": texto, "problemas": quem.verificar(texto, "resposta_avaliacao")}
 
 

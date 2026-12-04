@@ -1854,6 +1854,11 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   antes de publicar (resposta, perfil, post e o job de posts em `central_google.publicar_post`) usa as regras do ramo do
   cliente (`nicho.verificar`); sem `verificar`, continua a OAB. Painel: textos "da Dra."/"da OAB" e o site da Letícia
   como reserva saíram da tela de Google e site.
+  Depois, no mesmo dia, as respostas a avaliações deixaram de ser genéricas:
+  - `quem_escreve(..., voz=)` usa `principios`, `frases_exemplo` e `proibicoes` do `TenantConfig.voz` da conta;
+  - `sugerir_resposta(..., perfil=, ja_publicadas=)` responde ao comentário (sem a tradução do Google);
+  - SEO local: "profissão em cidade" ou o bairro citado, uma vez; o serviço entra só se a pessoa o citou;
+  - não repete as respostas já publicadas.
 - **Melhorias e Buscas do Google por cliente (04/12/2026, no repositório):** a aba Melhorias da Rafa mostrava páginas
   do site da Letícia (`lp/calculadora-13-salario.html`, `bio/index.html`), "tom da Dra.", link com utm quebrado
   (`https://vercel.app/...`) e "3º" como erro de digitação. Causas e correções:

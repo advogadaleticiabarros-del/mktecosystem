@@ -161,15 +161,25 @@ class QuemEscreve:
         return re.sub(r"^(a|o)\s", lambda m: "uma " if m.group(1) == "a" else "um ", self.profissao)
 
 
-def quem_escreve(nicho, nome: str, registro: str = "") -> QuemEscreve:
-    """`nicho` é o do cliente (`nicho_do_cliente`): dá a profissão, as regras de escrita e a conferência."""
+def _lista(titulo: str, itens) -> str:
+    itens = [str(i).strip() for i in itens or [] if str(i).strip()]
+    return f"{titulo}\n" + "\n".join(f"- {i}" for i in itens) + "\n" if itens else ""
+
+
+def quem_escreve(nicho, nome: str, registro: str = "", voz: dict | None = None) -> QuemEscreve:
+    """`nicho` é o do cliente (`nicho_do_cliente`): dá a profissão, as regras de escrita e a conferência.
+    `voz` é o `TenantConfig.voz` da conta: princípios, proibições e frases de exemplo entram no prompt."""
+    voz = voz or {}
     profissao = nicho.redacao.quem_pede
     sem_artigo = re.sub(r"^(a|o|as|os)\s", "", profissao)
     quem = f"{nome}, {sem_artigo}" + (f" ({registro})" if registro else "")
-    voz = (f"Você escreve em nome de {quem}.\n"
-           'Tom: acolhedor, direto, frases curtas, sem jargão técnico, fala com "você", assina com "eu".\n'
-           f"{nicho.regras_escrita}")
-    return QuemEscreve(nome, profissao, voz, nicho.id == "juridico", nicho.verificar)
+    texto = (f"Você escreve em nome de {quem}, em primeira pessoa (\"eu\"), falando com \"você\".\n"
+             "Tom: acolhedor, direto, frases curtas, sem jargão técnico.\n"
+             + _lista("Como esta conta fala:", voz.get("principios"))
+             + _lista("Exemplos do jeito de falar (só para sentir o tom; não use estas frases nem pedaços delas):", voz.get("frases_exemplo"))
+             + _lista("Nunca faça:", voz.get("proibicoes"))
+             + nicho.regras_escrita)
+    return QuemEscreve(nome, profissao, texto, nicho.id == "juridico", nicho.verificar)
 
 
 async def _escrever(ia: AIClient, prompt: str, quem: QuemEscreve, contexto: str = "geral") -> str:
@@ -181,20 +191,68 @@ async def _escrever(ia: AIClient, prompt: str, quem: QuemEscreve, contexto: str 
     return texto
 
 
-async def sugerir_resposta(ia: AIClient, avaliacao: dict, quem: QuemEscreve) -> str:
-    sigilo = ("SIGILO PROFISSIONAL: não confirme que a pessoa é cliente, não fale de processo, causa, acordo, valores "
-              "ou do caso." if quem.juridico else
-              "DISCRIÇÃO: não cite procedimento, tratamento, saúde, valores ou detalhes do atendimento da pessoa.")
+def _comentario_original(texto: str) -> str:
+    """O Google junta a tradução ao comentário ("Ótimo (Translated by Google) Great" ou "... (Original) Ótimo"):
+    fica só o que a pessoa escreveu."""
+    texto = texto or ""
+    if "(Original)" in texto:
+        return texto.split("(Original)", 1)[1].strip()
+    return texto.split("(Translated by Google)", 1)[0].strip()
+
+
+def _lugares(perfil: dict) -> list[str]:
+    """Cidade e bairros atendidos, limpos ("São Pedro, Vitória - ES, Brasil" -> "São Pedro")."""
+    brutos = [perfil.get("cidade") or "", *(perfil.get("area_atendimento") or [])]
+    return list(dict.fromkeys(l for l in (re.split(r",| - ", b)[0].strip() for b in brutos) if l))
+
+
+async def sugerir_resposta(ia: AIClient, avaliacao: dict, quem: QuemEscreve, perfil: dict | None = None,
+                           ja_publicadas: list[str] | None = None) -> str:
+    """Resposta pública no tom da conta, a partir do que a pessoa escreveu. `perfil` (do painel) dá o lugar e os
+    serviços para a busca local; `ja_publicadas` evita repetir aberturas e fechos."""
+    perfil = perfil or {}
+    primeiro_nome = (avaliacao.get("autor") or "").split(" ")[0]
+    lugares = _lugares(perfil)
+    cidade = lugares[0] if lugares else ""
+    profissao = re.sub(r"^(a|o)\s", "", quem.profissao)
+    busca = f"{profissao} em {cidade}" if cidade else ""
+    onde = (f"o bairro que a pessoa citou ou, se ela não citou, a cidade ({cidade})"
+            + (f"; bairros atendidos: {', '.join(lugares[1:15])}" if len(lugares) > 1 else "")) if cidade else ""
+    servicos = ", ".join(s["nome"] for s in perfil.get("servicos") or [] if s.get("nome"))
+    if quem.juridico:
+        sigilo = ("SIGILO PROFISSIONAL: não confirme que a pessoa é cliente, não fale de processo, causa, acordo, "
+                  "valores ou do caso.")
+        seo = f"- Busca local no Google: cite uma vez, com naturalidade, {onde}." if onde else ""
+    else:
+        sigilo = ("DISCRIÇÃO: não revele procedimento, tratamento, saúde ou valores da pessoa. Só fale de um serviço "
+                  "se ela mesma o citou no comentário.")
+        seo = ("- Busca local no Google, numa frase só e sem soar como anúncio: "
+               + (f"use a expressão \"{busca}\" ou cite {onde}" if onde else "cite o lugar do atendimento")
+               + (f"; se a pessoa citou um serviço, use o nome dele como está no perfil ({servicos})" if servicos else "")
+               + ". Nunca liste serviços nem repita palavras-chave.")
+    anteriores = "\n".join(f"- {t.strip()}" for t in (ja_publicadas or [])[:8] if t and t.strip())
     prompt = f"""{quem.voz}
 
 Escreva a resposta pública de {quem.nome} a esta avaliação do Google.
-- Agradeça pelo nome ({avaliacao.get('autor', '')}), de 1 a 3 frases, calorosa e natural, sem emoji em excesso.
+- Leia o comentário e responda ao que a pessoa disse de fato (o elogio, o detalhe, a emoção), com palavras dela
+  quando couber. Nada de agradecimento genérico que serviria para qualquer avaliação.
+- Chame pelo primeiro nome ({primeiro_nome or "sem nome: não invente"}). De 2 a 4 frases, gentil, mostrando
+  cuidado com a pessoa. No máximo 1 emoji, e só se combinar.
+{seo}
 - {sigilo}
-- Nota baixa: reconheça a experiência, sem discutir, e convide a conversar pelos canais de contato.
+- Nota baixa: agradeça a sinceridade, reconheça a experiência sem discutir e convide a conversar pelos canais de
+  contato.
+- Evite frases de resposta pronta ("de portas abertas", "enche meu coração", "é o que me move", "fico imensamente
+  feliz"): cada resposta precisa soar escrita só para esta pessoa.
+- Termine como uma pessoa terminaria (um convite para voltar, um carinho); não assine "eu" nem repita o próprio nome.
 - Responda só com o texto da resposta.
-
+""" + (f"""
+Respostas já publicadas (não repita aberturas, fechos nem frases delas):
+{anteriores}
+""" if anteriores else "") + f"""
+Autor: {avaliacao.get('autor', '')}
 Nota: {avaliacao.get('nota')} estrelas
-Comentário: {avaliacao.get('comentario') or '(sem comentário)'}"""
+Comentário: {_comentario_original(avaliacao.get('comentario', '')) or '(sem comentário: agradeça a nota com carinho, sem inventar elogio)'}"""
     return await _escrever(ia, prompt, quem, "resposta_avaliacao")
 
 
