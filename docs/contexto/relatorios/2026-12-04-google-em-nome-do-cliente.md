@@ -69,4 +69,6 @@ preocupada com cuidado, além disso, respostas em SEO, para ranquear mais ela no
 - Resultado: as 5 respostas partem do comentário, usam "esteticista em Vitória" ou "região de São Pedro" e não
   repetem frase entre si. Avisos da conferência: nenhum.
 
-**Pendente:** publicar com o ok da Jessica e ela conferir na tela.
+**Publicado (04/12/2026, 12h47, com o ok da Jessica):** API recriada na VPS em `347f827`; o contêiner tem o código novo e a API responde 401 sem login. Só a API mudou (o painel não).
+
+**Pendente:** ela conferir na tela e gerar de novo as sugestões antigas (Claudio, Rosilene).

@@ -1847,7 +1847,7 @@ Claude daquele cliente, com o login dele (MCP `orbit` por pasta, `ORBIT_CREDENCI
   seletor); antes, conexão feita pela administradora caía na conta do login (Letícia). O Google da Rafa, gravado
   por engano na Letícia, foi movido para a Rafa; **a Letícia precisa reconectar o Google** (posts a partir de 07/12).
   Relatório: `docs/contexto/relatorios/2026-12-03-conexao-google-no-cliente-certo.md`.
-- **Google e site em nome do cliente da conta (04/12/2026, no repositório; publicar depende do ok):** as sugestões por IA
+- **Google e site em nome do cliente da conta (04/12/2026, publicado; respostas com SEO em `347f827`):** as sugestões por IA
   (resposta a avaliação, descrição do perfil, post) tinham a voz da advocacia escrita no código (`VOZ` em
   `services/gestao_google.py`) e saíam "Dra. Letícia" em qualquer conta. Agora `quem_escreve(nicho, nome, registro)`
   monta a voz pelo cliente da conta (`_quem` em `routers/presenca.py`: `marca_do_cliente` + `nicho_de`). A conferência
