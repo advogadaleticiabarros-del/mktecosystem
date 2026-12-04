@@ -12,6 +12,7 @@ import {
   Gauge,
   Globe,
   LayoutGrid,
+  Link2,
   LogOut,
   Mail,
   Menu,
@@ -52,6 +53,7 @@ const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
     titulo: "Canais",
     itens: [
       { href: "/presenca", label: "Google e site", icon: Globe },
+      { href: "/paginas", label: "LPs e páginas", icon: Link2 },
       { href: "/linkedin", label: "LinkedIn", icon: Briefcase },
       { href: "/tiktok", label: "TikTok", icon: Clapperboard },
       { href: "/emails", label: "E-mails", icon: Mail },
