@@ -11,7 +11,7 @@ Na vista Semana da Programação Editorial: "deixe com uma pequena bolinha verdi
 
 ## Verificado
 - `npx tsc --noEmit`: sem erros nesse arquivo.
-- Build e publicação na VPS: ver a resposta da sessão / commit; visual na tela não conferido por print.
+- **Não publicado na VPS**: a publicação (git pull + npm run build + cp para /var/www/orbit-web) foi bloqueada pela permissão do Claude e ficou para a Jessica autorizar. Visual na tela não conferido.
 
 ## Decisões e porquês
 - Só a vista Semana (a da imagem enviada). Mês e Acervo não foram alterados.
