@@ -47,3 +47,14 @@ async def test_checar_site_acha_paginas_a_corrigir():
     assert resultado["sitemap"] == {"ok": True, "paginas": 2}
     assert resultado["paginas_sem_analytics"] == ["lp/guia.html"]
     assert resultado["paginas_sem_descricao"] == ["lp/guia.html"]
+
+
+@pytest.mark.anyio
+async def test_descricao_com_content_antes_de_name_conta():
+    # O índice do blog é regravado pelo BeautifulSoup, que põe content antes de name.
+    pagina = ('<html><head><title>Blog</title><meta content="Artigos sobre seus direitos." name="description"/>'
+              '<meta content="Outra coisa" property="og:description"/></head></html>')
+    site = SiteFalso({"index.html": HOME, "blog/index.html": pagina})
+    resultado = await checar_site(site, "ex.com.br")
+
+    assert resultado["paginas_sem_descricao"] == []

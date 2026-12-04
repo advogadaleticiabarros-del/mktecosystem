@@ -82,8 +82,12 @@ def robos_bloqueados(robots: str) -> list[str]:
 
 
 def _meta(html: str, nome: str) -> str | None:
-    achado = re.search(rf'<meta[^>]+name=["\']{nome}["\'][^>]*content=["\']([^"\']*)', html, re.IGNORECASE)
-    return achado.group(1).strip() if achado else None
+    # Os atributos podem vir em qualquer ordem (o BeautifulSoup põe content antes de name).
+    for tag in re.findall(r"<meta\b[^>]*>", html, re.IGNORECASE):
+        if re.search(rf'\bname=["\']{nome}["\']', tag, re.IGNORECASE):
+            achado = re.search(r'\bcontent=(["\'])(.*?)\1', tag, re.IGNORECASE | re.DOTALL)
+            return achado.group(2).strip() if achado else None
+    return None
 
 
 def _e_redirecionamento(html: str) -> bool:
