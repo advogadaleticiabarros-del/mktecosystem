@@ -270,4 +270,24 @@ def test_ronda_diaria_nao_gasta_tavily_e_o_pedido_usa(monkeypatch):
     pedido, _ = criar_jornalista(openai_key="o", pedido=True)
     nomes = lambda b: {type(x).__name__ for x in b._buscadores}
     assert not {"TavilyNoticias", "TavilyWeb"} & nomes(ronda) and "GoogleNewsRSS" in nomes(ronda)
-    assert {"TavilyNoticias", "TavilyWeb", "OpenAINoticias"} <= nomes(pedido)
+    assert {"SoNaPrimeira", "OpenAINoticias"} <= nomes(pedido) and "TavilyNoticias" not in nomes(pedido)
+
+
+def test_pedido_gasta_uma_busca_do_tavily_so_na_consulta_principal():
+    """04/12/2026: o pedido gastava 10 buscas (notícias + web em 5 consultas); notícias ficam no Google (grátis)."""
+    from app.services.jornalista import SoNaPrimeira
+
+    class Fonte:
+        def __init__(self):
+            self.consultas = []
+
+        async def buscar(self, consulta, dias):
+            self.consultas.append(consulta)
+            return []
+
+    import asyncio
+    f = Fonte()
+    so = SoNaPrimeira(f)
+    for c in ("pacote para casal", "pacote para casal tendência", "pacote para casal dúvidas mais comuns"):
+        asyncio.run(so.buscar(c, 365))
+    assert f.consultas == ["pacote para casal"]

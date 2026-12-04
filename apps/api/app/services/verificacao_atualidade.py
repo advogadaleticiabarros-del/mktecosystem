@@ -69,7 +69,7 @@ async def verificar_atualidade(
     """
     verificado_em = datetime.now(timezone.utc)
     try:
-        resultados = await tavily_client.search(f"{titulo} {area} 2026")
+        resultados = await tavily_client.search(f"{titulo} {area}")
         if not resultados:
             return None, verificado_em
 

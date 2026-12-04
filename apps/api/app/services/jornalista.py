@@ -346,6 +346,21 @@ async def apurar(
     return pautas
 
 
+class SoNaPrimeira:
+    """Deixa passar só a primeira consulta (o assunto pedido): a fonte paga gasta 1 busca por pedido, não uma por
+    variação (04/12/2026)."""
+
+    def __init__(self, fonte: Buscador) -> None:
+        self._fonte = fonte
+        self._usada = False
+
+    async def buscar(self, consulta: str, dias: int) -> list[Noticia]:
+        if self._usada:
+            return []
+        self._usada = True
+        return await self._fonte.buscar(consulta, dias)
+
+
 def criar_jornalista(openai_key: str | None = None, pedido: bool = False) -> tuple[Buscador, AIClient] | None:
     """Google Notícias sempre (não precisa de chave) + Tavily e pesquisa web da
     OpenAI quando houver chave; a redação usa o Gemini com a OpenAI de
@@ -362,13 +377,7 @@ def criar_jornalista(openai_key: str | None = None, pedido: bool = False) -> tup
     from app.integrations.noticias.google_news import GoogleNewsRSS
 
     fontes: list[Buscador] = [GoogleNewsRSS()]
-    # Tavily só no pedido sob encomenda (04/12/2026): na ronda diária ele gastava ~33 buscas por dia, quase o plano
-    # gratuito inteiro; o Google Notícias (sem custo) cobre a ronda.
-    if settings.TAVILY_API_KEY and pedido:
-        from app.integrations.noticias.tavily_noticias import TavilyNoticias
-        from app.integrations.search.tavily_client import TavilyClient
-
-        fontes.append(TavilyNoticias(TavilyClient(api_key=settings.TAVILY_API_KEY)))
+    # Notícias só pelo Google (sem custo) desde 04/12/2026: o Tavily de notícias gastava ~33 buscas por dia na ronda.
     if settings.NEWSDATA_API_KEY:
         from app.integrations.noticias.newsdata import NewsData
 
@@ -386,7 +395,7 @@ def criar_jornalista(openai_key: str | None = None, pedido: bool = False) -> tup
         from app.integrations.noticias.tavily_web import TavilyWeb
         from app.integrations.search.tavily_client import TavilyClient
 
-        fontes.append(TavilyWeb(TavilyClient(api_key=settings.TAVILY_API_KEY)))
+        fontes.append(SoNaPrimeira(TavilyWeb(TavilyClient(api_key=settings.TAVILY_API_KEY))))
     if openai_key and pedido:
         from app.integrations.noticias.openai_noticias import OpenAINoticias
 

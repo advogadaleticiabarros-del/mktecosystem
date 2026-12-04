@@ -16,7 +16,7 @@ from app.integrations.ai.fabrica import criar_ia
 from app.integrations.ai.gemini import GeminiClient
 from app.integrations.ai.groq_client import GroqClient
 from app.integrations.email.resend_client import ResendClient
-from app.integrations.search.busca_web import criar_busca_web
+from app.integrations.search.busca_web import criar_busca_noticias
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.tenant import Tenant
@@ -101,9 +101,7 @@ async def job_verificacao_atualidade() -> None:
     semana (`pautas_para_verificar`): conferir tudo todo dia gastava ~1.000 buscas por dia. O alerta da pauta vale
     para as peças dela que ainda não saíram.
     """
-    busca = criar_busca_web()
-    if busca is None:
-        return
+    busca = criar_busca_noticias()  # Google Notícias, sem custo (04/12/2026)
 
     ai = GroqClient(api_key=settings.GROQ_API_KEY)
     total = 0

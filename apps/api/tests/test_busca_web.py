@@ -101,3 +101,26 @@ async def test_openai_recusa_o_filtro_de_sites_e_busca_sem_ele():
 
     r = await OpenAIBuscaWeb("k", "m", transport=httpx.MockTransport(responder)).search("x", include_domains=["gov.br"])
     assert len(enviados) == 2 and "gov.br" in enviados[1]["input"] and len(r) == 2
+
+
+@pytest.mark.anyio
+async def test_noticias_gratis_no_formato_da_busca_para_a_verificacao():
+    """04/12/2026: a verificação de atualidade procura notícia de mudança; o Google Notícias faz isso sem gastar."""
+    from datetime import datetime, timezone
+
+    from app.integrations.noticias.base import Noticia
+    from app.integrations.search.busca_web import BuscaNoticiasGratis
+
+    class Google:
+        def __init__(self):
+            self.pedidos = []
+
+        async def buscar(self, consulta, dias):
+            self.pedidos.append((consulta, dias))
+            return [Noticia(titulo="STF muda regra", url="https://g1.globo.com/a", fonte="g1",
+                            trecho="Decisão de ontem", publicado_em=datetime(2026, 12, 3, tzinfo=timezone.utc))]
+
+    g = Google()
+    r = await BuscaNoticiasGratis(g, dias=60).search("revisão da vida toda Previdenciário")
+    assert g.pedidos == [("revisão da vida toda Previdenciário", 60)]
+    assert r == [{"title": "STF muda regra", "url": "https://g1.globo.com/a", "content": "g1, 03/12/2026: Decisão de ontem"}]

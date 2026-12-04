@@ -111,6 +111,28 @@ class BuscaComReserva:
         return await self._reserva.search(query, **args)
 
 
+class BuscaNoticiasGratis:
+    """Google Notícias (sem custo) no formato da busca: serve à verificação de atualidade, que procura notícia de
+    mudança de lei ou decisão (04/12/2026: antes gastava Tavily)."""
+
+    def __init__(self, noticias, dias: int = 60) -> None:
+        self._noticias = noticias  # GoogleNewsRSS
+        self._dias = dias
+
+    async def search(self, query: str, max_results: int = 5, topic: str = "general", days: int | None = None,
+                     include_domains: list[str] | None = None) -> list[dict]:
+        achadas = await self._noticias.buscar(query, days or self._dias)
+        return [{"title": n.titulo, "url": n.url,
+                 "content": f"{n.fonte}{n.publicado_em.strftime(', %d/%m/%Y') if n.publicado_em else ''}: {n.trecho}"}
+                for n in achadas[:max_results]]
+
+
+def criar_busca_noticias() -> BuscaNoticiasGratis:
+    from app.integrations.noticias.google_news import GoogleNewsRSS
+
+    return BuscaNoticiasGratis(GoogleNewsRSS(limite=8))
+
+
 def criar_busca_web(openai_key: str | None = None) -> BuscaWeb | None:
     """Tavily com a OpenAI de reserva; só uma delas se só houver uma chave; None sem nenhuma."""
     from app.config import settings

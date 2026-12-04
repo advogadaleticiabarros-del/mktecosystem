@@ -14,11 +14,16 @@ Tavily", e "tem algo mais que podemos fazer para gastar menos?".
 - `apps/api/app/services/jornalista.py`: ronda diária sem Tavily (Google Notícias); Tavily só no pedido.
 - Detalhes técnicos em `docs/CONTEXTO_PROJETO.md` ("Busca na web com reserva e economia do Tavily").
 
+- Segunda rodada (Jessica: "1000 pesquisas é muita coisa"): verificação de atualidade e conferência ao aprovar peça
+  pelo Google Notícias (grátis); pedido ao Jornalista com 1 busca do Tavily (antes 10). Tavily fica só na pesquisa da
+  Criação. Uso real de 14 dias → ~3 buscas por dia (~100 por mês).
+
 ## Verificado
-- 506 testes passaram (novos: `tests/test_busca_web.py`, seleção em `tests/test_verificacao_atualidade.py`, ronda
+- 511 testes passaram (rodada final) (novos: `tests/test_busca_web.py`, seleção em `tests/test_verificacao_atualidade.py`, ronda
   sem Tavily em `tests/test_jornalista.py`).
 - Teste real na VPS com o módulo novo: Tavily 432 → OpenAI respondeu em 6-7 s; filtro de sites oficiais funcionou
   (gov.br, saude.gov.br, sbd.org.br) e cada página veio com parágrafo de dados concretos.
+- Google Notícias na verificação, de verdade: 5 notícias recentes e certas para "jornada de 42 horas hora extra".
 - **Não verificado:** a pesquisa completa pela tela da Criação e a verificação das 5h rodando no agendador.
 
 ## Decisões e porquês
@@ -28,8 +33,7 @@ Tavily", e "tem algo mais que podemos fazer para gastar menos?".
 
 ## Pendente
 - Publicar na VPS (Jessica autoriza).
-- Decidir se vale pagar o Tavily: com o consumo novo (~20 por dia na verificação + Criação + pedidos), o plano
-  gratuito deve bastar a partir do próximo mês.
+- Nenhuma decisão de plano: ~100 buscas por mês cabem com folga no gratuito (1.000).
 
 ## Próxima sessão
 Depois de publicar: pesquisar um assunto na Criação e conferir fontes e ganchos; no dia seguinte, ver no log das 5h

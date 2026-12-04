@@ -576,6 +576,12 @@ verificação; `pautas_para_verificar` (peças agendadas para hoje até +3 dias 
 máximo 1 vez a cada 7 dias, até 20 por dia; o alerta da pauta vale para as peças dela não publicadas); ronda diária
 do Jornalista sem Tavily (só Google Notícias; Tavily fica no pedido sob encomenda). Teste real na VPS: Tavily 432 →
 reserva OpenAI respondeu em 6-7 s com páginas oficiais (gov.br, saude.gov.br, sbd.org.br).
+Segunda rodada no mesmo dia (Jessica: "1000 pesquisas é muita coisa, vamos minimizar"): a verificação de
+atualidade (agendador das 5h e aprovação de peça em `content.py`) passou para o Google Notícias (`BuscaNoticiasGratis`
+/ `criar_busca_noticias`, 60 dias, sem custo; consulta sem o "2026" fixo); o pedido sob encomenda não usa mais o
+Tavily de notícias e o Tavily na web aberta vai em `SoNaPrimeira` (só o assunto pedido: 1 busca por pedido, antes 10).
+**Tavily agora só na pesquisa da Criação (3 buscas, 4 no assunto curto) + 1 por pedido ao Jornalista.** Pelo uso real
+de 14 dias (15 pesquisas na Criação, 0 pedidos): ~3 buscas por dia, ~100 por mês (antes ~1.000 por dia).
 
 ### Primeira programação automática (08/10/2026)
 
