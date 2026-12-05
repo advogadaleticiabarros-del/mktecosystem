@@ -15,17 +15,24 @@ seção LPs". Primeiro com as páginas de uma cliente; depois as da Letícia, "p
 ## Verificado
 - `node --experimental-strip-types apps/web/lib/paginas.test.mts`: ok.
 - `npx tsc --noEmit` sem erros nos arquivos novos; `npm run build` local gera `/paginas`.
-- **Não publicado na VPS**: o deploy do web (git pull + build + cp para `/var/www/orbit-web`) foi bloqueado pela
-  permissão do Claude. Tela não conferida no ar.
+- **Publicado na VPS em 05/12/2026** com autorização da Jessica (backup `/root/backup-orbit-web-20261205-lps`);
+  `/paginas/` responde 200. Visual na tela não conferido.
 
 ## Decisões e porquês
 - Lista no banco, por cliente, e não no código: o repositório é público e não pode ter dados de outros clientes
   (regra "nunca misturar clientes"). Cada login vê só as próprias páginas; a administradora troca pelo seletor.
 - Edição em texto (uma linha por página) em vez de formulário: dá para colar a lista inteira de uma vez.
 
+## Continuação 05/12/2026: lista da Letícia
+- Pedido: "busque a do usuário Leticia Barros e publique as dela também, não misture os usuários".
+- Gravada pelo MCP `orbit` deste projeto (login da Letícia, conferido com `orbit_ver_marca`), só a chave
+  `canais.paginas`: 24 páginas de advogadaleticiabarros.com.br (fonte: sitemap no ar + links da bio, cada uma 200).
+- Das calculadoras do `lp/`, só a do 13º está no ar; as outras 11 dão 404 no site e ficaram fora da lista.
+
 ## Pendente
-- Jessica autorizar/publicar o painel na VPS.
-- Carregar a lista de cada cliente pela própria tela (selecionar o cliente → Editar lista → colar → Salvar).
+- As listas dos outros clientes são coladas na tela pela Jessica, cada uma com o cliente escolhido no seletor
+  (nada de outro cliente é gravado a partir deste projeto).
+- Quando as calculadoras novas forem publicadas no site, acrescentar na lista da Letícia.
 
 ## Próxima sessão
 Publicar o web e abrir `/paginas` com o cliente escolhido. Para a Letícia: montar a lista das LPs dela (`lp/`) e
