@@ -26,7 +26,7 @@ seção LPs". Primeiro com as páginas de uma cliente; depois as da Letícia, "p
 ## Continuação 05/12/2026: lista da Letícia
 - Pedido: "busque a do usuário Leticia Barros e publique as dela também, não misture os usuários".
 - Gravada pelo MCP `orbit` deste projeto (login da Letícia, conferido com `orbit_ver_marca`), só a chave
-  `canais.paginas`: 24 páginas de advogadaleticiabarros.com.br (fonte: sitemap no ar + links da bio, cada uma 200).
+  `canais.paginas`: 24 páginas de advogadaleticiabarros.com.br (fonte: sitemap no ar + links da bio; conferidas uma a uma só a bio, o 13º, gestante e assessoria empresarial).
 - Das calculadoras do `lp/`, só a do 13º está no ar; as outras 11 dão 404 no site e ficaram fora da lista.
 
 ## Pendente
@@ -35,5 +35,4 @@ seção LPs". Primeiro com as páginas de uma cliente; depois as da Letícia, "p
 - Quando as calculadoras novas forem publicadas no site, acrescentar na lista da Letícia.
 
 ## Próxima sessão
-Publicar o web e abrir `/paginas` com o cliente escolhido. Para a Letícia: montar a lista das LPs dela (`lp/`) e
-colar na tela com a conta dela. Skill: contexto-orbit.
+Abrir `/paginas` no painel com a Letícia escolhida e conferir o visual. Skill: contexto-orbit.
