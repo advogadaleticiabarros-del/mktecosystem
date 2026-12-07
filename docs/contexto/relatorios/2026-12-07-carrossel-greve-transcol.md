@@ -33,8 +33,33 @@ A Jessica pediu um carrossel de 6 páginas para a Dra. Letícia, com capa clara 
 - O robô da fila publicou: https://www.instagram.com/p/DgqbSDBFrdG/ (CAROUSEL_ALBUM, id `18123061124094166`). Conferido pela Graph API: o post existe e o primeiro comentário com a base legal entrou.
 - O "Postar agora" (`publicar_agora`) ainda não está em produção; por isso foi usada a fila.
 
+## Artigo do blog e SEO (07/12/2026, noite)
+- **Pedido:** "faça agora um artigo para o site SEO, para aparecer na IA e GEO sobre esse assunto, com FAQs"; depois "pode postar" e "faça tudo que precisa fazer para ranquear no google e ter alcance e mais chances de cliques".
+- **Texto:** `producao/carrosseis/2026-12-07-greve-transcol/artigo.py`, com resposta rápida no topo, tabela-resumo e 8 perguntas frequentes (viram o schema FAQPage). A prévia aprovada está em https://claude.ai/artifact/VjRLqy9jMYSoWv4MwxUC2m.
+- **Publicação:** `publicar_artigo.py` (container) criou a peça `1647870b-4cd3-45ae-ac33-8ce073ccfce5` e rodou o `blog_publisher` na hora. Antes, conferiu que não havia outro artigo vencido na fila.
+  - Endereço: https://advogadaleticiabarros.com.br/blog/greve-de-onibus-grande-vitoria-patrao-pode-descontar-falta.html
+  - Capa recortada à mão, porque o recorte automático cortava o rosto.
+- **SEO:** `seo_greve.py` (container). Originais guardados em `/root/orbit-backups/site-greve-20261207/`.
+  - `<title>` curto: "Greve do Transcol: patrão pode descontar o dia de falta?" (55 caracteres). O H1 continua com "greve de ônibus na Grande Vitória".
+  - Links internos no corpo para "desconto no salário" e "banco de horas".
+  - "Continue lendo" trocado para desconto no salário, banco de horas e carga horária (o automático tinha escolhido burnout e atestado).
+  - Quadro "Greve de ônibus" com link para o artigo novo nos artigos de desconto no salário e de banco de horas, antes das perguntas frequentes.
+  - Post no Perfil da Empresa no Google, publicado na hora, com botão "Saiba mais" e imagem `google-greve-transcol-2026-12-07.jpg`.
+  - Bing Webmaster API: as 3 URLs enviadas (resposta 200).
+- **Verificado com curl no site:**
+  - o artigo tem `article-hero` e nenhum `blog-grid`;
+  - estão no ar o FAQPage, o `<title>` novo, os 3 cards relacionados e os links de entrada nos 2 artigos;
+  - o artigo está no `index.html`, no `sitemap.xml` e no `llms.txt`;
+  - a capa responde 200.
+- **IndexNow** continua respondendo 403 `UserForbiddedToAccessSite`, mesmo com o arquivo da chave respondendo 200 no site (já na VPS). O Bing recebe pela API dele, que funciona. Fica para investigar: provavelmente a chave ficou bloqueada no IndexNow desde o tempo da Hostinger.
+
 ## Pendente
-- A conferência jurídica da Dra. não foi feita antes de publicar, porque a Jessica aprovou direto.
+- A conferência jurídica da Dra. não foi feita antes de publicar (carrossel e artigo), porque a Jessica aprovou direto.
+- Jessica: pedir a indexação no Google Search Console ("Inspecionar URL", depois "Solicitar indexação") com a URL do artigo.
+- Sugestões que não fiz:
+  - Story com figurinha de link para o artigo (é postado à mão).
+  - Pôr o artigo na página de links da bio (`lp/bio/index.html` tem mudança local de outra sessão, sem commit; não mexi).
+  - Atualizar o artigo com a notícia do fim da greve quando ela acabar.
 
 ## Próxima sessão
 - Se houver ajuste, edite `gerar.py`, rode de `apps/api` com `python ../../producao/carrosseis/2026-12-07-greve-transcol/gerar.py` e publique de novo o `conferencia.html` no mesmo Artifact.
