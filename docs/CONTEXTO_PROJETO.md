@@ -1880,3 +1880,8 @@ Menu Canais → **LPs e páginas** (`/paginas`): páginas do site do cliente par
 de cada cliente, em `canais.paginas` da marca (`{site, lista:[{grupo,titulo,endereco,nota}]}`), editada na própria tela
 em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um cliente no repositório. Lógica em
 `apps/web/lib/paginas.ts` (teste `paginas.test.mts`). Relatório: `docs/contexto/relatorios/2026-12-04-secao-lps-e-paginas.md`.
+- **Criação: Postar agora e gancho + estilo (07/12/2026):** botão "Postar agora" (`POST /criacao/{id}/postar-agora`,
+  `instagram_publisher.publicar_agora`): aprova se preciso e publica na hora; agendamento fica `publicando` durante o
+  envio (o robô não pega) e volta à data anterior se o Instagram recusar. Gancho e estilo são escolhas independentes
+  (faixa "Sua escolha"; digitar o assunto não desmarca o gancho; "Gerar nova com esta escolha" com peça aberta); a IA
+  usa o gancho literal no 1º campo do estilo. Relatório: `docs/contexto/relatorios/2026-12-07-criacao-postar-agora-gancho-estilo.md`.

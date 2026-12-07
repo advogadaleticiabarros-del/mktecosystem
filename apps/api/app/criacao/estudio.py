@@ -137,9 +137,12 @@ class Estudio:
         )
         if gancho.strip():
             # Gancho que a usuária escolheu na apuração (03/12/2026): a peça abre com ele.
-            prompt += ("\n\nGANCHO ESCOLHIDO PELA USUÁRIA: abra a peça com esta ideia (no título ou na primeira página; "
-                       "pode encurtar para caber no limite de caracteres, sem mudar o sentido) e desenvolva o resto "
-                       "a partir dela:\n" + gancho.strip())
+            # 07/12/2026: ela escolhe gancho E estilo juntos; a IA não troca nenhum dos dois.
+            prompt += ("\n\nGANCHO ESCOLHIDO PELA USUÁRIA (obrigatório, junto com o estilo que ela também escolheu): "
+                       f"use esta frase no primeiro campo do estilo \"{estilo.nome}\", com as mesmas palavras sempre "
+                       "que couber no limite de caracteres; só encurte se passar do limite, sem mudar o sentido. "
+                       "Não troque o gancho por outro nem mude o formato da peça: os campos são os do estilo acima. "
+                       "Desenvolva o resto a partir dele:\n" + gancho.strip())
         if pedido.strip():
             # Correção pedida pela usuária (Pedir ajuste): a IA corrige em cima do texto atual, sem recomeçar.
             prompt += ("\n\nCORREÇÃO PEDIDA PELA USUÁRIA (aplique com prioridade, mude só o que ela pede e mantenha "

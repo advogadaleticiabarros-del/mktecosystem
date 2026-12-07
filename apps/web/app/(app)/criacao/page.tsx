@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAreas } from "@/lib/cliente";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, MessageSquareText, Newspaper, RefreshCw, Search, Sparkles, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, Loader2, MessageSquareText, Newspaper, RefreshCw, Search, Send, Sparkles, Wand2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -101,6 +101,7 @@ export default function CriacaoPage() {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aprovada, setAprovada] = useState(false);
+  const [publicada, setPublicada] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   // Pauta vinda do Planejamento (/criacao?pauta=<id>): a peça fica ligada a ela
   const [assunto, setAssunto] = useState<Assunto | null>(null);
@@ -150,7 +151,7 @@ export default function CriacaoPage() {
   }
 
   function abrir(p: Peca) {
-    setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado"); setAviso(null);
+    setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado" || p.status === "publicado"); setPublicada(p.status === "publicado"); setAviso(null);
     setAba("peca");
     if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
   }
@@ -209,8 +210,22 @@ export default function CriacaoPage() {
     return !!ok;
   }
 
+  /** Publica já no Instagram (pedido de 07/12/2026). Aprova antes, se ainda não estiver aprovada. */
+  async function postarAgora() {
+    if (!peca) return;
+    if (!window.confirm("Publicar agora no Instagram? Depois de publicada, só dá para apagar pelo próprio Instagram.")) return;
+    if (!aprovada && !(await aprovar())) return;
+    const r = await rodar("postar", () => chamar<{ hora: string }>(`/criacao/${peca.id}/postar-agora`, { method: "POST" }));
+    if (r) {
+      setPublicada(true); setAprovada(true);
+      setPeca({ ...peca, status: "publicado" });
+      setRecentes((rs) => rs.map((x) => (x.id === peca.id ? { ...x, status: "publicado" } : x)));
+      setAviso(`Publicada no Instagram agora, às ${r.hora}.`);
+    }
+  }
+
   const fecharPrevia = useCallback(() => setVendo(null), []);
-  const travada = aprovada && !ajustando; // vinda da Programação, dá para corrigir mesmo aprovada
+  const travada = publicada || (aprovada && !ajustando); // vinda da Programação, dá para corrigir mesmo aprovada
   const estilo = estilos.find((e) => e.id === (peca?.corpo.estilo ?? estiloId));
   const bloqueios = (peca?.corpo.avisos ?? []).filter((a) => a.nivel === "bloqueia");
   const Carregando = ({ de }: { de: string }) => (ocupado === de ? <Loader2 className="h-4 w-4 animate-spin" /> : null);
@@ -257,7 +272,7 @@ export default function CriacaoPage() {
 
       <Card className="mb-4 space-y-3 p-4 hover:translate-y-0">
         <form onSubmit={pesquisar} className="flex flex-wrap items-center gap-2">
-          <Input value={tema} onChange={(e) => { setTema(e.target.value); setGancho(""); }}
+          <Input value={tema} onChange={(e) => setTema(e.target.value)}
             placeholder="Assunto, mesmo curto. Ex.: início do verão"
             className="min-w-[220px] flex-1" aria-label="Assunto" />
           <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área"
@@ -274,6 +289,32 @@ export default function CriacaoPage() {
           )}
         </form>
         {ocupado === "gerar" && <p className="text-xs text-muted-foreground">Escrevendo, escolhendo a foto e desenhando. Leva uns 30 segundos.</p>}
+
+        {/* Gancho e estilo são escolhas independentes: um não desmarca o outro (pedido de 07/12/2026) */}
+        {(gancho || peca) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+            <span className="text-xs font-medium text-muted-foreground">Sua escolha:</span>
+            <span className="flex min-w-0 items-center gap-1">
+              <span className="text-xs text-muted-foreground">Gancho</span>
+              {gancho ? (
+                <>
+                  <b className="font-medium">{gancho}</b>
+                  <button type="button" onClick={() => setGancho("")} aria-label="Tirar o gancho" title="Tirar o gancho"
+                    className="rounded p-0.5 text-muted-foreground hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+                </>
+              ) : <span className="text-xs text-muted-foreground">nenhum (a IA escolhe)</span>}
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="text-xs text-muted-foreground">Estilo</span>
+              <b className="font-medium">{estilos.find((e) => e.id === estiloId)?.nome ?? estiloId}</b>
+            </span>
+            {peca && (
+              <Button size="xs" variant="outline" onClick={gerar} disabled={!!ocupado || tema.trim().length < 3}
+                title="Cria uma peça nova com este gancho e este estilo; a atual fica guardada em Criadas recentemente">
+                <Carregando de="gerar" /><Sparkles /> Gerar nova com esta escolha</Button>
+            )}
+          </div>
+        )}
 
         {!peca && ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
           <div>
@@ -324,7 +365,7 @@ export default function CriacaoPage() {
         {vendo && (
           <PreviaAberta estilo={vendo} atual={atual === vendo.id} ocupado={!!ocupado}
             onFechar={fecharPrevia}
-            onUsar={() => { const id = vendo.id; setVendo(null); if (peca) redesenhar({ estilo: id }); else setEstiloId(id); }} />
+            onUsar={() => { const id = vendo.id; setVendo(null); setEstiloId(id); if (peca && !publicada) redesenhar({ estilo: id }); }} />
         )}
       </Card>
 
@@ -416,7 +457,7 @@ export default function CriacaoPage() {
                         {g.url && <a href={g.url} target="_blank" rel="noreferrer" className="ml-3 text-xs text-primary hover:underline">fonte</a>}
                       </li>);
                   })}</ul>
-                  {gancho && <p className="mt-2 text-xs text-muted-foreground">Agora escolha o estilo e toque em Gerar peça.</p>}
+                  {gancho && <p className="mt-2 text-xs text-muted-foreground">Gancho escolhido. Escolha o estilo lá em cima (o gancho continua marcado) e toque em {peca ? "Gerar nova com esta escolha" : "Gerar peça"}.</p>}
                 </div>
               )}
               <p>{pesquisa.resumo}</p>
@@ -502,22 +543,31 @@ export default function CriacaoPage() {
                 <BotaoBaixar id={peca.id} onErro={setErro} />
                 {estilo.tipo_peca === "capa_reels" ? (
                   <span className="text-xs text-muted-foreground">A capa não vai sozinha para o feed: baixe e use como capa do Reels na hora de publicar o vídeo.</span>
+                ) : publicada ? (
+                  <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Publicada no Instagram.</p>
                 ) : aprovada ? (
-                  <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça está na grade do Instagram (veja no Calendário).</p>
+                  <>
+                    <p className="flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> Aprovada. A peça está na grade do Instagram (veja no Calendário).</p>
+                    {(estilo.tipo_peca === "estatico" || estilo.tipo_peca === "carrossel") && (
+                      <Button onClick={postarAgora} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="postar" /><Send /> Postar agora</Button>
+                    )}
+                  </>
                 ) : estilo.tipo_peca === "story" ? (
                   <Button onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0}><Carregando de="aprovar" /><Check /> Aprovar</Button>
                 ) : (
                   <>
+                    <Button onClick={postarAgora} disabled={!!ocupado || bloqueios.length > 0} title="Aprova e publica no Instagram neste momento">
+                      <Carregando de="postar" /><Send /> Postar agora</Button>
                     <Button variant="ghost" onClick={aprovar} disabled={!!ocupado || bloqueios.length > 0} title="Vai para o primeiro dia sem post do feed">
                       <Carregando de="aprovar" />Aprovar no próximo dia livre</Button>
                     {bloqueios.length > 0 && <span className="text-xs text-destructive">Corrija o que bloqueia antes de aprovar.</span>}
                   </>
                 )}
-                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setTextos({}); setAviso(null); setAba("apuracao"); }}>
+                <Button variant="ghost" onClick={() => { setPeca(null); setAprovada(false); setPublicada(false); setTextos({}); setAviso(null); setAba("apuracao"); }}>
                   {assunto ? "Outra peça desta pauta" : "Nova peça"}</Button>
               </div>
               {aviso && <p className="mt-2 flex items-center gap-2 text-sm text-emerald-600"><Check className="h-4 w-4" /> {aviso}</p>}
-              {(estilo.tipo_peca === "estatico" || estilo.tipo_peca === "carrossel") && bloqueios.length === 0 && (
+              {(estilo.tipo_peca === "estatico" || estilo.tipo_peca === "carrossel") && bloqueios.length === 0 && !publicada && (
                 <Programar peca={{ id: peca.id, rotulo: "", aprovada }} aprovarDepois={aprovar} onPronto={setAviso} />
               )}
             </div>

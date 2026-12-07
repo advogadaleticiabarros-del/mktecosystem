@@ -311,3 +311,29 @@ async def test_reels_que_depende_do_teste_sai_se_o_teste_foi_bem(db_session, tmp
 
     assert publicados == 1
     assert api.publicar_reels.await_args.kwargs["trial"] is False
+
+
+@pytest.mark.anyio
+async def test_publicar_agora_publica_e_marca_a_peca(db_session, tmp_path):
+    from app.services.instagram_publisher import publicar_agora
+
+    tenant, agendamento = await _setup(db_session, tipo="estatico",
+                                       corpo={"texto_overlay": "Atestado", "legenda": "L"}, formato="post")
+    piece = await db_session.get(ContentPiece, agendamento.content_piece_id)
+    with patch("app.services.instagram_publisher.InstagramAPI") as MockAPI, patch(
+        "app.services.instagram_publisher.MEDIA_DIR", tmp_path
+    ):
+        api = _api_falsa(MockAPI, post_id="ig_9")
+        assert await publicar_agora(db_session, agendamento, piece, renderizador=RenderizadorFalso()) == "ig_9"
+    api.publicar_imagem_unica.assert_awaited_once()
+    assert agendamento.status == "publicado" and piece.status == "publicado"
+
+
+@pytest.mark.anyio
+async def test_publicar_agora_sem_conexao_avisa(db_session):
+    from app.services.instagram_publisher import NaoPublicou, publicar_agora
+
+    tenant, agendamento = await _setup(db_session, com_conexao=False)
+    piece = await db_session.get(ContentPiece, agendamento.content_piece_id)
+    with pytest.raises(NaoPublicou, match="não está conectado"):
+        await publicar_agora(db_session, agendamento, piece, renderizador=RenderizadorFalso())

@@ -357,3 +357,85 @@ async def test_peca_de_fora_da_criacao_nao_abre_na_criacao(client, db_session, l
     db_session.add(reels)
     await db_session.commit()
     assert (await client.get(f"/criacao/{reels.id}", headers=logado)).status_code == 404
+
+
+async def _peca_aprovada_na_agenda(db_session, status="aprovado", avisos=()):
+    from datetime import date, timedelta
+
+    from sqlalchemy import select
+
+    from app.models.pauta import Pauta
+    from app.models.scheduled_post import ScheduledPost
+
+    tenant = (await db_session.execute(select(Tenant))).scalars().first()
+    pauta = Pauta(tenant_id=tenant.id, titulo="Atraso", angulo="direitos", area="Trabalhista", origem="criacao",
+                  fonte="x", status="em_producao")
+    db_session.add(pauta)
+    await db_session.flush()
+    peca = ContentPiece(tenant_id=tenant.id, pauta_id=pauta.id, tipo="estatico", status=status, versao=1,
+                        corpo={"origem": "criacao", "estilo": "palavra_de_ouro", "imagem": "https://api/media/a.jpg",
+                               "legenda": "L", "avisos": list(avisos)})
+    db_session.add(peca)
+    await db_session.flush()
+    sp = ScheduledPost(tenant_id=tenant.id, content_piece_id=peca.id, titulo="Atraso", canal="instagram",
+                       formato="post", data_agendada=date.today() + timedelta(days=5), horario="12:00", status="pronto")
+    db_session.add(sp)
+    await db_session.commit()
+    return peca, sp
+
+
+@pytest.mark.anyio
+async def test_postar_agora_publica_na_hora_fora_da_fila_do_robo(client, db_session, logado, monkeypatch):
+    from app.services import instagram_publisher
+
+    peca, sp = await _peca_aprovada_na_agenda(db_session)
+    visto = {}
+
+    async def publicar_falso(db, agendamento, piece, renderizador=None):
+        visto["status"] = agendamento.status  # o robô só pega "pronto": não sai em dobro
+        agendamento.status, piece.status = "publicado", "publicado"
+        await db.commit()
+        return "ig_1"
+
+    monkeypatch.setattr(instagram_publisher, "publicar_agora", publicar_falso)
+    r = await client.post(f"/criacao/{peca.id}/postar-agora", headers=logado)
+    assert r.status_code == 200, r.text
+    assert r.json()["post_id"] == "ig_1" and visto["status"] == "publicando"
+    await db_session.refresh(sp)
+    from app.services.agendamento_horario import hoje_brasilia
+    assert sp.data_agendada == hoje_brasilia() and sp.status == "publicado"
+    assert (await client.post(f"/criacao/{peca.id}/postar-agora", headers=logado)).status_code == 422
+
+
+@pytest.mark.anyio
+async def test_postar_agora_que_falha_volta_para_a_data_de_antes(client, db_session, logado, monkeypatch):
+    from app.services import instagram_publisher
+
+    peca, sp = await _peca_aprovada_na_agenda(db_session)
+    data_antes = sp.data_agendada
+
+    async def recusa(db, agendamento, piece, renderizador=None):
+        raise instagram_publisher.NaoPublicou("O Instagram desta conta não está conectado.")
+
+    monkeypatch.setattr(instagram_publisher, "publicar_agora", recusa)
+    r = await client.post(f"/criacao/{peca.id}/postar-agora", headers=logado)
+    assert r.status_code == 502 and "não está conectado" in r.json()["detail"]
+    await db_session.refresh(sp)
+    assert (sp.data_agendada, sp.horario, sp.status) == (data_antes, "12:00", "pronto")
+
+
+@pytest.mark.anyio
+async def test_postar_agora_recusa_rascunho_e_peca_com_bloqueio(client, db_session, logado):
+    rascunho, _ = await _peca_aprovada_na_agenda(db_session, status="rascunho")
+    assert (await client.post(f"/criacao/{rascunho.id}/postar-agora", headers=logado)).status_code == 422
+    bloqueada, _ = await _peca_aprovada_na_agenda(db_session, avisos=[{"nivel": "bloqueia", "motivo": "OAB"}])
+    assert (await client.post(f"/criacao/{bloqueada.id}/postar-agora", headers=logado)).status_code == 422
+
+
+@pytest.mark.anyio
+async def test_gancho_escolhido_vai_para_a_ia_junto_com_o_estilo(tmp_path):
+    ia = IAFalsa([TEXTOS_IA])
+    estudio = Estudio(ia, None, None, DesenhistaFalso(), tmp_path, "https://api/media")
+    await estudio.escrever("Atraso", "Trabalhista", "palavra_de_ouro", {"resumo": "x"}, gancho="Atrasou 5 minutos?")
+    assert "Atrasou 5 minutos?" in ia.prompts[0]
+    assert cat.ESTILOS["palavra_de_ouro"].nome in ia.prompts[0].split("GANCHO ESCOLHIDO")[1]

@@ -112,31 +112,7 @@ async def publicar_agendamentos_prontos(
                     agendamento.status = "segurado"
                     await db.commit()
                     continue
-            midia = await montar_midia(
-                piece,
-                identidade_visual=identidade_visual,
-                pasta=MEDIA_DIR,
-                base_url=f"{settings.PUBLIC_API_URL}/media",
-                prefixo=str(agendamento.id),
-                renderizador=renderizador,
-            )
-            tenant = await db.get(Tenant, agendamento.tenant_id)
-            local = _local((tenant_config.canais if tenant_config else None) or {}, tenant.nicho if tenant else None)
-            if midia.story:
-                ids = [await api.publicar_story(conexao.ig_user_id, url) for url in midia.imagens]
-                post_id = ids[0]
-            elif midia.video:
-                post_id = await api.publicar_reels(conexao.ig_user_id, midia.video, legenda=midia.legenda,
-                                                   capa_ms=midia.capa_ms, location_id=local, trial=midia.trial,
-                                                   graduacao=midia.trial_graduacao, capa_url=midia.capa_url)
-            elif len(midia.imagens) == 1:
-                post_id = await api.publicar_imagem_unica(
-                    conexao.ig_user_id, midia.imagens[0], legenda=midia.legenda, location_id=local
-                )
-            else:
-                post_id = await api.publicar_carrossel(
-                    conexao.ig_user_id, midia.imagens, legenda=midia.legenda, location_id=local
-                )
+            post_id, midia = await _enviar(db, api, conexao, agendamento, piece, identidade_visual, renderizador)
         except PecaSemConteudo:
             logger.warning("Agendamento %s sem conteúdo de imagem; marcado como erro.", agendamento.id)
             agendamento.status = "erro"
@@ -156,10 +132,81 @@ async def publicar_agendamentos_prontos(
         await db.commit()
         publicados += 1
 
-        if midia.primeiro_comentario:
-            try:
-                await api.comentar(post_id, midia.primeiro_comentario)
-            except Exception:
-                logger.exception("Post %s publicado, mas o primeiro comentário falhou", post_id)
+        await _comentar(api, post_id, midia)
 
     return publicados
+
+
+async def _enviar(db: AsyncSession, api: InstagramAPI, conexao: SocialConnection, agendamento: ScheduledPost,
+                  piece: ContentPiece, identidade_visual: dict, renderizador: Renderizador | None):
+    """Monta a mídia da peça e manda para o Instagram. Devolve (id do post, mídia). Erros sobem para quem chamou."""
+    midia = await montar_midia(
+        piece,
+        identidade_visual=identidade_visual,
+        pasta=MEDIA_DIR,
+        base_url=f"{settings.PUBLIC_API_URL}/media",
+        prefixo=str(agendamento.id),
+        renderizador=renderizador,
+    )
+    tenant_config = (
+        await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == agendamento.tenant_id))
+    ).scalar_one_or_none()
+    tenant = await db.get(Tenant, agendamento.tenant_id)
+    local = _local((tenant_config.canais if tenant_config else None) or {}, tenant.nicho if tenant else None)
+    if midia.story:
+        ids = [await api.publicar_story(conexao.ig_user_id, url) for url in midia.imagens]
+        post_id = ids[0]
+    elif midia.video:
+        post_id = await api.publicar_reels(conexao.ig_user_id, midia.video, legenda=midia.legenda,
+                                           capa_ms=midia.capa_ms, location_id=local, trial=midia.trial,
+                                           graduacao=midia.trial_graduacao, capa_url=midia.capa_url)
+    elif len(midia.imagens) == 1:
+        post_id = await api.publicar_imagem_unica(
+            conexao.ig_user_id, midia.imagens[0], legenda=midia.legenda, location_id=local
+        )
+    else:
+        post_id = await api.publicar_carrossel(
+            conexao.ig_user_id, midia.imagens, legenda=midia.legenda, location_id=local
+        )
+    return post_id, midia
+
+
+async def _comentar(api: InstagramAPI, post_id: str, midia) -> None:
+    if midia.primeiro_comentario:
+        try:
+            await api.comentar(post_id, midia.primeiro_comentario)
+        except Exception:
+            logger.exception("Post %s publicado, mas o primeiro comentário falhou", post_id)
+
+
+class NaoPublicou(Exception):
+    """O "Postar agora" não conseguiu publicar; a mensagem vai para a tela como está."""
+
+
+async def publicar_agora(db: AsyncSession, agendamento: ScheduledPost, piece: ContentPiece,
+                         renderizador: Renderizador | None = None) -> str:
+    """Publica a peça já, sem esperar o robô (botão "Postar agora" da Criação, pedido de 07/12/2026).
+    Mesmo caminho do robô; quem chama cuida de tirar o agendamento da fila dele antes (status "publicando")."""
+    if piece.status != "aprovado":
+        raise NaoPublicou("Só sai peça aprovada.")
+    conexao = await _conexao_ativa(db, agendamento.tenant_id)
+    if conexao is None:
+        raise NaoPublicou("O Instagram desta conta não está conectado. Conecte em Configurações e tente de novo.")
+    tenant_config = (
+        await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == agendamento.tenant_id))
+    ).scalar_one_or_none()
+    api = InstagramAPI(page_token=decrypt_token(conexao.access_token_encrypted))
+    try:
+        post_id, midia = await _enviar(db, api, conexao, agendamento, piece,
+                                       tenant_config.identidade_visual if tenant_config else {}, renderizador)
+    except PecaSemConteudo as erro:
+        raise NaoPublicou("A peça não tem arte para publicar.") from erro
+    except Exception as erro:
+        logger.exception("Postar agora: falha ao publicar a peça %s", piece.id)
+        raise NaoPublicou("O Instagram não aceitou a publicação agora. Tente de novo em alguns minutos.") from erro
+    agendamento.status = "publicado"
+    agendamento.platform_post_id = post_id
+    piece.status = "publicado"
+    await db.commit()
+    await _comentar(api, post_id, midia)
+    return post_id

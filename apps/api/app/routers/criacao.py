@@ -22,11 +22,16 @@ from app.criacao.estudio import Estudio, conferir
 from app.db import get_db
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
+from app.models.scheduled_post import ScheduledPost
 from app.models.tenant import Tenant, TenantConfig
 from app.models.user import User
 from app.nicho import nicho_do_cliente
 from app.criacao.estilos_conta import ErroModelo, apagar_modelo, estilos_do_cliente, salvar_modelo
 from app.routers.media import MEDIA_DIR
+from app.services import instagram_publisher
+from app.services.agenda import agendar_conteudo_aprovado
+from app.services.agendamento_horario import FUSO_PADRAO
+from app.services.midia_instagram import publicavel
 
 router = APIRouter(prefix="/criacao", tags=["criacao"])
 
@@ -439,6 +444,42 @@ async def mais_fotos(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     await db.commit()
     await db.refresh(peca)
     return _saida(peca)
+
+
+@router.post("/{piece_id}/postar-agora")
+async def postar_agora(piece_id: uuid.UUID, db: Banco, user: Usuario) -> dict:
+    """Publica a peça aprovada no Instagram na hora, sem esperar a data da grade (pedido de 07/12/2026).
+    O agendamento passa para agora com status "publicando", fora da fila do robô, para não sair em dobro.
+    Se o Instagram recusar, volta para a data de antes e a peça continua aprovada."""
+    peca = await _peca(db, piece_id, user.tenant_id)
+    if peca.status == "publicado":
+        raise HTTPException(status_code=422, detail="Esta peça já foi publicada.")
+    if peca.status != "aprovado":
+        raise HTTPException(status_code=422, detail="Aprove a peça antes de postar.")
+    if any(a.get("nivel") == "bloqueia" for a in (peca.corpo or {}).get("avisos") or []):
+        raise HTTPException(status_code=422, detail="Corrija o que bloqueia antes de postar.")
+    if not publicavel(peca.tipo):
+        raise HTTPException(status_code=422, detail="Este formato não sai sozinho no feed. Baixe e publique à mão.")
+    sp = (await db.execute(select(ScheduledPost).where(ScheduledPost.content_piece_id == peca.id))).scalar_one_or_none()
+    if sp is None:
+        sp = await agendar_conteudo_aprovado(db, peca)
+        if sp is None:
+            raise HTTPException(status_code=422, detail="Não achei o lugar desta peça na agenda.")
+    if sp.status in ("publicado", "publicando"):
+        raise HTTPException(status_code=409, detail="Esta peça já está sendo publicada.")
+    antes = (sp.data_agendada, sp.horario, sp.status)
+    agora = datetime.now(UTC).astimezone(FUSO_PADRAO)
+    sp.data_agendada, sp.horario, sp.status = agora.date(), agora.strftime("%H:%M"), "publicando"
+    await db.commit()
+    try:
+        post_id = await instagram_publisher.publicar_agora(db, sp, peca)
+    except instagram_publisher.NaoPublicou as erro:
+        await db.rollback()
+        sp.data_agendada, sp.horario, sp.status = antes
+        await db.commit()
+        raise HTTPException(status_code=502, detail=f"{erro} A peça continua aprovada, em "
+                                                    f"{antes[0].strftime('%d/%m')} às {antes[1]}.") from None
+    return {"post_id": post_id, "data": sp.data_agendada.isoformat(), "hora": sp.horario}
 
 
 @router.get("")
