@@ -25,10 +25,16 @@ A Jessica pediu um carrossel de 6 páginas para a Dra. Letícia, com capa clara 
 - O texto é prudente, como pede a OAB: o desconto "pode ser questionado"; convenção coletiva, trabalho de casa e compensação de horas aparecem como saídas possíveis, sem prometer resultado.
 - O número de ônibus circulando ficou fora da arte, porque as fontes não batem (16,5% segundo o GVBus, menos de 10% segundo outra fonte).
 
+## Publicação (07/12/2026, 18h42)
+- A Jessica aprovou: "Pode postar, ficou otimo".
+- Backup do banco antes de gravar: `/root/orbit-backups/antes-carrossel-greve-20261207.sql.gz`.
+- As artes foram para `/app/media/greve-transcol-2026-12-07-1..6.jpg`.
+- `publicar.py` (rodado dentro do container) criou a pauta, a peça aprovada `56c09d4d-8383-4ce0-926f-8fbe2b9f5cae` e o agendamento `d7034543-383f-4713-accb-0f1cf5916d19`, com status "pronto" no horário da hora. Tudo na conta da Letícia (`ee0338d3-...`), fixada no script: o Orbit tem três clientes.
+- O robô da fila publicou: https://www.instagram.com/p/DgqbSDBFrdG/ (CAROUSEL_ALBUM, id `18123061124094166`). Conferido pela Graph API: o post existe e o primeiro comentário com a base legal entrou.
+- O "Postar agora" (`publicar_agora`) ainda não está em produção; por isso foi usada a fila.
+
 ## Pendente
-- Conferência da Dra. e aprovação da Jessica.
-- Data de publicação: a sugestão é hoje à noite ou ter 08/12 às 12h, enquanto durar a greve. Quem decide é a Jessica.
-- Publicação manual, ou subir para o Orbit se ela pedir.
+- A conferência jurídica da Dra. não foi feita antes de publicar, porque a Jessica aprovou direto.
 
 ## Próxima sessão
 - Se houver ajuste, edite `gerar.py`, rode de `apps/api` com `python ../../producao/carrosseis/2026-12-07-greve-transcol/gerar.py` e publique de novo o `conferencia.html` no mesmo Artifact.
