@@ -27,3 +27,6 @@
 ## Cuidados
 - Se o servidor cair no meio do envio, o agendamento pode ficar em `publicando` (o robô não pega). Conferir no
   Calendário e voltar para `pronto` se não saiu.
+
+## Deploy
+- No ar em 07/12/2026 (commit 6a12d0c): API recompilada (alembic e uvicorn sem erro), painel recompilado e copiado para `/var/www/orbit-web/`. Backup em `/root/orbit-backups/orbit-src-antes-6a12d0c-*.tgz`.

@@ -1884,4 +1884,4 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   `instagram_publisher.publicar_agora`): aprova se preciso e publica na hora; agendamento fica `publicando` durante o
   envio (o robô não pega) e volta à data anterior se o Instagram recusar. Gancho e estilo são escolhas independentes
   (faixa "Sua escolha"; digitar o assunto não desmarca o gancho; "Gerar nova com esta escolha" com peça aberta); a IA
-  usa o gancho literal no 1º campo do estilo. Relatório: `docs/contexto/relatorios/2026-12-07-criacao-postar-agora-gancho-estilo.md`.
+  usa o gancho literal no 1º campo do estilo. **No ar desde 07/12/2026.** Relatório: `docs/contexto/relatorios/2026-12-07-criacao-postar-agora-gancho-estilo.md`.
