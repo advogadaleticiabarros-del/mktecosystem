@@ -131,7 +131,7 @@ def test_assinatura_usa_o_logotipo_oficial_e_sem_ele_as_iniciais():
 
 @pytest.mark.anyio
 async def test_estudio_pesquisa_escreve_e_desenha(tmp_path):
-    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA, TEXTOS_IA])
+    ia = IAFalsa([PESQUISA_IA, TEXTOS_IA, TEXTOS_IA, TEXTOS_IA])  # o último: refação do gancho
     desenhista = DesenhistaFalso()
     estudio = Estudio(ia, BuscadorFalso(), FotosFalsas(), desenhista, tmp_path, "https://api/media")
 
@@ -432,10 +432,36 @@ async def test_postar_agora_recusa_rascunho_e_peca_com_bloqueio(client, db_sessi
     assert (await client.post(f"/criacao/{bloqueada.id}/postar-agora", headers=logado)).status_code == 422
 
 
+GANCHO_EX = "Meu ex pode me cobrar aluguel se moro com nossos filhos na antiga casa?"
+EXTRAS = {"legenda": "L", "primeiro_comentario": "C", "alt": "A", "busca_foto": "house keys"}
+CHAMADA_ERRADA = {"linha": "Pais separados", "titulo": "EX-CÔNJUGE NÃO PAGA ALUGUEL", "fecho": "como funciona?",
+                  "clausula1": "Cuidados", "clausula2": "STJ decide", **EXTRAS}
+CHAMADA_CERTA = {"linha": "Meu ex pode me cobrar", "titulo": "ALUGUEL SE MORO COM OS FILHOS", "fecho": "na antiga casa?",
+                 "clausula1": "Cuidados", "clausula2": "STJ decide", **EXTRAS}
+
+
 @pytest.mark.anyio
-async def test_gancho_escolhido_vai_para_a_ia_junto_com_o_estilo(tmp_path):
-    ia = IAFalsa([TEXTOS_IA])
+async def test_gancho_escolhido_vai_para_os_campos_da_chamada(tmp_path):
+    ia = IAFalsa([CHAMADA_CERTA])
     estudio = Estudio(ia, None, None, DesenhistaFalso(), tmp_path, "https://api/media")
-    await estudio.escrever("Atraso", "Trabalhista", "palavra_de_ouro", {"resumo": "x"}, gancho="Atrasou 5 minutos?")
-    assert "Atrasou 5 minutos?" in ia.prompts[0]
-    assert cat.ESTILOS["palavra_de_ouro"].nome in ia.prompts[0].split("GANCHO ESCOLHIDO")[1]
+    textos = await estudio.escrever("Aluguel", "Família", "manchete_caderno", {"resumo": "x"}, gancho=GANCHO_EX)
+    assert len(ia.prompts) == 1 and textos["titulo"] == "ALUGUEL SE MORO COM OS FILHOS"
+    regra = ia.prompts[0].split("GANCHO ESCOLHIDO")[1]
+    assert GANCHO_EX in regra and '"linha"' in regra and '"fecho"' in regra and '"clausula1"' not in regra
+
+
+@pytest.mark.anyio
+async def test_ia_que_troca_o_gancho_e_mandada_refazer(tmp_path):
+    """Caso real de 08/12/2026: gancho do ex e aluguel virou "EX-CÔNJUGE NÃO PAGA ALUGUEL"."""
+    ia = IAFalsa([CHAMADA_ERRADA, CHAMADA_CERTA])
+    estudio = Estudio(ia, None, None, DesenhistaFalso(), tmp_path, "https://api/media")
+    textos = await estudio.escrever("Aluguel", "Família", "manchete_caderno", {"resumo": "x"}, gancho=GANCHO_EX)
+    assert len(ia.prompts) == 2 and "VOCÊ NÃO USOU O GANCHO" in ia.prompts[1]
+    assert (textos["linha"], textos["fecho"]) == ("Meu ex pode me cobrar", "na antiga casa?")
+
+
+def test_conferencia_do_gancho_ignora_acento_caixa_e_artigo():
+    from app.criacao.estudio import gancho_usado
+    estilo = cat.ESTILOS["manchete_caderno"]
+    assert gancho_usado(estilo, CHAMADA_CERTA, GANCHO_EX)
+    assert not gancho_usado(estilo, CHAMADA_ERRADA, GANCHO_EX)

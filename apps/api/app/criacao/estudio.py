@@ -136,20 +136,28 @@ class Estudio:
             licoes=("\nLIÇÕES DE EDIÇÕES ANTERIORES (evite repetir):\n" + licoes) if licoes else "",
         )
         if gancho.strip():
-            # Gancho que a usuária escolheu na apuração (03/12/2026): a peça abre com ele.
-            # 07/12/2026: ela escolhe gancho E estilo juntos; a IA não troca nenhum dos dois.
-            prompt += ("\n\nGANCHO ESCOLHIDO PELA USUÁRIA (obrigatório, junto com o estilo que ela também escolheu): "
-                       f"use esta frase no primeiro campo do estilo \"{estilo.nome}\", com as mesmas palavras sempre "
-                       "que couber no limite de caracteres; só encurte se passar do limite, sem mudar o sentido. "
-                       "Não troque o gancho por outro nem mude o formato da peça: os campos são os do estilo acima. "
-                       "Desenvolva o resto a partir dele:\n" + gancho.strip())
+            prompt += instrucao_do_gancho(estilo, gancho)
         if pedido.strip():
             # Correção pedida pela usuária (Pedir ajuste): a IA corrige em cima do texto atual, sem recomeçar.
             prompt += ("\n\nCORREÇÃO PEDIDA PELA USUÁRIA (aplique com prioridade, mude só o que ela pede e mantenha "
                        f"{'as regras da OAB' if nicho.id == 'juridico' else 'as regras'}, a voz e os limites de caracteres):\n" + pedido.strip()
                        + "\nTEXTO ATUAL DA PEÇA (corrija em cima dele):\n"
                        + json.dumps(atuais or {}, ensure_ascii=False, indent=1))
-        bruto = await self._ia.generate_json(prompt)
+        textos = self._textos(estilo, await self._ia.generate_json(prompt))
+        if gancho.strip() and not gancho_usado(estilo, textos, gancho):
+            # 08/12/2026: a IA reescrevia o gancho do jeito dela. O código confere e manda refazer uma vez.
+            chamada = campos_do_gancho(estilo, gancho)
+            refeito = self._textos(estilo, await self._ia.generate_json(
+                prompt + "\n\nVOCÊ NÃO USOU O GANCHO ESCOLHIDO. Na resposta anterior a chamada ficou: "
+                + json.dumps({c.nome: textos[c.nome] for c in chamada}, ensure_ascii=False)
+                + ". Refaça: os campos " + ", ".join(f'"{c.nome}"' for c in chamada)
+                + " têm que trazer, em ordem, as palavras do gancho: " + gancho.strip()))
+            if _cobertura(estilo, refeito, gancho) >= _cobertura(estilo, textos, gancho):
+                textos = refeito
+        return textos
+
+    @staticmethod
+    def _textos(estilo, bruto: dict) -> dict:
         textos = {c.nome: str(bruto.get(c.nome) or "").strip() for c in estilo.campos}
         for chave in ("legenda", "primeiro_comentario", "alt", "busca_foto"):
             textos[chave] = str(bruto.get(chave) or "").strip()
@@ -227,3 +235,50 @@ def conferir(estilo_id, textos: dict, nicho=None) -> list[dict]:
     if len(hashtags) > 5:
         avisos.append({"nivel": "bloqueia", "motivo": f"A legenda tem {len(hashtags)} hashtags; o máximo é 5."})
     return avisos
+
+
+# ---- Gancho escolhido pela usuária (07-08/12/2026): entra com as mesmas palavras na chamada da arte ----
+_PEQUENAS = {"que", "com", "para", "por", "uma", "dos", "das", "nos", "nas", "meu", "minha", "seu", "sua", "nossos",
+             "nossas", "nosso", "nossa", "mas", "sem", "pelo", "pela", "ser", "são", "sao", "foi", "tem", "você", "voce"}
+
+
+def _palavras(texto: str) -> list[str]:
+    import re
+    import unicodedata
+    limpo = unicodedata.normalize("NFD", texto.lower().replace("*", ""))
+    limpo = "".join(ch for ch in limpo if unicodedata.category(ch) != "Mn")
+    return [w for w in re.findall(r"[a-z0-9]+", limpo) if len(w) >= 3 and w not in _PEQUENAS]
+
+
+def campos_do_gancho(estilo, gancho: str) -> list:
+    """Os primeiros campos da arte (a chamada), até caber o gancho inteiro."""
+    escolhidos, soma = [], 0
+    for c in estilo.campos:
+        escolhidos.append(c)
+        soma += c.limite
+        if soma >= len(gancho.strip()):
+            break
+    return escolhidos
+
+
+def _cobertura(estilo, textos: dict, gancho: str) -> float:
+    alvo = _palavras(gancho)
+    if not alvo:
+        return 1.0
+    tem = set(_palavras(" ".join(textos.get(c.nome, "") for c in campos_do_gancho(estilo, gancho))))
+    return sum(1 for w in alvo if w in tem) / len(alvo)
+
+
+def gancho_usado(estilo, textos: dict, gancho: str) -> bool:
+    return _cobertura(estilo, textos, gancho) >= 0.75
+
+
+def instrucao_do_gancho(estilo, gancho: str) -> str:
+    chamada = campos_do_gancho(estilo, gancho)
+    nomes = ", ".join(f'"{c.nome}" ({c.limite})' for c in chamada)
+    return ("\n\nGANCHO ESCOLHIDO PELA USUÁRIA (regra acima das dicas de cada campo e do exemplo; o estilo também foi "
+            f"escolhido por ela e não muda): a chamada da arte é o próprio gancho. Distribua as palavras dele, na mesma "
+            f"ordem, entre os campos {nomes}, cada um no seu limite. Use as mesmas palavras; só pode tirar artigos ou "
+            "trocar uma palavra por sinônimo curto se não couber. Pergunta continua pergunta. Não escreva outra "
+            "chamada, não troque por uma afirmação e não mude o sentido. Os outros campos e a legenda desenvolvem o "
+            "gancho com a pesquisa.\nGANCHO: " + gancho.strip())
