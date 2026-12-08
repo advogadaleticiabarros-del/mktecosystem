@@ -17,7 +17,7 @@ Jessica mandou print do Planejamento com "O Jornalista não conseguiu terminar a
 ## Verificado
 - O teste novo falhou antes da correção e passa depois; a suíte da API passa inteira (521 testes).
 - **Não verificado:** os logs de produção. O acesso SSH à VPS foi bloqueado nesta sessão, então a causa (tempo limite
-  do nginx) é dedução pelo código, não está confirmada no log. Também não houve deploy.
+  do nginx) é dedução pelo código, não está confirmada no log. O deploy foi feito por outra sessão; o código novo foi conferido dentro do contêiner.
 
 ## Decisões e porquês
 - Corrigir no código (paralelo + prazo) em vez de só aumentar o `proxy_read_timeout` do nginx: a tela ficaria minutos
@@ -29,4 +29,4 @@ Jessica mandou print do Planejamento com "O Jornalista não conseguiu terminar a
 - Testar "estetica corporal" de novo. Se ainda falhar, ler `docker logs` da API para ver o erro real.
 
 ## Próxima sessão
-Fazer o deploy da API e repetir o pedido no Planejamento. Skills: `contexto-orbit`, `diagnosing-bugs` se o erro continuar.
+Repetir o pedido no Planejamento e ler os logs da API se falhar. Skills: `contexto-orbit`, `diagnosing-bugs` se o erro continuar.
