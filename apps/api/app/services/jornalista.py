@@ -22,6 +22,7 @@ Por dentro, o método de redação (skills story-pitch / source-verification):
 5. Filtra — nada parecido com temas dos últimos 30 dias; no máximo 8 por
    ronda (5 num pedido). Às segundas, a mais relevante vira manchete do Jornal.
 """
+import asyncio
 import json
 import re
 import unicodedata
@@ -47,6 +48,7 @@ DIAS_RONDA, DIAS_PEDIDO = 7, 365
 # Variações a mais no pedido: o assunto pode não ser notícia (tendência do setor, dúvida comum).
 SUFIXOS_PEDIDO = ("tendência", "dúvidas mais comuns")
 MAX_GRUPOS = 40
+CONSULTAS_SIMULTANEAS = 6
 SIMILARIDADE_REPETIDO = 0.85
 SEMELHANCA_MESMO_FATO = 0.5
 
@@ -233,12 +235,20 @@ async def apurar(
     areas = list(config.voz.get("areas", [])) if config else []
     dias = DIAS_PEDIDO if foco else DIAS_RONDA
 
-    coletadas: list[Noticia] = []
-    for consulta in _consultas(areas, foco, redacao):
-        try:
-            coletadas += await buscador.buscar(consulta, dias)
-        except Exception:
-            continue
+    # Consultas em paralelo (08/12/2026): em fila, o pedido passava de 60 s e o nginx cortava. O semáforo segura o
+    # Google Notícias (ronda com ~15 consultas); a ordem de partida se mantém, então a 1ª consulta é o assunto pedido.
+    vagas = asyncio.Semaphore(CONSULTAS_SIMULTANEAS)
+
+    async def _uma(consulta: str) -> list[Noticia]:
+        async with vagas:
+            try:
+                return await buscador.buscar(consulta, dias)
+            except Exception:
+                return []
+
+    coletadas: list[Noticia] = [
+        n for lote in await asyncio.gather(*(_uma(c) for c in _consultas(areas, foco, redacao))) for n in lote
+    ]
     grupos = _agrupar(coletadas)
     if not grupos:
         return []

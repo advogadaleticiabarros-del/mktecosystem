@@ -51,3 +51,25 @@ async def test_buscador_multiplo_segue_quando_uma_fonte_cai():
     assert len(await BuscadorMultiplo([Cai(), Ok()]).buscar("x", 7)) == 1
     with pytest.raises(RuntimeError):
         await BuscadorMultiplo([Cai()]).buscar("x", 7)
+
+
+@pytest.mark.anyio
+async def test_buscador_multiplo_nao_espera_fonte_lenta():
+    """Pedido de pauta passava de 60 s (limite do nginx) com as fontes em fila (08/12/2026)."""
+    import asyncio
+    import time
+
+    class Ok:
+        async def buscar(self, c, d):
+            await asyncio.sleep(0.2)
+            return [Noticia("t", "u", "f", "", None)]
+
+    class Lenta:
+        async def buscar(self, c, d):
+            await asyncio.sleep(30)
+            return [Noticia("lenta", "u2", "f", "", None)]
+
+    inicio = time.monotonic()
+    noticias = await BuscadorMultiplo([Lenta(), Ok(), Ok()], prazo=0.5).buscar("x", 7)
+    assert [n.titulo for n in noticias] == ["t", "t"]
+    assert time.monotonic() - inicio < 1.5  # em paralelo e com prazo
