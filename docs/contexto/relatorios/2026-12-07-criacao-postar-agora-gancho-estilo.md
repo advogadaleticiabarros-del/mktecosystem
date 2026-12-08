@@ -30,3 +30,7 @@
 
 ## Deploy
 - No ar em 07/12/2026 (commit 6a12d0c): API recompilada (alembic e uvicorn sem erro), painel recompilado e copiado para `/var/www/orbit-web/`. Backup em `/root/orbit-backups/orbit-src-antes-6a12d0c-*.tgz`.
+
+## Correção de 08/12/2026 (o problema continuava)
+- Causa real: na peça vinda de pauta do Planejamento, os cartões "O Jornalista sugeriu" (Pergunta/Frase/Carrossel) são os ganchos, mas tocar neles **trocava o estilo**, e o cartão só ficava marcado enquanto aquele estilo estava escolhido. Escolher outro modelo desmarcava o gancho; o texto do cartão nem ia para a IA.
+- Agora os cartões ("Ganchos do Jornalista") marcam só o gancho, que vai para a IA; o estilo é escolhido à parte e nenhum desmarca o outro.

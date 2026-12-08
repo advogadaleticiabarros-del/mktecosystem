@@ -166,7 +166,7 @@ export default function CriacaoPage() {
 
   async function gerar() {
     const p = await rodar("gerar", () => chamar<Peca>("/criacao/rascunho", {
-      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id, gancho }),
+      method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id, gancho: gancho.slice(0, 300) }),
     }));
     if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
   }
@@ -316,18 +316,27 @@ export default function CriacaoPage() {
           </div>
         )}
 
-        {!peca && ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
+        {ESTILO_DO_FORMATO.some((x) => formatos[x.chave]) && (
           <div>
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">O Jornalista sugeriu (toque para usar o estilo):</p>
+            {/* 08/12/2026: estes cartões são GANCHOS. Antes, tocar trocava o estilo (e escolher outro estilo desmarcava o
+                cartão). Agora marcam só o gancho; o estilo é escolhido à parte, na faixa abaixo. */}
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+              Ganchos do Jornalista (toque para a peça abrir com ele; o estilo você escolhe abaixo, à vontade):</p>
             <div className="grid gap-2 sm:grid-cols-3">
-              {ESTILO_DO_FORMATO.filter((x) => formatos[x.chave]).map((x) => (
-                <button key={x.chave} type="button" onClick={() => setEstiloId(x.estilo)} disabled={!!ocupado}
-                  className={cn("rounded-lg border p-2.5 text-left transition-colors hover:bg-muted",
-                    estiloId === x.estilo ? "border-primary bg-primary/5" : "border-border")}>
-                  <span className="text-[11px] font-medium text-muted-foreground">{x.rotulo}</span>
-                  <p className="mt-0.5 text-sm leading-snug">{formatos[x.chave]}</p>
-                </button>
-              ))}
+              {ESTILO_DO_FORMATO.filter((x) => formatos[x.chave]).map((x) => {
+                const texto = formatos[x.chave] ?? "";
+                const escolhido = gancho === texto;
+                return (
+                  <button key={x.chave} type="button" aria-pressed={escolhido} disabled={!!ocupado}
+                    onClick={() => setGancho(escolhido ? "" : texto)}
+                    className={cn("rounded-lg border p-2.5 text-left transition-colors hover:bg-muted",
+                      escolhido ? "border-primary bg-primary/5" : "border-border")}>
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      {escolhido && <Check className="mr-1 inline h-3 w-3 text-primary" />}{x.rotulo}</span>
+                    <p className="mt-0.5 text-sm leading-snug">{texto}</p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
