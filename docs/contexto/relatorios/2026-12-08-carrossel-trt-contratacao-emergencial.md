@@ -28,7 +28,22 @@ A Jessica escolheu um formato novo para pautas de notícia ou decisão da Dra. L
 - CLT, art. 473: lista das faltas justificadas.
 
 ## Não feito / pendente
-- **Não publicado.** Esperando o "pode postar" da Jessica. Para publicar, adaptar o `publicar.py` de 07/12 (conta
-  da Letícia fixada no script, backup do banco antes).
 - A íntegra da decisão não foi lida, só a notícia da A Gazeta. A conferência jurídica da Dra. ainda não foi feita.
 - O formato C (escolhido) ainda não virou estilo no módulo Criação.
+
+## Publicação (08/12/2026, 11h41)
+- **Pedido da Jessica:** "pode postar agora como destaque e faça um storie tambem para indicar que tem poste novo de
+  noticia".
+- **Backup do banco:** `/root/orbit-backups/antes-carrossel-trt-20261208.sql.gz`. As artes foram para
+  `/app/media/trt-contratacao-2026-12-08-1..5.jpg` e `story-trt-contratacao-2026-12-08.jpg`.
+- **`publicar.py` (rodado no container):**
+  - criou a pauta, a peça `2f729651-5ad6-4f6d-b084-1c1ef66d0759` e o agendamento
+    `e09049d6-0c3e-450c-8de1-2856515b3791`;
+  - publicou na hora com `publicar_agora`, fora da fila do robô;
+  - depois postou o story pela API e o registrou como peça `stories` publicada.
+- **Carrossel:** https://www.instagram.com/p/DgsPcwIFslL/ (CAROUSEL_ALBUM, 5 imagens). O primeiro comentário com a
+  base legal entrou (conferido pela Graph API).
+- **Story:** `story.py` gera um story escuro com o selo "Post novo · Notícia", a capa em miniatura e "Já está no feed".
+  Ele foi publicado: id `18107463689643349`, tipo STORY, sem figurinha de link (a API não permite).
+- **Destaque:** fixar o post no perfil e pôr o story nos Destaques **não** é possível pela API do Instagram. A Jessica
+  faz isso no app.
