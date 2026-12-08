@@ -24,9 +24,9 @@ Jessica mandou print do Planejamento com "O Jornalista não conseguiu terminar a
   esperando e o botão "Fazer a ronda agora" tem o mesmo problema.
 
 ## Pendente
-- Deploy na VPS (backup, `git pull --ff-only`, `docker compose up -d --build api`), que depende de liberar o SSH
-  `~/.ssh/orbit_vps` para o Claude ou de a Jessica rodar.
-- Depois do deploy, testar "estetica corporal" de novo. Se ainda falhar, ler `docker logs` da API para ver o erro real.
+- Deploy: já está no ar. A VPS está em `f74a256`, que inclui `f55038d`, e o contêiner `vps-api-1` tem o código novo
+  (conferido em 08/12/2026). Quem fez o deploy foi outra sessão.
+- Testar "estetica corporal" de novo. Se ainda falhar, ler `docker logs` da API para ver o erro real.
 
 ## Próxima sessão
 Fazer o deploy da API e repetir o pedido no Planejamento. Skills: `contexto-orbit`, `diagnosing-bugs` se o erro continuar.
