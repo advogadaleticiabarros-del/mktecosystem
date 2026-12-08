@@ -64,3 +64,6 @@ A Jessica pediu um carrossel de 6 páginas para a Dra. Letícia, com capa clara 
 ## Próxima sessão
 - Se houver ajuste, edite `gerar.py`, rode de `apps/api` com `python ../../producao/carrosseis/2026-12-07-greve-transcol/gerar.py` e publique de novo o `conferencia.html` no mesmo Artifact.
 - Skills sugeridas: `leticia-carrossel` e `voz-leticia`.
+
+## Story de divulgação (08/12/2026)
+- `story.py` gera `paginas/story-greve-transcol.jpg` (1080x1920, claro, com espaço para a figurinha de link). A Jessica posta à mão.
