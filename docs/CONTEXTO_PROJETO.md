@@ -1885,3 +1885,10 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   envio (o robô não pega) e volta à data anterior se o Instagram recusar. Gancho e estilo são escolhas independentes
   (faixa "Sua escolha"; digitar o assunto não desmarca o gancho; "Gerar nova com esta escolha" com peça aberta); a IA
   usa o gancho literal no 1º campo do estilo. **No ar desde 07/12/2026.** Relatório: `docs/contexto/relatorios/2026-12-07-criacao-postar-agora-gancho-estilo.md`.
+
+## Formato Notícia na Criação (08/12/2026)
+- Família nova **Notícia**: `noticia_agora`, `noticia_recorte`, `car_noticia_agora` e `car_noticia_recorte` (5 páginas),
+  mais `story_noticia` na família Story.
+- Serve para fato do dia, decisão judicial ou lei nova. Detalhes em `docs/ESTILO_NOTICIA.md`.
+- Os carrosséis de notícia têm 5 páginas: o teste de formatos aceita 5 só para essa família.
+

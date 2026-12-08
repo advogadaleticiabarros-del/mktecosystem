@@ -1,0 +1,6 @@
+{# Notícia · agora, post único (catalogo/noticia.py, 08/12/2026). Mesmo desenho da capa do carrossel. #}
+{% extends "_carrossel.html" %}
+{% block css_car %}{% import "_noticia.html" as nt with context %}{{ nt.css() }}{% endblock %}
+{% block paginas scoped %}{% import "_noticia.html" as nt with context %}
+{{ nt.capa_agora(0, 0, t.apoio) }}
+{% endblock %}

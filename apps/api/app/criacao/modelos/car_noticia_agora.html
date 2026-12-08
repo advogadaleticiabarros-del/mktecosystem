@@ -1,0 +1,7 @@
+{# Carrossel Notícia · agora, 5 páginas (catalogo/noticia.py, 08/12/2026): capa, fato, lei, você, fecho com retrato. #}
+{% extends "_carrossel.html" %}
+{% block css_car %}{% import "_noticia.html" as nt with context %}{{ nt.css() }}{% endblock %}
+{% block paginas scoped %}{% import "_noticia.html" as nt with context %}
+{{ nt.capa_agora(0, 5) }}
+{{ nt.miolo(5) }}
+{% endblock %}

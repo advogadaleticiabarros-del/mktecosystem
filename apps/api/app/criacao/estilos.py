@@ -107,12 +107,13 @@ BASE: list[Estilo] = [
 
 
 def _catalogo() -> dict[str, Estilo]:
-    from app.criacao.catalogo import carrossel, diario, manchete, palavra_e_cena, papel_e_ouro, referencias, verticais
+    from app.criacao.catalogo import (carrossel, diario, manchete, noticia, palavra_e_cena, papel_e_ouro, referencias,
+                                      verticais)
 
-    ordem = ["Manchete", "Linha diária", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena",
+    ordem = ["Manchete", "Notícia", "Linha diária", "Papel e Ouro", "Palavra de Ouro", "Verbete", "Objeto em Cena",
              "Referências", "Carrossel", "Clássicos", "Story", "Capa de Reels"]
     todos = [*BASE, *manchete.ESTILOS, *diario.ESTILOS, *papel_e_ouro.ESTILOS, *palavra_e_cena.ESTILOS,
-             *referencias.ESTILOS, *carrossel.ESTILOS, *verticais.ESTILOS]
+             *referencias.ESTILOS, *carrossel.ESTILOS, *verticais.ESTILOS, *noticia.ESTILOS]
     todos.sort(key=lambda e: ordem.index(e.familia) if e.familia in ordem else len(ordem))  # estável: mantém a ordem
     return {e.id: e for e in todos}
 

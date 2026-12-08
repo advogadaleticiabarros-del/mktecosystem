@@ -1,0 +1,21 @@
+{# Story · Post novo de notícia, 1080×1920 (catalogo/noticia.py, 08/12/2026): selo, chamada e a capa "Agora" em
+   miniatura inclinada. Sai pela API sem figurinha, por isso o rodapé diz "Já está no feed". #}
+{% extends "_carrossel.html" %}
+{% block css_car %}{% import "_noticia.html" as nt with context %}{{ nt.css() }}
+.st-fundo{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#231E1A}
+.st-chip{display:inline-flex;align-items:center;gap:18px;padding:18px 30px;border-radius:6px;font:800 30px Inter;letter-spacing:5px;text-transform:uppercase;color:#231E1A;white-space:nowrap;
+  background:linear-gradient(100deg,#B8943F,#F4E2AE 40%,#D9BC74 70%,#B8943F)}
+.st-mini{position:absolute;left:250px;top:800px;width:1080px;height:1440px;transform-origin:0 0;transform:scale(.537) rotate(-3deg);
+  box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 6px rgba(233,211,152,.6);border-radius:10px;overflow:hidden;z-index:5}
+.st-mini .s{left:0!important}
+{% endblock %}
+{% block paginas scoped %}{% import "_noticia.html" as nt with context %}
+<div class="st-fundo"></div>
+<div class="abs" style="top:200px;bottom:200px;left:38px;right:38px;border:1.5px solid rgba(233,211,152,.35);border-radius:6px;z-index:2"></div>
+<div class="abs" style="top:262px;left:84px;right:84px;display:flex;justify-content:space-between;gap:20px;z-index:6;font:700 22px Inter;letter-spacing:5px;text-transform:uppercase;color:#E8DED1">
+  <span class="aj">{{ marca.nome }} · Advocacia</span><span class="aj" style="color:#E9D398">{{ marca.area }}</span></div>
+<div class="abs" style="left:84px;top:360px;z-index:6"><span class="st-chip"><span class="nt-pulso"></span>{{ t.selo }}</span></div>
+<div class="abs nt-tit" data-h="260" style="left:84px;right:84px;top:490px;font-size:82px;z-index:6">{{ t.chamada | enfase }}</div>
+<div class="st-mini">{{ nt.capa_agora(0, 0) }}</div>
+<div class="abs aj" style="left:60px;right:60px;top:1620px;text-align:center;z-index:6;font:800 32px Inter;letter-spacing:4px;text-transform:uppercase;color:#E9D398">{{ t.rodape or 'Já está no feed' }} &#8595;</div>
+{% endblock %}

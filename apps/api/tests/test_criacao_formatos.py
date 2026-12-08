@@ -28,7 +28,7 @@ def test_catalogo_tem_carrossel_story_e_capas():
     assert {"estatico", "carrossel", "story", "capa_reels"} <= tipos
     for e in cat.ESTILOS.values():
         if e.tipo_peca == "carrossel":
-            assert e.paginas >= 7, e.id
+            assert e.paginas >= (5 if e.familia == "Notícia" else 7), e.id
         if e.tipo_peca in ("story", "capa_reels"):
             assert e.formato == "vertical" and e.tamanho == (1080, 1920) and not e.acabamento, e.id
 
