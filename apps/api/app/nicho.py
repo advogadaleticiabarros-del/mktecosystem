@@ -55,6 +55,7 @@ class Nicho:
     consulta_padrao: str = "notícia"
     rotulo_fonte: str = "📚 Base legal: "
     regras_sigilo: tuple[Regra, ...] = ()
+    regras_foto: str = ""         # o que a foto pode e não pode mostrar neste ramo (busca_foto e escolha)
 
     def consultas_pesquisa(self, tema: str, area: str) -> list[tuple[str, bool]]:
         """Buscas focadas: a regra oficial, o que o setor discute e o que o público pergunta."""
@@ -83,6 +84,8 @@ REGRAS (inegociáveis):
 - Português do Brasil, segunda pessoa (você), sem juridiquês.
 """,
     proibido_generico='"é importante conhecer seus direitos", "procure um advogado", "cada caso é um caso"',
+    regras_foto="a situação real da pessoa no tema (trabalho, casa, família, documentos, celular); nunca martelo "
+                "de juiz, balança da justiça, estátua, tribunal ou toga estrangeira",
     pesquisadora="a pesquisadora jurídica",
     regras_verificacao=tuple(REGRAS_OAB),
     regras_sigilo=tuple(REGRAS_SIGILO),
@@ -138,6 +141,8 @@ REGRAS (inegociáveis):
 - Português do Brasil, segunda pessoa (você), acolhedora na forma e técnica no conteúdo.
 """,
     proibido_generico='"cuide da sua pele", "você merece", "autoestima lá em cima", "agende já sua avaliação"',
+    regras_foto="pele, mãos, cabine de estética ou produto sem marca ligados ao cuidado do tema; nunca agulha, "
+                "seringa, sangue, antes e depois ou maquiagem pesada",
     pesquisadora="a pesquisadora de estética e cuidados com a pele",
     regras_verificacao=(
         (r"\bgarant(o|imos|ido|ida|idos|idas)\b|\bresultado (garantido|certo|imediato)", "Nunca prometer resultado.", "bloqueia"),
@@ -197,6 +202,8 @@ REGRAS (inegociáveis):
 - Português do Brasil, segunda pessoa (você).
 """,
     proibido_generico='"a tecnologia é sua aliada", "leve seu negócio ao próximo nível", "solução completa"',
+    regras_foto="o lugar real do negócio do público (balcão, caixa, estoque, prateleira) com o dono ou a equipe "
+                "trabalhando; nunca código, robô, gráfico abstrato, escritório de vidro, terno ou aperto de mão",
     pesquisadora="a pesquisadora de gestão para pequenas e médias empresas",
     regras_verificacao=(
         (r"\bgarant(o|imos|ido|ida)\b|\b100\s?%", "Sem promessa de resultado.", "atencao"),
@@ -226,6 +233,16 @@ REGRAS (inegociáveis):
         quem_pede="a equipe do cliente",
     ),
 )
+
+# Regras da foto (09/12/2026: a busca trazia imagem sem relação com o tema). Entram no bloco de regras, então valem
+# no prompt da Criação e no guia do conector. O que é de um cliente vem de regras_compliance["regras_foto"].
+FOTO_GERAL = """\
+FOTO (busca_foto e escolha da foto):
+- busca_foto descreve o que aparece na foto: objeto ou cena concreta do tema + o lugar, ex. "pharmacist counter
+  customer", "bread bakery display"; nunca palavra abstrata (success, growth, concept, technology, business).
+- A foto mostra o assunto do post, no ambiente do público do cliente; se não tiver relação clara com o tema, não serve.
+- Sem texto, logotipo ou marca de terceiros na foto, sem ilustração, 3D ou banco de imagem "posado" de propaganda.
+"""
 
 NICHOS: dict[str, Nicho] = {n.id: n for n in (JURIDICO, ESTETICA, SOFTWARE)}
 
@@ -257,6 +274,9 @@ def nicho_do_cliente(nicho: str | None, regras_compliance: dict | None = None, v
     linhas = [str(l).strip() for l in regras.get("regras_escrita") or [] if str(l).strip()]
     if linhas:
         escrita = escrita.rstrip("\n") + "\n" + "\n".join(f"- {l.lstrip('- ')}" for l in linhas) + "\n"
+    foto = [base.regras_foto] if base.regras_foto else []
+    foto += [str(l).strip().lstrip("- ") for l in regras.get("regras_foto") or [] if str(l).strip()]
+    escrita = escrita.rstrip("\n") + "\n" + FOTO_GERAL + "".join(f"- {l}\n" for l in foto)
 
     voz = voz or {}
     proprio = {k: v for k, v in (voz.get("redacao") or {}).items() if k in _REDACAO_DO_CLIENTE and v}

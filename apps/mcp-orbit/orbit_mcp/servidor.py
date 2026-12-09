@@ -29,7 +29,7 @@ Fluxo de uma peça para o Instagram:
 2. Pesquise o tema (sua busca na web ou orbit_pesquisar). Base legal só com certeza e fonte.
 3. Escreva os campos do estilo dentro dos limites; *asteriscos* = itálico. Escreva também legenda (600 a 1200
    caracteres, até 5 hashtags no fim), primeiro comentário ("📚 Base legal: ..." + "💬 pergunta") e texto alternativo.
-4. orbit_buscar_fotos: escolha a foto pelo número na prancha (objeto, mãos, cena; sem marca de terceiros).
+4. orbit_buscar_fotos: siga o bloco FOTO das regras; escolha pelo número na prancha só foto do assunto do post (objeto, mãos, cena; sem marca de terceiros).
 5. orbit_criar_peca: o Orbit desenha e devolve a arte (carrossel: todas as páginas; mande fotos_miolo). Olhe a arte: corte, quebra de linha, foto. Use
    orbit_ajustar_peca para corrigir (cada ajuste gera arte nova; a anterior fica guardada).
 6. Mostre a arte e os textos à usuária. orbit_aprovar_peca SÓ quando ela pedir com todas as letras: aprovar agenda a
@@ -130,7 +130,9 @@ async def orbit_pesquisar(tema: str, area: str = "") -> str:
 
 @orbit.tool(structured_output=False)
 async def orbit_buscar_fotos(consulta: str, quantidade: int = 8) -> list:
-    """Busca fotos no banco do Orbit (Pexels e outros, uso comercial liberado). `consulta` em inglês, 2 a 4 palavras.
+    """Busca fotos no banco do Orbit (Pexels e outros, uso comercial liberado). `consulta` em inglês, 3 a 5 palavras
+    concretas (objeto ou cena do tema + o lugar, ex. "pharmacist counter customer"), seguindo o bloco FOTO das regras
+    do orbit_guia. As que batem com a consulta vêm primeiro; descarte a que não mostra o assunto do post.
     Devolve a lista numerada e uma prancha com as miniaturas para você escolher olhando."""
     try:
         fotos = await cliente().fotos(consulta, max(1, min(quantidade, 12)))

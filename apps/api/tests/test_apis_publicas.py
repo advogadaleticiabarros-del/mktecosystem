@@ -160,7 +160,7 @@ async def test_openverse_so_dominio_publico_e_pixabay_vertical():
     ov = await Openverse(t).buscar("escritório", 5)
     pb = await Pixabay("k", t).buscar("escritório", 5)
     assert pedidos[0].url.params["license"] == "cc0,pdm"
-    assert pedidos[1].url.params["orientation"] == "vertical" and pedidos[1].url.params["lang"] == "pt"
+    assert pedidos[1].url.params["orientation"] == "vertical" and pedidos[1].url.params["lang"] == "en"
     assert (ov[0].fonte, ov[0].licenca, pb[0].fonte, pb[0].url) == ("openverse", "CC0", "pixabay", "https://px/7.jpg")
 
 
@@ -316,3 +316,13 @@ async def test_rotas_de_ferramentas(client, db_session, monkeypatch):
         assert (await client.get("/ferramentas/datas")).status_code == 401
     finally:
         app.dependency_overrides.pop(get_transport, None)
+
+
+@pytest.mark.anyio
+async def test_banco_poe_primeiro_as_fotos_que_batem_com_o_tema():
+    def f(i, desc):
+        return FotoBanco(id=i, url=f"https://x/{i}.jpg", autor="", pagina="", descricao=desc, largura=1, altura=2)
+    fonte = FonteFixa([f(1, "abstract business growth"), f(2, "pharmacy logo sign"),
+                       f(3, "pharmacist at the counter with customer"), f(4, "medicine shelf in a pharmacy")])
+    fotos = await BancoDeFotos([fonte]).buscar("pharmacist counter customer", 10)
+    assert [x.id for x in fotos] == [3, 4, 1, 2]

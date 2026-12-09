@@ -52,7 +52,7 @@ def test_regras_proprias_vem_da_conta_do_cliente_e_nao_do_codigo():
 
 def test_juridico_nao_muda_com_a_conta():
     n = nicho_do_cliente("juridico", None, {"areas": ["Outra"]}, "Advogada Letícia Barros")
-    assert n.redacao == JURIDICO.redacao and n.regras_escrita == JURIDICO.regras_escrita
+    assert n.redacao == JURIDICO.redacao and n.regras_escrita.startswith(JURIDICO.regras_escrita.rstrip("\n"))
 
 
 def test_frases_proibidas_do_cliente_somam_as_do_ramo():
@@ -89,3 +89,9 @@ async def test_jornalista_usa_o_que_esta_na_conta_do_cliente(db_session):
     assert "varejo regra nova" in consultas
     assert not any("TST" in c or "INSS" in c for c in consultas)
     assert "Empresa de Software" in redator.prompts[0] and "advogada" not in redator.prompts[0]
+
+
+def test_regras_de_foto_do_ramo_e_do_cliente_entram_nas_regras():
+    n = nicho_do_cliente("software", {"regras_foto": ["padaria: balcão de pães"]})
+    assert "FOTO (busca_foto" in n.regras_escrita
+    assert "nunca código" in n.regras_escrita and "- padaria: balcão de pães" in n.regras_escrita

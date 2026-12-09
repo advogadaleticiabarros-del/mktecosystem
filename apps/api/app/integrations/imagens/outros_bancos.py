@@ -38,7 +38,7 @@ class Pixabay:
         self._transport = transport
 
     async def buscar(self, consulta: str, quantidade: int = 15, orientacao: str = "portrait") -> list[FotoBanco]:
-        params = {"key": self._chave, "q": consulta, "lang": "pt", "image_type": "photo", "safesearch": "true",
+        params = {"key": self._chave, "q": consulta, "lang": "en", "image_type": "photo", "safesearch": "true",
                   "per_page": max(3, min(quantidade, 200))}
         if orientacao == "portrait":
             params["orientation"] = "vertical"
