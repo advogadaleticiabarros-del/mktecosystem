@@ -7,7 +7,7 @@ Módulo novo e separado: não altera nenhuma rota ou serviço anterior.
 import re
 from datetime import UTC, datetime
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.deps import get_current_user
 from app.criacao import estilos as cat
+from app.criacao import prova_social
 from app.criacao.arte import DesenhistaPlaywright
 from app.criacao.estudio import Estudio, conferir
 from app.db import get_db
@@ -125,8 +126,12 @@ def _extras(corpo: dict) -> list[str]:
 
 
 def _saida(peca: ContentPiece, fotos: list[dict] | None = None) -> dict:
-    return {"id": str(peca.id), "status": peca.status, "tipo": peca.tipo, "corpo": peca.corpo,
-            "fotos": fotos if fotos is not None else (peca.corpo or {}).get("fotos_opcoes", [])}
+    saida = {"id": str(peca.id), "status": peca.status, "tipo": peca.tipo, "corpo": peca.corpo,
+             "fotos": fotos if fotos is not None else (peca.corpo or {}).get("fotos_opcoes", [])}
+    estilo_id = (peca.corpo or {}).get("estilo")
+    if prova_social.e_prova_social(estilo_id):  # fora da lista de estilos: a tela recebe o modelo junto
+        saida["estilo"] = prova_social.resumo(estilo_id)
+    return saida
 
 
 async def estilos_de(db: AsyncSession, tenant: Tenant | None, cfg: TenantConfig | None) -> dict:
@@ -137,8 +142,12 @@ async def estilos_de(db: AsyncSession, tenant: Tenant | None, cfg: TenantConfig 
 
 
 async def _estilo_do_cliente(db: AsyncSession, tenant_id: uuid.UUID, estilo_id: str):
-    """O estilo, se for do cliente; senão 422 (cliente novo não usa os estilos da Dra. Letícia)."""
-    estilo = (await estilos_de(db, *await _config(db, tenant_id))).get(estilo_id)
+    """O estilo, se for do cliente; senão 422 (cliente novo não usa os estilos da Dra. Letícia).
+    Prova social: o modelo é de todas as contas, pintado com a identidade visual de cada uma."""
+    tenant, cfg = await _config(db, tenant_id)
+    if prova_social.e_prova_social(estilo_id):
+        return prova_social.estilo(estilo_id, cfg.identidade_visual if cfg else {})
+    estilo = (await estilos_de(db, tenant, cfg)).get(estilo_id)
     if estilo is None:
         raise HTTPException(status_code=422, detail="Este estilo não está disponível para este cliente.")
     return estilo
@@ -242,7 +251,7 @@ async def montar(payload: MontarIn, db: Banco, user: Usuario, estudio: EstudioDe
 
 ROTULO_ORIGEM = {"criacao": "Pesquisado aqui", "jornalista": "Jornalista", "jornalista_manchete": "Jornalista",
                  "radar_juridico": "Radar Jurídico", "referencia_instagram": "Referência", "manual": "Manual",
-                 "search_console": "Google"}
+                 "search_console": "Google", "prova_social": "Prova social"}
 
 
 def pesquisa_da_pauta(pauta: Pauta) -> dict:
@@ -275,7 +284,7 @@ async def assuntos(db: Banco, user: Usuario, grupo: str = "pesquisados", busca: 
     if grupo not in ("pesquisados", "planejamento"):
         raise HTTPException(status_code=422, detail="grupo deve ser pesquisados ou planejamento")
     q = select(Pauta).where(Pauta.tenant_id == user.tenant_id, Pauta.status != "descartada")
-    q = q.where(Pauta.origem == "criacao") if grupo == "pesquisados" else q.where(Pauta.origem != "criacao")
+    q = q.where(Pauta.origem == "criacao") if grupo == "pesquisados" else q.where(Pauta.origem.notin_(("criacao", "prova_social")))
     if busca.strip():
         q = q.where(Pauta.titulo.ilike(f"%{busca.strip()}%"))
     q = q.order_by(Pauta.criado_em.desc())
@@ -358,6 +367,77 @@ async def criar_rascunho(payload: RascunhoIn, db: Banco, user: Usuario, estudio:
     return _saida(peca, fotos)
 
 
+class ProvaSocialIn(BaseModel):
+    avaliacao: str = Field(min_length=3, max_length=400)  # `name` da avaliação no Google (accounts/../reviews/..)
+    formato: Literal["feed", "stories"] = "feed"
+
+
+async def _avaliacoes_do_google(db: AsyncSession, tenant_id: uuid.UUID) -> tuple[list[dict], datetime | None]:
+    """As avaliações guardadas no último painel do Google desta conta (tela Google e site)."""
+    from app.services import central_google
+
+    painel, quando = await central_google.ultimo_painel(db, tenant_id)
+    return list(((painel or {}).get("avaliacoes") or {}).get("lista") or []), quando
+
+
+def _serve_de_prova(a: dict) -> bool:
+    return (a.get("nota") or 0) >= 4 and bool((a.get("comentario") or "").strip())
+
+
+@router.get("/prova-social/avaliacoes")
+async def avaliacoes_para_prova_social(db: Banco, user: Usuario) -> dict:
+    """Avaliações de 4 e 5 estrelas com texto, prontas para virar peça (pedido de 09/12/2026)."""
+    tenant, cfg = await _config(db, user.tenant_id)
+    lista, quando = await _avaliacoes_do_google(db, user.tenant_id)
+    bloqueada = nicho_de(tenant, cfg).id == "juridico"
+    return {
+        "avaliacoes": [{"name": a["name"], "autor": prova_social.nome_curto(a.get("autor")), "nota": a.get("nota"),
+                        "comentario": a.get("comentario", ""), "criada_em": a.get("criada_em")}
+                       for a in lista if a.get("name") and _serve_de_prova(a)],
+        "atualizado_em": quando.isoformat() if quando else None,
+        "bloqueada": bloqueada, "motivo": prova_social.MOTIVO_OAB if bloqueada else "",
+    }
+
+
+@router.post("/prova-social", status_code=201)
+async def produzir_prova_social(payload: ProvaSocialIn, db: Banco, user: Usuario, estudio: EstudioDep) -> dict:
+    """Avaliação do Google → peça de feed ou Stories nas cores e fontes da conta. O texto vem do painel guardado
+    no servidor (nunca da tela), para ninguém publicar um "depoimento" que não está no Google."""
+    tenant, cfg = await _config(db, user.tenant_id)
+    lista, _ = await _avaliacoes_do_google(db, user.tenant_id)
+    avaliacao = next((a for a in lista if a.get("name") == payload.avaliacao), None)
+    if avaliacao is None:
+        raise HTTPException(status_code=404, detail="Não achei esta avaliação no Google desta conta. Atualize a "
+                                                    "tela Google e site e tente de novo.")
+    if not _serve_de_prova(avaliacao):
+        raise HTTPException(status_code=422, detail="Prova social só com avaliação de 4 ou 5 estrelas e com texto.")
+    estilo = prova_social.estilo(prova_social.IDS[payload.formato], cfg.identidade_visual if cfg else {})
+    nicho = nicho_de(tenant, cfg)
+    marca = marca_do_cliente(tenant, cfg)
+    textos = prova_social.textos(avaliacao, estilo)
+    textos.update(await prova_social.legenda(estudio.ia, textos, marca["nome"], nicho, cfg.voz if cfg else {}))
+    arte = await estudio.desenhar_peca(estilo, textos, marca)
+    pauta = Pauta(tenant_id=user.tenant_id, titulo=f"Prova social: avaliação de {textos['autor']} no Google"[:300],
+                  angulo="prova_social", area=area_padrao(tenant)[:100], origem="prova_social",
+                  fonte="Google · avaliações", relevante_para_conteudo=True, status="em_producao")
+    db.add(pauta)
+    await db.flush()
+    peca = ContentPiece(tenant_id=user.tenant_id, pauta_id=pauta.id, tipo=estilo.tipo_peca, status="rascunho", versao=1,
+                        corpo={
+                            "origem": "criacao", "autor": "prova_social", "estilo": estilo.id, "textos": textos,
+                            "marca": marca, "foto": None, "foco": "50% 40%", "fotos_opcoes": [], **arte,
+                            "legenda": textos["legenda"], "primeiro_comentario": textos["primeiro_comentario"],
+                            "alt": textos["alt"], "texto_overlay": textos["depoimento"][:200],
+                            "prova_social": {"avaliacao": avaliacao["name"], "nota": avaliacao.get("nota"),
+                                             "criada_em": avaliacao.get("criada_em")},
+                            "avisos": conferir(estilo, textos, nicho),
+                        })
+    db.add(peca)
+    await db.commit()
+    await db.refresh(peca)
+    return _saida(peca)
+
+
 @router.post("/{piece_id}/redesenhar")
 async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user: Usuario,
                      estudio: EstudioDep) -> dict:
@@ -366,8 +446,13 @@ async def redesenhar(piece_id: uuid.UUID, payload: RedesenharIn, db: Banco, user
     nicho = nicho_de(*await _config(db, user.tenant_id))
     corpo = dict(peca.corpo or {})
     estilo_id = payload.estilo or corpo["estilo"]
+    e_prova = prova_social.e_prova_social(corpo.get("estilo"))
+    if e_prova != prova_social.e_prova_social(estilo_id) or (e_prova and estilo_id != corpo.get("estilo")):
+        raise HTTPException(status_code=422, detail="A prova social fica no modelo dela. Para outro formato, "
+                                                    "produza de novo a partir da avaliação.")
     estilo = await _estilo_do_cliente(db, user.tenant_id, estilo_id)
-    textos = {**corpo.get("textos", {}), **(payload.textos or {})}
+    novos = {k: v for k, v in (payload.textos or {}).items() if not (e_prova and k in prova_social.TRAVADOS)}
+    textos = {**corpo.get("textos", {}), **novos}  # o depoimento do Google nunca é editado
     if payload.foto_url is not None:
         opcoes = corpo.get("fotos_opcoes") or []
         corpo["foto"] = next((f for f in opcoes if f.get("url") == payload.foto_url), {"url": payload.foto_url})
@@ -409,10 +494,15 @@ async def reescrever(piece_id: uuid.UUID, db: Banco, user: Usuario, estudio: Est
     nicho = nicho_de(tenant, cfg)
     marca = corpo.get("marca") or {}
     estilo = await _estilo_do_cliente(db, user.tenant_id, corpo["estilo"])
-    textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else area_padrao(tenant),
-                                    estilo, corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
-                                    "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {},
-                                    nicho=nicho)
+    if prova_social.e_prova_social(estilo.id):  # o depoimento fica; a IA refaz só a legenda
+        textos = {**(corpo.get("textos") or {}), **await prova_social.legenda(
+            estudio.ia, corpo.get("textos") or {}, marca.get("nome", ""), nicho, cfg.voz if cfg else {},
+            pedido=pedido, atual={k: corpo.get(k) for k in ("legenda", "primeiro_comentario")})}
+    else:
+        textos = await estudio.escrever(pauta.titulo if pauta else "", pauta.area if pauta else area_padrao(tenant),
+                                        estilo, corpo.get("pesquisa") or {}, cfg.voz if cfg else {},
+                                        "", marca.get("nome", ""), pedido=pedido, atuais=corpo.get("textos") or {},
+                                        nicho=nicho)
     foto = corpo.get("foto") or {}
     if pedido:
         corpo["ajustes"] = [*(corpo.get("ajustes") or []), {"texto": pedido, "em": datetime.now(UTC).isoformat()}]

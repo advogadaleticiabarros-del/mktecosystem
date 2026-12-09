@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { BotaoBaixar, Programar } from "./programar";
 import { Miniatura, PreviaAberta } from "./previa";
+import { ProvaSocial } from "./prova-social";
 
 type Campo = { nome: string; rotulo: string; limite: number; dica: string; obrigatorio: boolean };
 type Estilo = { id: string; nome: string; descricao: string; tema: string; familia?: string; formato?: string; paginas?: number; tipo_peca?: string; usa_foto: boolean; campos: Campo[] };
@@ -35,7 +36,11 @@ type Peca = {
     foto?: Foto | null; foco?: string; avisos: Aviso[]; pesquisa?: Pesquisa;
   };
   fotos: Foto[];
+  estilo?: Estilo; // prova social: o modelo não está na lista de estilos e vem junto com a peça
 };
+
+const PROVA_SOCIAL = "Prova social";
+const TRAVADOS = ["depoimento", "autor", "nota", "quando"]; // vêm do Google; o depoimento não se edita
 
 type Assunto = { id: string; titulo: string; area: string; rotulo: string; status: string };
 type Formatos = { pergunta?: string; frase?: string; carrossel?: string };
@@ -111,6 +116,7 @@ export default function CriacaoPage() {
   const [ajustando, setAjustando] = useState(false);
   const [correcao, setCorrecao] = useState("");
   const [aba, setAba] = useState<Aba>("apuracao"); // só vale abaixo de 2xl; em tela larga as duas aparecem
+  const [avaliacaoMarcada, setAvaliacaoMarcada] = useState<string | null>(null); // /criacao?avaliacao=<name>
 
   useEffect(() => {
     chamar<Estilo[]>("/criacao/estilos").then(setEstilos).catch((e) => setErro(e.message));
@@ -118,6 +124,7 @@ export default function CriacaoPage() {
     const params = new URLSearchParams(window.location.search);
     const pautaId = params.get("pauta");
     const pecaId = params.get("peca");
+    setAvaliacaoMarcada(params.get("avaliacao"));
     if (pecaId) {
       chamar<Peca>(`/criacao/${pecaId}`)
         .then((p) => { abrir(p); setAjustando(true); })
@@ -151,6 +158,8 @@ export default function CriacaoPage() {
   }
 
   function abrir(p: Peca) {
+    const modelo = p.estilo;
+    if (modelo) setEstilos((es) => (es.some((e) => e.id === modelo.id) ? es : [...es, modelo]));
     setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado" || p.status === "publicado"); setPublicada(p.status === "publicado"); setAviso(null);
     setAba("peca");
     if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
@@ -169,6 +178,14 @@ export default function CriacaoPage() {
       method: "POST", body: JSON.stringify({ tema, area, estilo: estiloId, pesquisa, pauta_id: assunto?.id, gancho: gancho.slice(0, 300) }),
     }));
     if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
+  }
+
+  async function produzirProvaSocial(avaliacao: string, formato: "feed" | "stories") {
+    const p = await rodar("prova", () => chamar<Peca>("/criacao/prova-social", {
+      method: "POST", body: JSON.stringify({ avaliacao, formato }),
+    }));
+    if (p) { abrir(p); setRecentes((rs) => [p, ...rs]); }
+    return p;
   }
 
   async function redesenhar(extra: { estilo?: string; foto_url?: string; foco?: string } = {}) {
@@ -270,6 +287,8 @@ export default function CriacaoPage() {
         </div>
       ) : null}
 
+      <ProvaSocial marcada={avaliacaoMarcada} ocupado={!!ocupado} onProduzir={produzirProvaSocial} />
+
       <Card className="mb-4 space-y-3 p-4 hover:translate-y-0">
         <form onSubmit={pesquisar} className="flex flex-wrap items-center gap-2">
           <Input value={tema} onChange={(e) => setTema(e.target.value)}
@@ -352,7 +371,7 @@ export default function CriacaoPage() {
             </p>
           )}
           <div className="flex gap-4 overflow-x-auto pb-2">
-            {familias(estilos).map(([familia, lista]) => (
+            {familias(estilos.filter((e) => e.familia !== PROVA_SOCIAL)).map(([familia, lista]) => (
               <div key={familia} className="flex-none">
                 <p className="mb-1 text-[11px] font-medium text-muted-foreground">{familia}</p>
                 <div className="flex gap-2">
@@ -526,13 +545,20 @@ export default function CriacaoPage() {
                   {ocupado === "corrigir" && <span className="text-xs text-muted-foreground">Corrigindo e desenhando de novo…</span>}
                 </div>
               </div>
+              {estilo.familia === PROVA_SOCIAL && (
+                <p className="text-xs text-muted-foreground">
+                  Prova social: o depoimento sai com as palavras da pessoa, como está no Google, e não se edita. A legenda e o
+                  primeiro comentário você ajusta à vontade.</p>
+              )}
               {estilo.campos.map((c) => {
+                const travado = estilo.familia === PROVA_SOCIAL && TRAVADOS.includes(c.nome);
                 const tam = (textos[c.nome] ?? "").replace(/\*/g, "").length;
                 return (
                   <label key={c.nome} className="block text-sm">
                     <span className="flex justify-between"><span>{c.rotulo}</span>
                       <span className={cn("text-xs", tam > c.limite ? "text-destructive" : "text-muted-foreground")}>{tam}/{c.limite}</span></span>
-                    <Input value={textos[c.nome] ?? ""} onChange={(ev) => setTextos({ ...textos, [c.nome]: ev.target.value })} title={c.dica} />
+                    <Input value={textos[c.nome] ?? ""} onChange={(ev) => setTextos({ ...textos, [c.nome]: ev.target.value })} title={c.dica}
+                      readOnly={travado} disabled={travado} />
                   </label>
                 );
               })}

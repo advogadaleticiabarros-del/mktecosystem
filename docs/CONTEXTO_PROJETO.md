@@ -1902,3 +1902,19 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   `lib/aniversarios.ts` (faixas, mensagem pronta neutra para qualquer ramo, link do WhatsApp). Visão geral mostra a
   faixa "Aniversariantes da semana" quando há alguém nos próximos 7 dias.
 - Dados pessoais: só no banco da conta; nunca no repositório. Testes: `tests/test_aniversarios.py`, `lib/aniversarios.test.mts`.
+
+## Prova social das avaliações do Google (09/12/2026)
+
+- Pedido da Jessica: "botão de produzir prova social" para todos os perfis, no feed ou nos Stories, na identidade de
+  cada conta. Nome na arte: primeiro nome + inicial.
+- **Onde fica o botão:**
+  - na Criação, painel "Prova social" (`criacao/prova-social.tsx`);
+  - na tela Google e site, link "Produzir prova social" em cada avaliação de 4 ou 5 estrelas, que abre
+    `/criacao?avaliacao=<name>`.
+- **API:** `GET /criacao/prova-social/avaliacoes` e `POST /criacao/prova-social`. O texto vem do último painel Google
+  guardado, nunca da tela.
+- **Módulo:** `app/criacao/prova_social.py` com o modelo `modelos/prova_social.html`. Cores e fontes saem de
+  `identidade_visual`; `identidade_visual.prova_social` fixa as cores à mão.
+- **Depoimento intocável:** a rota de redesenhar ignora `depoimento/autor/nota/quando`, e reescrever refaz só a legenda.
+- **Advocacia (OAB, Prov. 205/2021):** a peça é feita, mas `conferir` marca "bloqueia" e ela não pode ser aprovada.
+- Testes em `tests/test_prova_social.py`. Relatório: `docs/contexto/relatorios/2026-12-09-prova-social-google.md`.

@@ -1,0 +1,72 @@
+<!doctype html>
+{# Prova social (09/12/2026): avaliação real do Google, nas cores e fontes de cada conta.
+   As marcas [[...]] são trocadas por prova_social.estilo() antes de renderizar (cores e fontes já conferidas).
+   Feed 1080×1350 ou Stories 1080×1920 (área segura: 250 px em cima, 340 px embaixo). Nada abaixo de 22 px. #}
+{% set story = H > 1500 %}
+{% set n = t.depoimento|length %}
+{% if story %}{% set tam = 80 if n <= 90 else (68 if n <= 170 else (60 if n <= 260 else (54 if n <= 360 else 50))) %}
+{% else %}{% set tam = 72 if n <= 90 else (60 if n <= 160 else (54 if n <= 240 else (48 if n <= 300 else 46))) %}{% endif %}
+{% set nota = (t.nota or "5")|int %}
+<html lang="pt-BR"><head><meta charset="utf-8">
+[[LINK_FONTES]]
+<style>
+{{ fontes_css }}
+:root{--fundo:[[FUNDO]];--sup:[[SUPERFICIE]];--texto:[[TEXTO]];--dest:[[DESTAQUE]];
+  --ft:'[[FONTE_TITULO]]',Georgia,serif;--fc:'[[FONTE_CORPO]]',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:{{ W }}px;height:{{ H }}px;overflow:hidden}
+body{background:var(--fundo);color:var(--texto);font-family:var(--fc);position:relative;-webkit-font-smoothing:antialiased}
+.grao{position:absolute;inset:0;background-image:url("{{ grao_claro }}");opacity:.05;mix-blend-mode:multiply;pointer-events:none}
+.folha{position:absolute;left:72px;right:72px;top:{{ 250 if story else 72 }}px;bottom:{{ 340 if story else 72 }}px;
+  background:var(--sup);border-radius:20px;padding:{{ 80 if story else 72 }}px {{ 72 if story else 64 }}px;
+  display:flex;flex-direction:column}
+.fio{position:absolute;left:0;right:0;top:0;height:6px;background:var(--dest);border-radius:20px 20px 0 0}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.estrelas{display:flex;gap:10px}
+.estrelas svg{width:{{ 46 if story else 40 }}px;height:{{ 46 if story else 40 }}px}
+.kicker{font-family:var(--fc);font-weight:600;font-size:24px;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.aspas{font-family:var(--ft);color:var(--dest);font-size:{{ 260 if story else 220 }}px;line-height:.75;height:{{ 150 if story else 120 }}px;margin-bottom:{{ 24 if story else 16 }}px}
+.caixa{flex:1;min-height:0;display:flex;align-items:center;overflow:hidden;padding:24px 0}
+.depo{font-family:var(--ft);font-size:{{ tam }}px;line-height:1.22;letter-spacing:-.005em;font-weight:400;text-wrap:pretty}
+.assina{margin-top:{{ 56 if story else 44 }}px;display:flex;align-items:center;gap:24px}
+.traco{width:64px;height:3px;background:var(--dest);flex:none}
+.autor{font-weight:600;font-size:{{ 34 if story else 30 }}px}
+.quando{font-size:24px;opacity:.8;margin-top:4px}
+.marca{position:absolute;left:72px;right:72px;bottom:{{ 340 if story else 35 }}px;height:{{ 130 if story else 80 }}px;
+  display:flex;align-items:center;justify-content:center;gap:20px}
+.marca img{max-height:{{ 96 if story else 56 }}px;max-width:360px;object-fit:contain}
+.marca .nome{font-family:var(--ft);font-size:{{ 34 if story else 28 }}px;letter-spacing:.02em}
+.marca .reg{font-size:22px;opacity:.8}
+</style></head>
+<body>
+<div class="grao"></div>
+<div class="folha" style="bottom:{{ 490 if story else 150 }}px">
+  <div class="fio"></div>
+  <div class="topo">
+    <div class="estrelas" aria-label="Nota {{ nota }} de 5">
+      {% for i in range(5) %}<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.4l6.6-.8z"
+        fill="{{ 'var(--dest)' if i < nota else 'none' }}" stroke="var(--dest)" stroke-width="1.4" stroke-linejoin="round"/></svg>{% endfor %}
+    </div>
+    <span class="kicker">Avaliação no Google</span>
+  </div>
+  <div class="caixa" id="caixa"><div><div class="aspas">&ldquo;</div><p class="depo" id="depo">{{ t.depoimento }}</p></div></div>
+  <div class="assina">
+    <span class="traco"></span>
+    <div><div class="autor">{{ t.autor }}</div>{% if t.quando %}<div class="quando">{{ t.quando }}</div>{% endif %}</div>
+  </div>
+</div>
+<div class="marca">
+  {% if marca.logo %}<img src="{{ marca.logo }}" alt="">{% endif %}
+  {% if not marca.logo or story %}<div><div class="nome">{{ marca.nome }}</div>{% if marca.registro %}<div class="reg">{{ marca.registro }}</div>{% endif %}</div>{% endif %}
+</div>
+<script>
+/* Se o depoimento não couber na caixa, diminui a letra (nunca abaixo de 34 px) antes de fotografar. */
+Promise.all([document.fonts.ready].concat(Array.from(document.images).map(function(i){
+  return i.complete ? 0 : new Promise(function(ok){ i.onload = i.onerror = ok; });
+}))).then(function(){
+  var p = document.getElementById('depo'), caixa = document.getElementById('caixa'), tam = parseFloat(getComputedStyle(p).fontSize);
+  while (caixa.scrollHeight > caixa.clientHeight && tam > 34) { tam -= 2; p.style.fontSize = tam + 'px'; }
+  document.body.setAttribute('data-ok', '');
+});
+</script>
+</body></html>

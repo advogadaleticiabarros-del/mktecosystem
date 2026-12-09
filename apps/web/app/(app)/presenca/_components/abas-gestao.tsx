@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarClock, ExternalLink, ImagePlus, Loader2, Plus, Send, Star, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, ExternalLink, ImagePlus, Loader2, Plus, Quote, Send, Star, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { uploadMidia } from "@/lib/midia";
 import { Button } from "@/components/ui/button";
@@ -87,6 +88,12 @@ function CartaoAvaliacao({ a, aoResponder }: { a: Avaliacao; aoResponder: () => 
         </span>
       </div>
       {a.comentario && <p className="m-0 max-w-[75ch] text-sm leading-5">{a.comentario}</p>}
+      {a.nota >= 4 && a.comentario.trim() && (
+        <Link href={`/criacao?avaliacao=${encodeURIComponent(a.name)}`}
+          className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+          <Quote className="size-3.5" /> Produzir prova social
+        </Link>
+      )}
       {a.resposta ? (
         <div className="grid gap-1 rounded-md bg-surface-sunken px-4 py-3 text-sm leading-5">
           <span className="text-xs text-ink-muted">Resposta publicada</span>

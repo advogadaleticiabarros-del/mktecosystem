@@ -65,7 +65,7 @@ Devolva JSON com exatamente estas chaves:
 "primeiro_comentario": str (até 300 caracteres; linha 1 "{rotulo_fonte}" + {o_que_citar}, só com certeza;
   linha 2 "💬 " + pergunta de conversa; sem hashtag nem link),
 "alt": str (texto alternativo da imagem, até 200 caracteres),
-"busca_foto": str (2 a 4 palavras em INGLÊS para o banco de fotos: {foto_dica})
+"busca_foto": str (3 a 5 palavras em INGLÊS, concretas, seguindo as regras de FOTO; ligadas ao tema "{tema}": {foto_dica})
 {licoes}"""
 
 
@@ -106,6 +106,11 @@ class Estudio:
         self._desenhista = desenhista
         self._pasta = Path(pasta)
         self._base_url = base_url.rstrip("/")
+
+    @property
+    def ia(self):
+        """A IA da conta, para quem escreve fora do roteiro de pesquisa (ex.: legenda da prova social)."""
+        return self._ia
 
     async def pesquisar(self, tema: str, area: str, nicho=None) -> dict:
         return await Pesquisadora(self._ia, self._buscador, self._noticias, nicho).pesquisar(tema, area)
@@ -234,7 +239,9 @@ def conferir(estilo_id, textos: dict, nicho=None) -> list[dict]:
     hashtags = [p for p in (textos.get("legenda") or "").split() if p.startswith("#")]
     if len(hashtags) > 5:
         avisos.append({"nivel": "bloqueia", "motivo": f"A legenda tem {len(hashtags)} hashtags; o máximo é 5."})
-    return avisos
+    from app.criacao import prova_social  # depoimento de cliente: bloqueado na advocacia (OAB)
+
+    return avisos + prova_social.avisos(estilo_id, textos, nicho or JURIDICO)
 
 
 # ---- Gancho escolhido pela usuária (07-08/12/2026): entra com as mesmas palavras na chamada da arte ----
