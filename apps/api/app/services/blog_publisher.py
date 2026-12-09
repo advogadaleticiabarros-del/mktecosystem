@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.integrations.publish.sftp_client import SFTPClient
+from app.integrations.publish.wordpress_client import publicar_no_wordpress
 from app.models.content_piece import ContentPiece
 from app.models.pauta import Pauta
 from app.models.scheduled_post import ScheduledPost
@@ -76,6 +77,15 @@ async def publicar_agendamentos_prontos(db: AsyncSession) -> int:
             await db.execute(select(TenantConfig).where(TenantConfig.tenant_id == agendamento.tenant_id))
         ).scalar_one_or_none()
         identidade_visual = tenant_config.identidade_visual if tenant_config else {}
+        destino = _destino(tenant_config)
+        if destino is None:
+            # Cada cliente publica só no próprio blog: sem destino configurado, nada sai (nunca cai no SFTP de outro).
+            logger.warning("Agendamento %s sem blog configurado para o cliente; não publicado", agendamento.id)
+            continue
+        if destino.get("tipo") == "wordpress":
+            if await _publicar_wordpress(db, agendamento, piece, destino):
+                publicados += 1
+            continue
 
         sftp = SFTPClient(
             host=settings.BLOG_SFTP_HOST,
@@ -120,6 +130,43 @@ async def publicar_agendamentos_prontos(db: AsyncSession) -> int:
             await avisar_bing(chave_bing, [url_publicada, BLOG_BASE_URL])
 
     return publicados
+
+
+def _destino(tenant_config: TenantConfig | None) -> dict | None:
+    """Para onde vai o blog deste cliente. `canais.blog_publicacao = {"tipo": "wordpress", "site": "https://..."}`;
+    `canais.blog = true` é o blog estático por SFTP do servidor (o da Letícia, configurado no .env)."""
+    canais = (tenant_config.canais if tenant_config else None) or {}
+    if isinstance(canais.get("blog_publicacao"), dict):
+        return canais["blog_publicacao"]
+    if canais.get("blog") is True:
+        return {"tipo": "sftp"}
+    return None
+
+
+async def _publicar_wordpress(db: AsyncSession, agendamento: ScheduledPost, piece: ContentPiece, destino: dict) -> bool:
+    """O artigo vem pronto do projeto do cliente em `corpo.wordpress` (item do manifest + capa_url)."""
+    site = destino["site"].rstrip("/")
+    try:
+        credencial = await obter_chave(db, agendamento.tenant_id, "wordpress")
+        artigo = piece.corpo.get("wordpress")
+        if not credencial or not artigo:
+            raise ValueError("sem senha do WordPress ou sem o artigo pronto (corpo.wordpress)")
+        url_publicada = await publicar_no_wordpress(site, credencial, artigo)
+    except Exception:
+        logger.exception("Falha ao publicar no WordPress o agendamento %s", agendamento.id)
+        agendamento.tentativas += 1
+        if agendamento.tentativas >= LIMITE_TENTATIVAS:
+            agendamento.status = "erro"
+        await db.commit()
+        return False
+    agendamento.status = "publicado"
+    agendamento.platform_post_id = url_publicada
+    piece.status = "publicado"
+    await db.commit()
+    chave_bing = await obter_chave(db, agendamento.tenant_id, "bing")
+    if chave_bing:
+        await avisar_bing(chave_bing, [url_publicada, f"{site}/blog/"], site=site)
+    return True
 
 
 async def _publicar_artigo(

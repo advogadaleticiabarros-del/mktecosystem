@@ -144,6 +144,17 @@ validar_removebg = _validador_http(
     "O remove.bg recusou essa chave. Ela fica em remove.bg/dashboard#api-key.")
 
 
+async def validar_wordpress(chave: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    """Só confere o formato: o site de cada cliente fica em canais.blog_publicacao, e a primeira publicação testa
+    a senha de verdade (erro vira tentativa no calendário)."""
+    from app.integrations.publish.wordpress_client import separar_credencial
+
+    try:
+        separar_credencial(chave)
+    except ValueError as e:
+        raise ChaveRecusada(str(e)) from None
+
+
 PROVEDORES = {
     "openai": {
         "nome": "OpenAI",
@@ -206,6 +217,13 @@ PROVEDORES = {
         "uso": "Recorta o fundo do retrato da Dra. para as capas em quadro 3D.",
         "variavel": "REMOVEBG_API_KEY",
         "validar": validar_removebg,
+    },
+    "wordpress": {
+        "nome": "WordPress (blog)",
+        "uso": "Publicação dos artigos aprovados no blog WordPress do cliente. Cole o usuário e a senha de aplicativo.",
+        "variavel": "WORDPRESS_CREDENCIAL",
+        "campos": ["Usuário", "Senha de aplicativo"],
+        "validar": validar_wordpress,
     },
 }
 

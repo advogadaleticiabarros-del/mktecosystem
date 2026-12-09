@@ -158,6 +158,7 @@ com edições anteriores.
   via Graph API (só `formato="carrossel"` — legenda/stories ainda não têm publicador
   próprio, ver Pendências). Conexão via OAuth **ou** token manual de System User
   (OAuth quebrado por exigir Business Verification do Meta sem atalho de dev-mode).
+- **Blog por cliente (09/12/2026, pedido da Jessica: cada cliente é um ecossistema separado):** o publicador só publica no blog do próprio cliente. `canais.blog_publicacao = {"tipo": "wordpress", "site": "https://..."}` publica no WordPress pela rota `POST /wp-json/psb/v1/artigos` do plugin do cliente (ProSystem: plugin "ProSystem Blog" 1.4.0, mesmo visual do blog no ar), com a chave `wordpress` do cliente ("usuário senha-de-aplicativo") e o artigo pronto em `corpo.wordpress` (item do manifest do `blog/_gerador/wp_pacote.py` da ProSystem + `capa_url`). `canais.blog = true` continua sendo o SFTP do `.env` (só a Letícia). Cliente sem nenhum dos dois não publica. O Bing é avisado com o site do cliente. Pendente: `validar_bing` e o `llms.txt` ainda usam o site da Letícia.
 - **Publicador de Blog** (novo, 22/07): hourly job publica artigos aprovados e
   agendados no blog real via SFTP — gera HTML fiel ao design do site, capa simples
   dourado/preto (Playwright), atualiza `index.html` (2 grades) e `sitemap.xml` de
