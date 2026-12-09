@@ -9,6 +9,7 @@ from app.routers import (
     admin,
     analise,
     auth,
+    aniversariantes,
     avaliacoes,
     chaves,
     calendario,
@@ -70,6 +71,7 @@ app.include_router(calendario.router)
 app.include_router(dashboard.router)
 app.include_router(integracoes.router)
 app.include_router(media.router)
+app.include_router(aniversariantes.router)
 app.include_router(avaliacoes.router)
 app.include_router(analise.router)
 app.include_router(chaves.router)

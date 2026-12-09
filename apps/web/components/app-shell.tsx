@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Briefcase,
+  Cake,
   CalendarDays,
   Clapperboard,
   ClipboardList,
@@ -57,6 +58,12 @@ const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
       { href: "/linkedin", label: "LinkedIn", icon: Briefcase },
       { href: "/tiktok", label: "TikTok", icon: Clapperboard },
       { href: "/emails", label: "E-mails", icon: Mail },
+    ],
+  },
+  {
+    titulo: "Relacionamento",
+    itens: [
+      { href: "/aniversariantes", label: "Aniversariantes", icon: Cake },
     ],
   },
   {

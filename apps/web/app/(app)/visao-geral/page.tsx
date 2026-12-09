@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { quando, type Aniversariante } from "@/lib/aniversarios";
 import { Abertura, Agenda, Pendencias } from "./_components/agenda";
 import { Canais } from "./_components/canais";
 import { Contador, Revelar } from "./_components/movimento";
@@ -93,6 +94,7 @@ export default function VisaoGeralPage() {
   const [dicas, setDicas] = useState<Dica[] | null>(null);
   const [analisando, setAnalisando] = useState(false);
   const [agora] = useState(() => new Date());
+  const [aniversarios, setAniversarios] = useState<Aniversariante[]>([]);
 
   useEffect(() => {
     apiFetch("/dashboard/resumo")
@@ -103,6 +105,9 @@ export default function VisaoGeralPage() {
       })
       .catch(() => setFalhou(true));
     apiFetch("/integracoes").then(async (r) => r.ok && setConexoes(await r.json())).catch(() => {});
+    apiFetch("/aniversariantes")
+      .then(async (r) => r.ok && setAniversarios(((await r.json()) as Aniversariante[]).filter((p) => p.dias <= 7)))
+      .catch(() => {});
     apiFetch("/tiktok")
       .then(async (r) => {
         if (!r.ok) return;
@@ -182,6 +187,23 @@ export default function VisaoGeralPage() {
         <Abertura agenda={resumo.proximos_agendamentos} agora={agora} />
 
         <FaixaNumeros numeros={numeros} />
+
+        {aniversarios.length > 0 && (
+          <Link
+            href="/aniversariantes"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-surface-raised px-5 py-3 text-sm transition-colors hover:bg-surface-sunken"
+          >
+            <span className="font-medium text-ink">Aniversariantes da semana</span>
+            <span className="min-w-0 flex-1 text-ink-muted">
+              {aniversarios
+                .slice(0, 4)
+                .map((p) => `${p.categoria === "empresa" ? p.nome : p.nome.split(" ")[0]} (${quando(p.dias).toLowerCase()})`)
+                .join(" · ")}
+              {aniversarios.length > 4 && ` e mais ${aniversarios.length - 4}`}
+            </span>
+            <ArrowRight className="size-4 text-ink-muted" strokeWidth={1.5} />
+          </Link>
+        )}
 
         {/* O dia: agenda à esquerda; à direita o que depende de alguém e a análise */}
         <div className={LINHA}>

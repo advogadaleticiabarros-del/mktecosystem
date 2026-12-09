@@ -1892,3 +1892,12 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 - Serve para fato do dia, decisão judicial ou lei nova. Detalhes em `docs/ESTILO_NOTICIA.md`.
 - Os carrosséis de notícia têm 5 páginas: o teste de formatos aceita 5 só para essa família.
 
+
+## Aniversariantes (09/12/2026)
+- Menu **Relacionamento → Aniversariantes** (`/aniversariantes`): equipe, empresa (data de fundação), clientes,
+  parceiros e outros, por conta. Tabela `aniversariantes` (migração `e1a3c5b7d9f2`), rotas `/aniversariantes`
+  (listar, criar, editar, apagar, `POST /importar` com lista colada `Nome | categoria | dd/mm[/aaaa] | contato | obs`).
+- Lógica de datas em `services/aniversarios.py` (29/02 vira 28/02 em ano comum; "hoje" no fuso de Brasília); tela usa
+  `lib/aniversarios.ts` (faixas, mensagem pronta neutra para qualquer ramo, link do WhatsApp). Visão geral mostra a
+  faixa "Aniversariantes da semana" quando há alguém nos próximos 7 dias.
+- Dados pessoais: só no banco da conta; nunca no repositório. Testes: `tests/test_aniversarios.py`, `lib/aniversarios.test.mts`.

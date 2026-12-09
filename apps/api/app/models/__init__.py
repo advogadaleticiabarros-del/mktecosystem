@@ -14,3 +14,4 @@ from app.models.tenant import Tenant, TenantConfig  # noqa: F401
 from app.models.user import User  # noqa: F401
 from app.models.uso import Atividade, HorasLancadas  # noqa: F401
 from app.models.estilo_conta import EstiloConta  # noqa: F401
+from app.models.aniversariante import Aniversariante  # noqa: F401
