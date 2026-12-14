@@ -1918,3 +1918,14 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 - **Depoimento intocável:** a rota de redesenhar ignora `depoimento/autor/nota/quando`, e reescrever refaz só a legenda.
 - **Advocacia (OAB, Prov. 205/2021):** a peça é feita, mas `conferir` marca "bloqueia" e ela não pode ser aprovada.
 - Testes em `tests/test_prova_social.py`. Relatório: `docs/contexto/relatorios/2026-12-09-prova-social-google.md`.
+
+## Inspirações (14/12/2026)
+
+- Menu **Produção → Inspirações** (`/inspiracoes`): catálogo de estilos de vídeo de cada conta, com prévia, ficha e o
+  botão "Copiar pedido" (nome + descrição completa + referência; o assunto fica por último para completar).
+- **Quem cadastra é o Claude do projeto do cliente**, pelo MCP: `orbit_listar_inspiracoes`, `orbit_salvar_inspiracao`
+  (ficha + MP4 de até 900 KB) e `orbit_apagar_inspiracao`. A Jessica manda inspirações todo dia. Nada de catálogo de
+  cliente no repositório.
+- Tabela `inspiracoes` (migração `f3b5d7e9a1c4`), rotas `/inspiracoes`. A prévia fica **no banco**, não em `/media`:
+  `/media` abre sem login e os vídeos são de outros perfis. O limite de 900 KB vem do 1 MB padrão do nginx.
+- Texto do pedido e filtros em `apps/web/lib/inspiracoes.ts` (teste `inspiracoes.test.mts`); API em `tests/test_inspiracoes.py`.

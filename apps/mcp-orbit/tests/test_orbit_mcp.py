@@ -49,6 +49,10 @@ class Api:
                 "estilo": corpo["estilo"], "textos": corpo["textos"], "imagem": "https://api/media/a.jpg",
                 **({"imagens": paginas} if paginas else {}),
                 "avisos": [{"nivel": "atencao", "motivo": "Termo: longo"}]}})
+        if req.url.path.startswith("/inspiracoes/"):
+            if req.method == "DELETE" or req.url.path.endswith("/previa"):
+                return httpx.Response(204)
+            return httpx.Response(200, json={"tem_previa": False, **corpo})
         if req.url.path == "/criacao":
             return httpx.Response(200, json=[{"id": "p1", "status": "rascunho", "corpo": {
                 "estilo": "verbete", "imagem": "https://api/media/a.jpg", "texto_overlay": "Justa causa",
@@ -141,7 +145,8 @@ async def test_ferramentas_registradas():
     nomes = {t.name for t in await servidor.orbit.list_tools()}
     assert nomes == {"orbit_guia", "orbit_pesquisar", "orbit_buscar_fotos", "orbit_criar_peca", "orbit_ajustar_peca",
                      "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca", "orbit_ver_marca",
-                     "orbit_salvar_marca", "orbit_enviar_imagem", "orbit_salvar_modelo", "orbit_apagar_modelo"}
+                     "orbit_salvar_marca", "orbit_enviar_imagem", "orbit_salvar_modelo", "orbit_apagar_modelo",
+                     "orbit_listar_inspiracoes", "orbit_salvar_inspiracao", "orbit_apagar_inspiracao"}
 
 
 def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
@@ -165,3 +170,17 @@ async def test_salvar_marca_manda_so_as_secoes_enviadas_e_sobe_imagem(monkeypatc
     await servidor.orbit_enviar_imagem(str(logo))
     assert any(p[:2] == ("POST", "/media/upload") for p in api.pedidos)
     assert "não encontrado" in await servidor.orbit_enviar_imagem(str(tmp_path / "nada.png"))
+
+
+@pytest.mark.anyio
+async def test_inspiracao_grava_ficha_e_previa_e_apaga(monkeypatch, tmp_path):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    ficha = {"codigo": "abc", "nome": "Frase Digitada", "resumo": "Texto escrito.", "tracos": ["Cursor"]}
+    assert "não encontrado" in await servidor.orbit_salvar_inspiracao(**ficha, previa_arquivo=str(tmp_path / "x.mp4"))
+    assert not [p for p in api.pedidos if p[0] == "PUT"]  # arquivo errado não deixa ficha pela metade
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"0000ftyp")
+    assert "com prévia" in await servidor.orbit_salvar_inspiracao(**ficha, previa_arquivo=str(video))
+    assert [p[1] for p in api.pedidos if p[0] == "PUT"] == ["/inspiracoes/abc", "/inspiracoes/abc/previa"]
+    assert "apagada" in await servidor.orbit_apagar_inspiracao("abc")

@@ -3,7 +3,7 @@
 Interface: `OrbitCliente(base_url, email, senha, token)` com um método por ação da Criação
 (`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`) e da marca
 (`marca`, `salvar_marca`, `enviar_imagem`) e dos modelos de arte da conta (`salvar_modelo`, `apagar_modelo`,
-`previa`).
+`previa`) e das inspirações (`inspiracoes`, `salvar_inspiracao`, `apagar_inspiracao`).
 
 Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
 `ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/<cliente>.env).
@@ -85,7 +85,7 @@ class OrbitCliente:
             except ValueError:
                 detalhe = r.text[:200]
             raise ErroOrbit(f"O Orbit respondeu {r.status_code}: {detalhe}")
-        return r.json()
+        return r.json() if r.content else None  # 204: apagar e enviar prévia não devolvem corpo
 
     async def guia(self) -> dict:
         return await self._pedir("GET", "/criacao/guia")
@@ -131,6 +131,23 @@ class OrbitCliente:
 
     async def previa(self, estilo_id: str) -> dict:
         return await self._pedir("GET", f"/criacao/estilos/{estilo_id}/previa")
+
+    async def inspiracoes(self) -> list[dict]:
+        return await self._pedir("GET", "/inspiracoes")
+
+    async def salvar_inspiracao(self, codigo: str, ficha: dict, previa: str | None = None) -> dict:
+        arquivo = Path(previa).expanduser() if previa else None
+        if arquivo and not arquivo.is_file():
+            raise ErroOrbit(f"Arquivo não encontrado: {arquivo}")
+        item = await self._pedir("PUT", f"/inspiracoes/{codigo}", json=ficha)
+        if arquivo:
+            await self._pedir("PUT", f"/inspiracoes/{codigo}/previa",
+                              files={"arquivo": (arquivo.name, arquivo.read_bytes(), "video/mp4")})
+            item["tem_previa"] = True
+        return item
+
+    async def apagar_inspiracao(self, codigo: str) -> None:
+        await self._pedir("DELETE", f"/inspiracoes/{codigo}")
 
     async def baixar(self, url: str) -> bytes:
         async with httpx.AsyncClient(transport=self._transport, timeout=60, follow_redirects=True) as http:

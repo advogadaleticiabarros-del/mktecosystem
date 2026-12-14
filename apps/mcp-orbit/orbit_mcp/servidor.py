@@ -24,6 +24,10 @@ orbit_enviar_imagem sobe logotipo ou retrato e devolve o endereço para pôr na 
 Modelos de arte: cada conta tem os seus (orbit_guia lista em "estilos"); orbit_salvar_modelo cria um a partir do
 design system do projeto do cliente e devolve a prévia; nunca copie modelo de outra conta.
 
+Inspirações: catálogo de estilos de vídeo da conta (tela Inspirações, com prévia e botão de copiar o pedido). Quando a
+usuária mandar o link de um vídeo de referência: assista, dê um nome próprio ao estilo, confira em
+orbit_listar_inspiracoes se não repete e grave com orbit_salvar_inspiracao.
+
 Fluxo de uma peça para o Instagram:
 1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
 2. Pesquise o tema (sua busca na web ou orbit_pesquisar). Base legal só com certeza e fonte.
@@ -324,6 +328,45 @@ async def orbit_apagar_modelo(estilo_id: str) -> str:
     try:
         await cliente().apagar_modelo(estilo_id)
         return f"Modelo {estilo_id} apagado desta conta."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_listar_inspiracoes() -> str:
+    """Catálogo de estilos de vídeo desta conta: código, nome, o que define cada um, adaptação à marca e cuidados."""
+    try:
+        return json.dumps(await cliente().inspiracoes(), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_salvar_inspiracao(codigo: str, nome: str, resumo: str, tracos: list[str], adaptacao: str = "",
+                                  cuidado: str = "", link: str = "", autor: str = "", filma: bool = False,
+                                  fundo: str = "misto", previa_arquivo: str | None = None) -> str:
+    """Cria ou atualiza (mesmo `codigo`) um estilo de vídeo nas Inspirações desta conta. Manda a ficha inteira.
+    - codigo: o código do reel no link (letras, números, - e _), ou um apelido curto.
+    - nome: nome próprio do estilo; resumo: uma frase; tracos: 3 a 5 coisas que definem o estilo.
+    - adaptacao: como fica na marca deste cliente; cuidado: o que não copiar do original.
+    - filma: precisa filmar alguém; fundo: claro | escuro | misto; autor: "@perfil".
+    - previa_arquivo: MP4 neste computador, até 900 KB (12 s, sem som, ~360 px de largura). Sem ele, a prévia
+      que já existe continua."""
+    try:
+        item = await cliente().salvar_inspiracao(codigo, {
+            "nome": nome, "resumo": resumo, "tracos": tracos, "adaptacao": adaptacao, "cuidado": cuidado, "link": link,
+            "autor": autor, "filma": filma, "fundo": fundo}, previa_arquivo)
+        return f"Inspiração {item['nome']} gravada ({'com' if item['tem_previa'] else 'sem'} prévia)."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_apagar_inspiracao(codigo: str) -> str:
+    """Apaga um estilo das Inspirações desta conta, com a prévia. Só quando a usuária pedir."""
+    try:
+        await cliente().apagar_inspiracao(codigo)
+        return f"Inspiração {codigo} apagada desta conta."
     except Exception as e:
         return _erro(e)
 

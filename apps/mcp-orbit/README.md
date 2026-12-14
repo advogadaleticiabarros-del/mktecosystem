@@ -16,6 +16,7 @@ paga: o texto vem do Claude.
 | `orbit_listar_pecas` / `orbit_ver_peca` | Peças da Criação |
 | `orbit_aprovar_peca` | Aprova e agenda a publicação (só com pedido explícito) |
 | `orbit_ver_marca` / `orbit_salvar_marca` | Marca do cliente do login: voz, cores, fontes, logotipo, regras, áreas, canais |
+| `orbit_listar_inspiracoes` / `orbit_salvar_inspiracao` / `orbit_apagar_inspiracao` | Estilos de vídeo da conta, com prévia (tela Inspirações) |
 | `orbit_enviar_imagem` | Sobe logotipo ou retrato e devolve o endereço para a marca |
 
 **Um cliente por projeto (regra de 02/12/2026: nunca misturar clientes).** O conector entra com o login de um

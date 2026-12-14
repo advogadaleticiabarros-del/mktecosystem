@@ -13,6 +13,7 @@ import {
   Gauge,
   Globe,
   LayoutGrid,
+  Lightbulb,
   Link2,
   LogOut,
   Mail,
@@ -45,6 +46,7 @@ const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
     titulo: "Produção",
     itens: [
       { href: "/planejamento", label: "Planejamento", icon: ClipboardList },
+      { href: "/inspiracoes", label: "Inspirações", icon: Lightbulb },
       { href: "/criacao", label: "Criação", icon: PenLine },
       { href: "/programacao", label: "Programação Editorial", icon: CalendarDays, matchPrefix: "/programacao" },
       { href: "/caderno", label: "Caderno da marca", icon: BookOpen },
