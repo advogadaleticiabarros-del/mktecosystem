@@ -1921,6 +1921,7 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 
 ## Inspirações (14/12/2026)
 
+- **No ar desde 14/12/2026**, junto com a prova social e as regras de foto por ramo.
 - Menu **Produção → Inspirações** (`/inspiracoes`): catálogo de estilos de vídeo de cada conta, com prévia, ficha e o
   botão "Copiar pedido" (nome + descrição completa + referência; o assunto fica por último para completar).
 - **Quem cadastra é o Claude do projeto do cliente**, pelo MCP: `orbit_listar_inspiracoes`, `orbit_salvar_inspiracao`

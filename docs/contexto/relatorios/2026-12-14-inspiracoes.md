@@ -13,7 +13,10 @@ com login; quem cadastra é o Claude, a partir dos links que ela manda **todo di
 ## Verificado
 - API: 546 testes passando, com isolamento entre clientes e prévia recusada sem login. MCP: 12 testes. `npm run build` ok.
 - Tela aberta no navegador (computador e celular) com os 12 estilos da ProSystem e API simulada: prévias, filtro e cópia.
-- **Não verificado:** produção.
+- **Publicado em 14/12/2026** (`ee59e26`, com a prova social e as regras de foto, ok da Jessica): migração rodou, 12 estilos
+  na conta da ProSystem, 0 nas outras; tela aberta logada em produção com as 12 prévias tocando e a cópia funcionando.
+  Backup: `/root/orbit-backups/antes-inspiracoes-20261214-2339*`.
+- **Não verificado:** uso real da prova social e das regras de foto em produção (a tela Criação só foi aberta).
 
 ## Decisões e porquês
 - Prévia no banco, e não em `/media`, que abre sem login (vídeos de outros perfis).
@@ -21,10 +24,7 @@ com login; quem cadastra é o Claude, a partir dos links que ela manda **todo di
 - Ficaram de fora: cadastro pela tela e o bloco de dicas de dinamismo da página original.
 
 ## Pendente
-- Deploy na VPS: ela está em `50fb3e0`; o `git pull` leva junto a prova social (`7eabd9a`) e as regras de foto
-  (`63225f5`), que esperam o ok da Jessica.
-- Depois do deploy: carregar os 12 estilos na conta da ProSystem (`Documents\referencias-reels\pagina\carregar_orbit.py`,
-  só no computador da Jessica) e reabrir o Claude para o conector mostrar as ferramentas novas.
+- Jessica: fechar e abrir o Claude, para o conector mostrar as ferramentas novas.
 
 ## Próxima sessão
-Com o ok: backup do banco, deploy da API e do web, carga e conferência logada. Skills: `contexto-orbit`, `relatorio-final`.
+Gravar a próxima inspiração pela ferramenta `orbit_salvar_inspiracao`; criar uma prova social e uma peça com foto. Skills: `contexto-orbit`, `relatorio-final`.
