@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AudioLines,
   BookOpen,
   Briefcase,
   Cake,
@@ -47,6 +48,7 @@ const GRUPOS: { titulo?: string; itens: ItemMenu[] }[] = [
     itens: [
       { href: "/planejamento", label: "Planejamento", icon: ClipboardList },
       { href: "/inspiracoes", label: "Inspirações", icon: Lightbulb },
+      { href: "/sons", label: "Vozes e efeitos", icon: AudioLines },
       { href: "/criacao", label: "Criação", icon: PenLine },
       { href: "/programacao", label: "Programação Editorial", icon: CalendarDays, matchPrefix: "/programacao" },
       { href: "/caderno", label: "Caderno da marca", icon: BookOpen },

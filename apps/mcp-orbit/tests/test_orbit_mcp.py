@@ -49,10 +49,10 @@ class Api:
                 "estilo": corpo["estilo"], "textos": corpo["textos"], "imagem": "https://api/media/a.jpg",
                 **({"imagens": paginas} if paginas else {}),
                 "avisos": [{"nivel": "atencao", "motivo": "Termo: longo"}]}})
-        if req.url.path.startswith("/inspiracoes/"):
-            if req.method == "DELETE" or req.url.path.endswith("/previa"):
+        if req.url.path.startswith(("/inspiracoes/", "/sons/")):
+            if req.method == "DELETE" or req.url.path.endswith(("/previa", "/audio")):
                 return httpx.Response(204)
-            return httpx.Response(200, json={"tem_previa": False, **corpo})
+            return httpx.Response(200, json={"tem_previa": False, "tem_audio": False, **corpo})
         if req.url.path == "/criacao":
             return httpx.Response(200, json=[{"id": "p1", "status": "rascunho", "corpo": {
                 "estilo": "verbete", "imagem": "https://api/media/a.jpg", "texto_overlay": "Justa causa",
@@ -146,7 +146,8 @@ async def test_ferramentas_registradas():
     assert nomes == {"orbit_guia", "orbit_pesquisar", "orbit_buscar_fotos", "orbit_criar_peca", "orbit_ajustar_peca",
                      "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca", "orbit_ver_marca",
                      "orbit_salvar_marca", "orbit_enviar_imagem", "orbit_salvar_modelo", "orbit_apagar_modelo",
-                     "orbit_listar_inspiracoes", "orbit_salvar_inspiracao", "orbit_apagar_inspiracao"}
+                     "orbit_listar_inspiracoes", "orbit_salvar_inspiracao", "orbit_apagar_inspiracao",
+                     "orbit_listar_sons", "orbit_salvar_som", "orbit_apagar_som"}
 
 
 def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
@@ -184,3 +185,14 @@ async def test_inspiracao_grava_ficha_e_previa_e_apaga(monkeypatch, tmp_path):
     assert "com prévia" in await servidor.orbit_salvar_inspiracao(**ficha, previa_arquivo=str(video))
     assert [p[1] for p in api.pedidos if p[0] == "PUT"] == ["/inspiracoes/abc", "/inspiracoes/abc/previa"]
     assert "apagada" in await servidor.orbit_apagar_inspiracao("abc")
+
+
+@pytest.mark.anyio
+async def test_som_grava_ficha_e_audio_e_apaga(monkeypatch, tmp_path):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    audio = tmp_path / "whoosh.ogg"
+    audio.write_bytes(b"OggS")
+    assert "com áudio" in await servidor.orbit_salvar_som("whoosh.ogg", "efeito", "Whoosh", audio_arquivo=str(audio))
+    assert [p[1] for p in api.pedidos if p[0] == "PUT"] == ["/sons/whoosh.ogg", "/sons/whoosh.ogg/audio"]
+    assert "apagado" in await servidor.orbit_apagar_som("whoosh.ogg")

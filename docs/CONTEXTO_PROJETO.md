@@ -1930,3 +1930,12 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 - Tabela `inspiracoes` (migração `f3b5d7e9a1c4`), rotas `/inspiracoes`. A prévia fica **no banco**, não em `/media`:
   `/media` abre sem login e os vídeos são de outros perfis. O limite de 900 KB vem do 1 MB padrão do nginx.
 - Texto do pedido e filtros em `apps/web/lib/inspiracoes.ts` (teste `inspiracoes.test.mts`); API em `tests/test_inspiracoes.py`.
+
+## Vozes e efeitos (15/12/2026)
+
+- Menu **Produção → Vozes e efeitos** (`/sons`): biblioteca de áudio de cada conta. Cada voz e cada efeito tem botão
+  de ouvir, quando usar, crédito, licença e fonte, e um botão para copiar o pedido.
+- Mesmo molde das Inspirações. Tabela `sons` (migração `a5c7e9b1d3f6`); o áudio (MP3, OGG ou WAV, até 900 KB) fica no
+  banco e só toca com login. O Claude do projeto do cliente cadastra pelo MCP (`orbit_listar_sons`, `orbit_salvar_som`,
+  `orbit_apagar_som`), sempre com licença livre. O conteúdo de cada cliente fica no projeto dele, nunca aqui.
+- Testes: `tests/test_sons.py` e `lib/sons.test.mts`.

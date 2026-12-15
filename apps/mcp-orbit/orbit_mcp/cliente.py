@@ -3,7 +3,7 @@
 Interface: `OrbitCliente(base_url, email, senha, token)` com um método por ação da Criação
 (`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`) e da marca
 (`marca`, `salvar_marca`, `enviar_imagem`) e dos modelos de arte da conta (`salvar_modelo`, `apagar_modelo`,
-`previa`) e das inspirações (`inspiracoes`, `salvar_inspiracao`, `apagar_inspiracao`).
+`previa`) e das inspirações (`inspiracoes`, `salvar_inspiracao`, `apagar_inspiracao`) e da biblioteca de vozes e efeitos (`sons`, `salvar_som`, `apagar_som`).
 
 Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
 `ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/<cliente>.env).
@@ -148,6 +148,22 @@ class OrbitCliente:
 
     async def apagar_inspiracao(self, codigo: str) -> None:
         await self._pedir("DELETE", f"/inspiracoes/{codigo}")
+
+    async def sons(self) -> list[dict]:
+        return await self._pedir("GET", "/sons")
+
+    async def salvar_som(self, codigo: str, ficha: dict, audio: str | None = None) -> dict:
+        arquivo = Path(audio).expanduser() if audio else None
+        if arquivo and not arquivo.is_file():
+            raise ErroOrbit(f"Arquivo não encontrado: {arquivo}")
+        item = await self._pedir("PUT", f"/sons/{codigo}", json=ficha)
+        if arquivo:
+            await self._pedir("PUT", f"/sons/{codigo}/audio", files={"arquivo": (arquivo.name, arquivo.read_bytes())})
+            item["tem_audio"] = True
+        return item
+
+    async def apagar_som(self, codigo: str) -> None:
+        await self._pedir("DELETE", f"/sons/{codigo}")
 
     async def baixar(self, url: str) -> bytes:
         async with httpx.AsyncClient(transport=self._transport, timeout=60, follow_redirects=True) as http:

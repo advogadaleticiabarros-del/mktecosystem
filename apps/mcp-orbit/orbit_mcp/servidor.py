@@ -27,6 +27,8 @@ design system do projeto do cliente e devolve a prévia; nunca copie modelo de o
 Inspirações: catálogo de estilos de vídeo da conta (tela Inspirações, com prévia e botão de copiar o pedido). Quando a
 usuária mandar o link de um vídeo de referência: assista, dê um nome próprio ao estilo, confira em
 orbit_listar_inspiracoes se não repete e grave com orbit_salvar_inspiracao.
+Vozes e efeitos: biblioteca de áudio da conta (tela Vozes e efeitos). Voz ou efeito novo entra com orbit_salvar_som;
+efeito só com licença livre (CC0 ou equivalente), com crédito e fonte.
 
 Fluxo de uma peça para o Instagram:
 1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
@@ -367,6 +369,42 @@ async def orbit_apagar_inspiracao(codigo: str) -> str:
     try:
         await cliente().apagar_inspiracao(codigo)
         return f"Inspiração {codigo} apagada desta conta."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_listar_sons() -> str:
+    """Biblioteca de vozes e efeitos sonoros desta conta: código, tipo, nome, categoria, quando usar e crédito."""
+    try:
+        return json.dumps(await cliente().sons(), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_salvar_som(codigo: str, tipo: str, nome: str, categoria: str = "", quando_usar: str = "",
+                           credito: str = "", licenca: str = "", fonte: str = "", audio_arquivo: str | None = None) -> str:
+    """Cria ou atualiza (mesmo `codigo`) uma voz ou um efeito na biblioteca desta conta. Manda a ficha inteira.
+    - codigo: nome do arquivo do efeito (ex.: "whoosh.ogg") ou da voz (ex.: "thalita", como no voz.txt).
+    - tipo: "voz" ou "efeito"; categoria: Transição, Aparecer, Assentar, Clique, Impacto, Subida, Sucesso...
+    - credito, licenca e fonte (link): obrigatórios na prática para efeito de terceiros.
+    - audio_arquivo: MP3, OGG ou WAV neste computador, até 900 KB. Sem ele, o áudio que já existe continua."""
+    try:
+        item = await cliente().salvar_som(codigo, {
+            "tipo": tipo, "nome": nome, "categoria": categoria, "quando_usar": quando_usar, "credito": credito,
+            "licenca": licenca, "fonte": fonte}, audio_arquivo)
+        return f"{'Voz' if item['tipo'] == 'voz' else 'Efeito'} {item['nome']} gravado ({'com' if item['tem_audio'] else 'sem'} áudio)."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_apagar_som(codigo: str) -> str:
+    """Apaga uma voz ou um efeito da biblioteca desta conta. Só quando a usuária pedir."""
+    try:
+        await cliente().apagar_som(codigo)
+        return f"{codigo} apagado da biblioteca desta conta."
     except Exception as e:
         return _erro(e)
 

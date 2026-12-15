@@ -29,6 +29,7 @@ from app.routers import (
     pautas,
     presenca,
     public,
+    sons,
 )
 
 if settings.ENVIRONMENT != "development" and settings.JWT_SECRET == "dev-secret-change-in-production":
@@ -75,6 +76,7 @@ app.include_router(media.router)
 app.include_router(aniversariantes.router)
 app.include_router(avaliacoes.router)
 app.include_router(inspiracoes.router)
+app.include_router(sons.router)
 app.include_router(analise.router)
 app.include_router(chaves.router)
 app.include_router(presenca.router)
