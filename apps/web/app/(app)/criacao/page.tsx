@@ -162,7 +162,8 @@ export default function CriacaoPage() {
     if (modelo) setEstilos((es) => (es.some((e) => e.id === modelo.id) ? es : [...es, modelo]));
     setPeca(p); setTextos(p.corpo.textos); setEstiloId(p.corpo.estilo); setAprovada(p.status === "aprovado" || p.status === "publicado"); setPublicada(p.status === "publicado"); setAviso(null);
     setAba("peca");
-    if (p.corpo.pesquisa) setPesquisa(p.corpo.pesquisa);
+    // Peça criada pelo conector (MCP) pode trazer pesquisa só com tema e fontes: completa o que a tela lista
+    if (p.corpo.pesquisa) setPesquisa({ tema: "", resumo: "", base_legal: [], pontos: [], cuidados: [], fontes: [], aviso: "", ...(p.corpo.pesquisa as Partial<Pesquisa>) });
   }
 
   async function pesquisar(e: FormEvent) {
