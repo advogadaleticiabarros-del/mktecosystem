@@ -55,7 +55,9 @@ async def _agendamentos_prontos(db: AsyncSession) -> list[tuple[ScheduledPost, C
     return [
         (agendamento, piece)
         for agendamento, piece in linhas
-        if (publicavel(piece.tipo) or _story_automatico(agendamento, piece, canais.get(agendamento.tenant_id, {})))
+        # conta que publica por fora e só quer métricas (ProSystem, 16/12/2026): Instagram conectado sem postar em dobro
+        if canais.get(agendamento.tenant_id, {}).get("publicacao_pelo_orbit") is not False
+        and (publicavel(piece.tipo) or _story_automatico(agendamento, piece, canais.get(agendamento.tenant_id, {})))
         and horario_ja_chegou(agendamento.data_agendada, agendamento.horario, agora)
     ]
 

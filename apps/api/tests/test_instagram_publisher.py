@@ -118,6 +118,24 @@ async def test_sem_conexao_pula_silenciosamente(db_session):
 
 
 @pytest.mark.anyio
+async def test_conta_com_publicacao_pelo_orbit_desligada_nao_publica(db_session):
+    """Instagram conectado só para métricas: nada sai pelo Orbit."""
+    tenant, agendamento = await _setup(db_session)
+    cfg = (await db_session.execute(select(TenantConfig).where(TenantConfig.tenant_id == tenant.id))).scalar_one()
+    cfg.canais = {"publicacao_pelo_orbit": False}
+    await db_session.commit()
+
+    with patch("app.services.instagram_publisher.InstagramAPI") as MockAPI:
+        api = _api_falsa(MockAPI)
+        publicados = await publicar_agendamentos_prontos(db_session, renderizador=RenderizadorFalso())
+
+    assert publicados == 0
+    api.publicar_carrossel.assert_not_awaited()
+    await db_session.refresh(agendamento)
+    assert agendamento.status == "pronto"
+
+
+@pytest.mark.anyio
 async def test_tipo_sem_imagem_nao_e_tentado(db_session):
     """Legenda solta, stories e reels não têm imagem própria: ficam como
     'pronto' para publicação manual, sem gastar tentativas."""
