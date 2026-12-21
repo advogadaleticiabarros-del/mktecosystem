@@ -76,3 +76,24 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
   5,6). As rotas da primeira versão ficam só como registro.
 - **Não verificado:** a pesquisa sobre champagne e bege especificamente é fraca (blogs de mercado); está dito na página.
 - **Pendente:** a Dra. aprova a base e escolhe a complementar A ou B.
+
+## Continuação 3: texturas e manual profissional 2027 (mesmo dia)
+
+- **Pedido:** "Quero variações das texturas também". Depois: estudar design profissional (fontes premium, espaçamento,
+  disposição), tirar a cara de IA, GEO e SEO para sair nas respostas das IAs, Instagram, TikTok, Google e LinkedIn, com
+  foco em crescimento.
+- **Feito:**
+  - página da paleta (versão 2 do artefato https://claude.ai/artifact/EPkUcJicBBp6f4YtFRZ6BD) com 8 texturas: papel
+    algodão, cetim champagne, linho, papel vergê, mármore claro, folha de ouro, relevo seco e pérola, mais a tabela
+    de textura por formato;
+  - `docs/MANUAL_PROFISSIONAL_2027.md` e o artefato https://claude.ai/artifact/1Xq2WFDQAnQ15KBwudYeC6.
+- **Verificado:** as texturas foram renderizadas no Edge sem interface (o mármore precisou de 3 ajustes até não parecer
+  mancha; a folha de ouro e o selo seco, de 1). A página do manual também foi renderizada; o Edge sem interface não abre
+  janela de celular, então a largura de celular não foi conferida.
+- **Decisões:**
+  - as texturas da página são procedurais (CSS e SVG) só para escolher; para produção, a recomendação é escanear
+    papel real, porque ruído gerado é sinal de IA;
+  - o LinkedIn não muda até 31/01/2027 (regra da skill `leticia-linkedin`).
+- **Não verificado:** a licença das fontes para renderização em servidor; os números de busca por IA que vêm de empresas
+  que vendem ferramentas (estão marcados como direção).
+- **Pendente:** as 5 decisões do manual, mais a base da paleta e a cor complementar.
