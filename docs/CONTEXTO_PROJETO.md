@@ -1939,3 +1939,15 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   banco e só toca com login. O Claude do projeto do cliente cadastra pelo MCP (`orbit_listar_sons`, `orbit_salvar_som`,
   `orbit_apagar_som`), sempre com licença livre. O conteúdo de cada cliente fica no projeto dele, nunca aqui.
 - Testes: `tests/test_sons.py` e `lib/sons.test.mts`.
+
+## Auditoria de marca e rebranding 2027 (21/12/2026)
+
+- Pedido: analisar o projeto inteiro da Dra. com as skills de marca (`brand-building-skills`) e "rever as aparências, as
+  cores, está tudo muito escuro, sem texturas, não está atrativo, rever tudo para o ano que vem".
+- Resumo e decisões pendentes: `docs/AUDITORIA_DE_MARCA_2026-12.md`.
+- Ficha da marca para as skills: `.agents/brand-context.md`.
+- Versão completa (artefato privado): https://claude.ai/artifact/5RP7taskcb6JgXN1epEbr2.
+- Diagnóstico: o alcance por post caiu com 2 posts por dia; 25 das 52 capas de 25/11 a 21/12 são escuras; a regra do
+  feed claro não chegou aos carrosséis nem ao Flagrante.
+- Proposta: reposicionamento com renovação visual (rota A "Papel vivo" + C "Dra. em cena"; B "Luz capixaba" em teste).
+- **Nada aplicado.** O que está agendado continua igual até a Dra. decidir.
