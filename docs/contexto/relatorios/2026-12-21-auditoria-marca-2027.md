@@ -149,3 +149,16 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
   11.770/2008, 12.506/2011 e 14.611/2023). A Dra. precisa revisar.
 - **Pendente:** a fonte premium, a aprovação da Dra. e o escaneamento de papel físico (opcional, porque as fotos
   reais já resolvem).
+
+## Continuação 6: capa Domingo com a Dra. refeita (v3)
+
+- **Pedido:** "Essa capa de reels está horrível, melhore com tudo que pesquisamos".
+- **Causa:** a v2 usou recorte da Dra., que já tinha sido reprovado em 10/11 (`producao/reels/capas_dra.py` usa a foto
+  inteira em quadro 3D). Além disso, o recorte saiu cortado nos joelhos, o quadro ficou torto e o título era vago.
+- **Feito:** `producao/renovacao-2027/modelos/gerar_domingo.py`, que gera `estilo-domingo-capa-v3.jpg`:
+  - foto inteira `estudio-claro-cadeira`, aproximada até o rosto ler bem na miniatura;
+  - quadro de galeria em 3D com paspatur, sombra na parede e luz de janela real aquecida;
+  - gancho com o assunto ("O que entra na sua rescisão?"), alinhado à esquerda;
+  - botão "Assista" em café.
+  - Página de conferência atualizada (versão 2 do artefato). A v2 da capa fica guardada.
+- **Verificado:** a capa foi renderizada e conferida no tamanho cheio e no recorte de 3:4 da grade.
