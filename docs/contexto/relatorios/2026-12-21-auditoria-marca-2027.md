@@ -162,3 +162,14 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
   - botão "Assista" em café.
   - Página de conferência atualizada (versão 2 do artefato). A v2 da capa fica guardada.
 - **Verificado:** a capa foi renderizada e conferida no tamanho cheio e no recorte de 3:4 da grade.
+
+## Continuação 7: capa Domingo sem quadro (v4)
+
+- **Pedido:** "Não quero dentro desse quadro, é brega."
+- **Feito:** `gerar_domingo.py` passou para a v4, uma capa de revista.
+  - Foto inteira `estudio-claro-cadeira`, sem recorte e sem filtro, ocupando a capa e esmaecendo no papel em cima e
+    embaixo.
+  - Gancho "O que entra na sua rescisão?" no alto e botão em café.
+  - Página de conferência atualizada (versão 3 do artefato). A v3 (quadro) fica guardada.
+- **Memória:** quadro ou moldura em volta da foto da Dra. é "brega"; atualizei `domingo-com-a-dra`.
+- **Verificado:** a capa foi renderizada e conferida no tamanho cheio e no recorte de 3:4.
