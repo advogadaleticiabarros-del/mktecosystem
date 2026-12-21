@@ -1,0 +1,32 @@
+[
+  {
+    "dia": "2026-12-21",
+    "hora": "modelo (sem data)",
+    "acao": "modelo",
+    "estilo": "manchete",
+    "formato": "post",
+    "titulo": "Saiu às 23h. Voltou às 7h. (Manchete, papel vergê)",
+    "arquivo": "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/estatico-manchete-interjornada-v1.jpg",
+    "legenda": "Saiu do trabalho às 23h e às 7h já estava de volta? Faça a conta: foram 8 horas longe da empresa. A lei pede 11.\n\nO artigo 66 da CLT diz que, entre o fim de uma jornada e o começo da outra, a pessoa tem direito a pelo menos 11 horas seguidas de descanso. Não importa se foi fechamento de mês, inventário ou \"só hoje\".\n\nQuando a empresa não respeita esse intervalo, o TST entende que as horas que faltaram devem ser pagas como hora extra, com o adicional. No exemplo da arte, são 3 horas a cada dia em que isso acontece.\n\nEu vejo muito isso no comércio, em restaurante e na escala de fim de ano. Se acontece toda semana, anote os horários: foto do ponto, mensagem chamando para abrir a loja, qualquer registro ajuda.\n\nSalve para conferir na próxima escala. E mande para quem fecha tarde e abre cedo.\n\n#direitotrabalhista #clt #horaextra #vitoriaes #descanso",
+    "primeiro_comentario": "📚 Base legal: CLT, art. 66 (mínimo de 11 horas seguidas entre duas jornadas); TST, OJ 355 da SDI-1 (horas suprimidas pagas como extras, com adicional).\n💬 Qual foi o menor intervalo que você já teve entre um turno e outro?"
+  },
+  {
+    "dia": "2026-12-21",
+    "hora": "modelo (sem data)",
+    "acao": "modelo",
+    "estilo": "carrossel-ouro-editorial",
+    "formato": "carrossel",
+    "titulo": "5 direitos de quem está grávida e trabalha (carrossel, 7 páginas)",
+    "imagens": [
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-1-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-2-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-3-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-4-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-5-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-6-v1.jpg",
+      "C:/Users/prosy/mktecosystem/producao/renovacao-2027/modelos/pecas/carrossel-gestante-7-v1.jpg"
+    ],
+    "legenda": "Descobrir a gravidez mexe com tudo, e o trabalho costuma ser uma das primeiras preocupações. Juntei aqui cinco direitos de quem tem carteira assinada.\n\nA estabilidade começa na confirmação da gravidez e vai até cinco meses depois do parto. E vale mesmo que a empresa não soubesse quando demitiu: o que conta é a gravidez já existir na data da demissão.\n\nNo pré-natal, você pode se ausentar para pelo menos seis consultas e exames, sem desconto. Se a saúde pedir, pode mudar de função e voltar para a antiga depois. A licença-maternidade é de 120 dias, ou 180 na empresa que participa do programa Empresa Cidadã. E até o bebê fazer seis meses, são dois intervalos de meia hora por dia para amamentar.\n\nGuarde atestados e comprovantes das consultas. São eles que mostram o que aconteceu.\n\nSalve este carrossel e mande para quem está esperando um bebê.\n\n#gestante #direitotrabalhista #licencamaternidade #clt #vitoriaes",
+    "primeiro_comentario": "📚 Base legal: ADCT, art. 10, II, b; Súmula 244, I, do TST; STF, Tema 497; CLT, art. 392, § 4º, I e II; CF, art. 7º, XVIII; Lei 11.770/2008; CLT, art. 396.\n💬 Qual desses direitos você não conhecia?"
+  }
+]

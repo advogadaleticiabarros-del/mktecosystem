@@ -97,3 +97,26 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
 - **Não verificado:** a licença das fontes para renderização em servidor; os números de busca por IA que vêm de empresas
   que vendem ferramentas (estão marcados como direção).
 - **Pendente:** as 5 decisões do manual, mais a base da paleta e a cor complementar.
+
+## Continuação 4: peças-modelo e pesquisa profunda (mesmo dia)
+
+- **Pedido:** "Crie 1 carrossel, 1 estático, com as cores que mandou e as texturas, quero ver exatamente como vai ficar".
+  Depois: pesquisar a internet inteira (conceitos, produções profissionais com IA) "antes de escolher qualquer coisa".
+  E a pergunta: "de onde saiu esse azul?".
+- **Feito:**
+  - `producao/renovacao-2027/modelos/gerar.py` (Playwright) e `conferencia.json`: estático Manchete "Saiu às 23h.
+    Voltou às 7h." (papel vergê) e carrossel "5 direitos de quem está grávida e trabalha" (7 páginas, algodão e cetim,
+    fecho com retrato real em pérola). Página de conferência: https://claude.ai/artifact/SpHxHZQXMiJZZLZ8Kga4CT;
+  - dossiê `docs/PESQUISA_PROFUNDA_2027.md` e artefato https://claude.ai/artifact/RqqrdQLPfBLKWhH4LfFnp1.
+- **Verificado:** as 8 imagens foram renderizadas e olhadas. As citações legais foram escritas de memória: ADCT art. 10,
+  II, b; Súmula 244, I, TST; STF Tema 497; CLT arts. 392 § 4º I e II, 396 e 66; OJ 355 SDI-1; Lei 11.770/2008.
+  **Não conferidas** em fonte oficial: a Dra. precisa revisar.
+- **Decisões:**
+  - fonte Libre Franklin no lugar da Inter (já é a do painel), Playfair mantida no Manchete e EB Garamond no carrossel,
+    até decidirem a fonte premium;
+  - foto do estático: Pexels 7623555 (Miriam Alonso), baixada para `_fotos_pexels`. O autor da 6991886 (gestante)
+    não está registrado.
+- **Pendente:**
+  - escolher paleta, complementar, fonte e textura;
+  - conferir o interruptor de IA do Search Console;
+  - versão 2 das peças (linha fina e citação nas páginas internas).
