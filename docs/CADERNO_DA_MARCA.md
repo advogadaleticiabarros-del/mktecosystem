@@ -40,7 +40,7 @@ Prioridade em qualquer conflito: **OAB > Meta > identidade > criatividade** (`do
 Resumo da skill `voz-leticia` (fonte: artigos reais dela).
 
 1. Abre com a **dor concreta**, nunca com a lei.
-2. Fala com **você** e assina com **eu** ("vou ser honesta com você").
+2. Fala com **você** e assina com **eu** ("eu explico"). Sem frases prontas de efeito como "vou ser honesta/sincera com você" (vetado em 21/12/2026).
 3. Lei sempre **traduzida** logo depois de citada.
 4. **Valida antes de explicar** ("não é frescura").
 5. Trata a leitora no feminino ("vamos juntas").

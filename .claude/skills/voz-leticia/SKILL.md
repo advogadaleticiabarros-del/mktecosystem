@@ -28,7 +28,7 @@ Frases curtas, em sequência, montando a cena da vida real:
 
 ### 2. Fala com "VOCÊ" e assina com "EU"
 - Segunda pessoa direta: *"você tem direito"*, *"o seu caso"*
-- Presença pessoal da advogada: *"eu explico"*, *"as mais comuns que **eu vejo no dia a dia do escritório**"*, *"**vou ser honesta com você**"*
+- Presença pessoal da advogada: *"eu explico"*, *"as mais comuns que **eu vejo no dia a dia do escritório**"*. **Proibido** (21/12/2026): frases prontas de efeito como "vou ser honesta/sincera com você"
 
 ### 3. Promete (e cumpre) "sem juridiquês"
 É literalmente escrito no texto: *"Neste artigo eu explico, sem juridiquês..."*

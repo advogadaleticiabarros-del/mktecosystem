@@ -39,3 +39,23 @@ Com a rota escolhida, produzir 6 peças-modelo (2 estáticos, 2 capas de carross
 arquivo de conferência. Antes de terminar qualquer peça, conferir a textura na miniatura de 300 px.
 Skills: `brand-building-skills:brand-identity`, `brand-building-skills:brand-launch` e `leticia-carrossel`. As regras
 de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
+
+## Continuação: renovação 2027 (mesmo dia)
+
+- **Pedido:** manter os formatos e trocar as cores e texturas ("moderno, hoje está tudo muito antigo, escuro"). Pesquisar
+  tendências de 2027, os pensadores de branding e a aplicação no jurídico. Renovar site, posts, estratégia e o Orbit.
+  Vetada a frase "vou ser sincera com você".
+- **Feito:**
+  - página de renovação (artefato privado https://claude.ai/artifact/WCaxTFbFkZwiCz89WsYs5V) com as 3 rotas (Mar de
+    Vitória, Argila e Sol, Arquivo Riso) aplicadas aos 6 formatos, usando fotos do banco e o retrato real da Dra.;
+  - resumo em `docs/RENOVACAO_2027.md`;
+  - frase vetada retirada de `.claude/skills/voz-leticia/SKILL.md`, de `docs/CADERNO_DA_MARCA.md` e da primeira página
+    (versão 2).
+- **Verificado:**
+  - a página foi renderizada uma vez no Edge sem interface e 4 ajustes foram feitos;
+  - a peça "TRABALHO" de 09/12 tem a própria Dra. (corrige o "não verificado" acima).
+- **Fontes:** estão listadas na página. A Pantone 2027 (Aqua Splash) foi confirmada em várias publicações. As listas de
+  tendência são blogs de agência, então valem como direção, não como dado.
+- **Pendente:** as 6 decisões da Dra. (`docs/RENOVACAO_2027.md`).
+- **Próxima sessão:** com a rota escolhida, levar a paleta para os modelos do Orbit e fazer as 6 peças-modelo. Skills:
+  `brand-building-skills:brand-identity` e `brand-building-skills:brand-guidelines`.
