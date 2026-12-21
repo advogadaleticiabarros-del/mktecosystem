@@ -57,4 +57,5 @@ vigor continuam valendo. Complementa `docs/PESQUISA_VOCABULARIO_DESIGN_PREMIUM.m
 2. Sessão de fotos + folha com a letra da Dra.
 3. Papéis reais escaneados para substituir a textura gerada.
 4. Tela de placar de GEO no Orbit.
-5. A Dra. aceita ser fonte da imprensa local?
+5. ~~A Dra. aceita ser fonte da imprensa local?~~ **Sim** (resposta da Jessica em 21/12/2026). Próximo passo: lista de
+   jornalistas e pautas para A Gazeta, Folha Vitória e rádios.

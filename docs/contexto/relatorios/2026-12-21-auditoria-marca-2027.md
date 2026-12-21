@@ -120,3 +120,32 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
   - escolher paleta, complementar, fonte e textura;
   - conferir o interruptor de IA do Search Console;
   - versão 2 das peças (linha fina e citação nas páginas internas).
+
+## Continuação 5: uma arte de cada estilo e versão 2 premium (mesmo dia)
+
+- **Pedido:**
+  - "preciso que crie uma arte com cada um dos meus estilos, quero ver como cada um ficará de fato";
+  - "faça os ajustes de acordo com as pesquisas que foram feitas, já adequando a produção premium de design";
+  - resposta à decisão 10: a Dra. aceita ser fonte da imprensa capixaba ("sim"), anotada em
+    `docs/MANUAL_PROFISSIONAL_2027.md`.
+- **Feito:**
+  - `producao/renovacao-2027/modelos/gerar_estilos.py`, com 9 estilos: capa Flagrante, capa Moldura Viva (Mito ou
+    Lei), capa Domingo com a Dra., Notícia Recorte, Palavra de Ouro, Papel e Ouro (recibo do 13º), Verbete (aviso
+    prévio), Frase e Pergunta. Somados ao Manchete e ao carrossel de `gerar.py`, são 11 estilos;
+  - textos e base legal em `conferencia-estilos.json`.
+- **Versão 2, com os ajustes da pesquisa:**
+  - textura real: papel 7598536, linho 7794364 e sombra de janela 25685899 do Pexels, tratadas em
+    `modelos/texturas/` (JPG fora do git; recriar com as fotos originais), no lugar do ruído gerado;
+  - café como cor escura de destaque no lugar do azul;
+  - dourado profundo nas letras sobre fundo claro;
+  - seção "Na prática" nas páginas internas do carrossel;
+  - frase de apoio maior no Manchete.
+  - A v1 fica guardada em `pecas/`.
+- **Página de conferência:** https://claude.ai/artifact/9775pzh8tsiaM7qQ4CHXeD
+- **Fotos novas:** Pexels 8719576 (carteira) e 6892909 (calendário).
+- **Verificado:** as 17 imagens da v2 foram renderizadas e conferidas na folha de miniaturas.
+- **Não verificado:** as bases legais das legendas, escritas de memória (CLT arts. 6º, 66, 67, 146, 386, 392, 396,
+  459, 461, 473, 477, 483, 487 e 488; Súmulas 171, 244, 261 e 428 do TST; Leis 605/1949, 4.090/1962, 4.749/1965,
+  11.770/2008, 12.506/2011 e 14.611/2023). A Dra. precisa revisar.
+- **Pendente:** a fonte premium, a aprovação da Dra. e o escaneamento de papel físico (opcional, porque as fotos
+  reais já resolvem).
