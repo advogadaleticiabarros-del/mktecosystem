@@ -11,6 +11,31 @@ O diagnóstico que veio antes está em `docs/AUDITORIA_DE_MARCA_2026-12.md`.
 
 **Status: proposta. Nada foi aplicado.** Os formatos continuam os mesmos; mudam cor, textura, foto e presença da Dra.
 
+## Versão 2 da paleta (21/12/2026): Champagne, gelo e ouro
+
+A Jessica reprovou as rotas coloridas (Mar de Vitória, Argila e Sol, Arquivo Riso): "eu ainda quero a cor com os
+elementos ouro, não quero fugir tanto das cores que já temos definidos, quero uma cor champagne, branco gelo, bege um
+pouco mais brilhante". As rotas abaixo ficam só como registro. A paleta proposta agora é esta (artefato privado
+https://claude.ai/artifact/EPkUcJicBBp6f4YtFRZ6BD):
+
+| Papel | Cor | Código | Uso |
+| --- | --- | --- | --- |
+| Principal | Branco gelo | `#F6F5F1` | Fundo principal (60% com o bege) |
+| Principal | Champagne | `#E9DABD` | Superfícies de destaque, sempre com brilho acetinado |
+| Principal | Bege luminoso | `#F2E6D0` | O papel de hoje, mais claro |
+| Principal | Ouro metálico | `#C9A962` em degradê | Faixas, fios, molduras e aspas; nunca em texto sobre fundo claro |
+| Secundária | Espresso | `#2E2520` | Todo texto (o café sai do fundo e vai para a letra) |
+| Secundária | Ouro escuro | `#8C6B2C` | Texto dourado pequeno (contraste 4,5 sobre o gelo) |
+| Secundária | Nude rosé | `#EBD5C8` | Fundos e arcos (Domingo com a Dra.) |
+| Secundária | Café com leite | `#6B5848` | Texto de apoio |
+| Complementar A (recomendada) | Azul-noite + porcelana | `#26344A` / `#D5DEE7` | Até 10%: faixa da capa, selo LEI, destaque; ouro sobre ele dá contraste 5,6 |
+| Complementar B | Bordô + rosé | `#6E2F3A` / `#F0DCD9` | Mesma função; ouro sobre ele dá 4,4 |
+
+Proporção 60-30-10 (gelo e bege / champagne e nude / ouro e complementar). Base: claridade alta e saturação baixa acalmam
+e parecem mais sofisticadas (Valdez e Mehrabian 1994; Gorn et al. 1997; estudo ESCP sobre luxo); ouro ligado a valor;
+azul a competência e vinho a sofisticação (Labrecque e Milne); no direito, marinho e vinho com dourado são o código de
+autoridade, aqui usados só como acento. Decisões da Dra.: aprovar a base e escolher a complementar (A ou B).
+
 ## Pesquisa (resumo)
 
 - **Cor:** a Pantone escolheu Aqua Splash (14-4812), um azul-esverdeado, como cor de 2027, e as listas de tendência dizem que "a cor voltou".

@@ -59,3 +59,20 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
 - **Pendente:** as 6 decisões da Dra. (`docs/RENOVACAO_2027.md`).
 - **Próxima sessão:** com a rota escolhida, levar a paleta para os modelos do Orbit e fazer as 6 peças-modelo. Skills:
   `brand-building-skills:brand-identity` e `brand-building-skills:brand-guidelines`.
+
+## Continuação 2: paleta Champagne, gelo e ouro (mesmo dia)
+
+- **Pedido:** "não gostei, eu ainda quero a cor com os elementos ouro, não quero fugir tanto das cores que já temos
+  definidos, quero uma cor champagne, branco gelo, bege um pouco mais brilhante [...] estude a psicologia das cores [...]
+  cores principais e secundárias [...] complementares e a aplicação na elegância e no direito".
+- **Feito:** paleta nova em `docs/RENOVACAO_2027.md` (seção "Versão 2") e artefato privado
+  https://claude.ai/artifact/EPkUcJicBBp6f4YtFRZ6BD com psicologia das cores, principais, secundárias, duas
+  complementares, regra 60-30-10, tabela de contraste e as 6 peças nas duas variações. Fonte no scratchpad
+  (`paleta-champagne.src.html` + `build_paleta.py`).
+- **Verificado:** contraste calculado pela fórmula WCAG para todas as combinações; a página foi renderizada no Edge sem
+  interface e conferida.
+- **Decisões:** o ouro claro dá contraste de 1,6 a 2,1 sobre os fundos claros, então fica só em elementos gráficos e o
+  texto dourado usa o ouro escuro. A complementar azul-noite é a recomendada por ser o complemento do ouro (contraste
+  5,6). As rotas da primeira versão ficam só como registro.
+- **Não verificado:** a pesquisa sobre champagne e bege especificamente é fraca (blogs de mercado); está dito na página.
+- **Pendente:** a Dra. aprova a base e escolhe a complementar A ou B.
