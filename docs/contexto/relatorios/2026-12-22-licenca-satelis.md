@@ -23,3 +23,11 @@ A Jessica: "pode ligar a licença nos outros sistemas". Ela escolheu "a Central 
 
 ## Próxima sessão
 Com a chave na VPS, publique (`deploy/vps`) e confira no log do agendador a linha "Licença Satelis: {'central': 'ok', ...}".
+
+## Publicação no servidor (22/12/2026, pedido da Jessica: "pode publicar a Orbit no servidor")
+- VPS em `/home/orbit-src` passou de `3d312c6` para `bd8dc77` (13 commits, incluindo o módulo Roteiros de outra sessão).
+- Backup antes: `/root/backups/orbit-antes-bd8dc77-20261222-2226/` (banco inteiro e cópia do painel web).
+- API reconstruída (`docker compose up -d --build api`); a migração `b7d9f1a3c5e8` (tabela `roteiros`) rodou sem erro.
+- Painel web montado de novo e trocado em `/var/www/orbit-web`; `docker builder prune -f` liberou 6,5 GB.
+- Conferido: painel e `/roteiros/` 200, `/health` 200, `/roteiros` sem login 401, log sem erro.
+- A licença segue desligada: o `.env` não tem `SAAS_LICENCA_PRODUTO_CHAVE` (cartão #88).
