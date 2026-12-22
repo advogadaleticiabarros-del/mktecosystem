@@ -28,6 +28,7 @@ from app.services.central_google import publicar_posts_prontos as publicar_posts
 from app.services.google_business_metrics import coletar_metricas_google_business
 from app.services.linkedin import publicar_prontos as publicar_linkedin_prontos
 from app.services.tiktok import publicar_fila_tiktok
+from app.services.licenca_satelis import sincronizar as sincronizar_licencas
 from app.services.coleta_instagram import coletar_instagram
 from app.services.instagram_metrics import coletar_metricas_diarias
 from app.services.instagram_publisher import publicar_agendamentos_prontos
@@ -169,10 +170,17 @@ async def job_referencias() -> None:
                 logger.exception("Radar de referências falhou para %s", tenant.slug)
 
 
+async def job_licencas() -> None:
+    async with SessionLocal() as db:
+        logger.info("Licença Satelis: %s", await sincronizar_licencas(db))
+
+
 def criar_scheduler() -> AsyncIOScheduler:
     scheduler = AsyncIOScheduler(timezone="UTC")
     # a cada 5 min: post agendado para 19:00 sai até 19:05
     scheduler.add_job(job_envios, CronTrigger(minute="*/5"))
+    # Satelis Central: na subida e a cada 15 min
+    scheduler.add_job(job_licencas, CronTrigger(minute="*/15"), next_run_time=datetime.now(timezone.utc), max_instances=1, coalesce=True)
     scheduler.add_job(job_tiktok, CronTrigger(minute="*/10"), max_instances=1, coalesce=True)
     # Segunda 11:00 UTC = 08:00 em Brasília
     scheduler.add_job(job_rascunho_newsletter, CronTrigger(day_of_week="mon", hour=11))

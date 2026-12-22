@@ -10,6 +10,7 @@ from app.core.security import decode_access_token
 from app.db import get_db
 from app.models.tenant import Tenant
 from app.models.user import User
+from app.services.licenca_satelis import bloqueio_de_gravacao
 from app.services.uso import registrar_uso
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -52,6 +53,11 @@ async def get_current_user(
         alvo_id = alvo
     else:
         alvo_id = user.tenant_id
+
+    # Satelis Central: cliente bloqueado lá fica só para consulta (a administradora continua livre)
+    aviso = bloqueio_de_gravacao(alvo_id, user.role, request.method)
+    if aviso:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=aviso)
 
     # Tempo de uso por cliente (painel da administradora). Gravado antes de tirar o usuário da sessão.
     dono = user.tenant_id

@@ -1963,3 +1963,13 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 - Conteúdo: 50 Reels de 02/01 a 28/02/2027 no visual 2027, em `producao/editorial-2027/` (envio com `enviar.py`).
   Detalhes e pendências em `docs/EDITORIAL_REELS_2027_JAN_FEV.md`. Nada agendado: os Reels antigos seguem na agenda até a
   Jessica aprovar os novos.
+
+## Licença da Satelis Central (22/12/2026)
+- A Jessica quer vender a Orbit por assinatura pela Satelis Central (https://central.satelis.tech, produto `orbit-mkt`) e escolheu "a Central manda".
+- `apps/api/app/services/licenca_satelis.py` (testes em `tests/test_licenca_satelis.py`): na subida e a cada 15 min (job `job_licencas` no agendador), copia da Central o estado dos clientes cadastrados lá, ligados pelo **endereço = slug do tenant**.
+  - `ativo` desliga em bloqueado ou cancelado.
+  - Cliente que a Central bloqueou fica só para consulta: `get_current_user` recusa as gravações com 403 e o aviso da Central.
+  - A administradora continua livre.
+- Cliente fora da Central não muda. Exemplo: o tenant `prosystem` já era inativo e continua entrando como antes.
+- Os bloqueios ficam na memória do processo. Se a API reiniciar com a Central fora do ar, o cliente bloqueado volta a gravar até a Central responder; o `ativo` continua desligado.
+- **Liga só com `SAAS_LICENCA_PRODUTO_CHAVE` no `.env` da API na VPS** (gerada na Central: Assinaturas → Orbit Marketing → Editar produto → Gerar chave do sistema). Sem ela, nada roda.
