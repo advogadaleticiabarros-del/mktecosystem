@@ -173,3 +173,35 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
   - Página de conferência atualizada (versão 3 do artefato). A v3 (quadro) fica guardada.
 - **Memória:** quadro ou moldura em volta da foto da Dra. é "brega"; atualizei `domingo-com-a-dra`.
 - **Verificado:** a capa foi renderizada e conferida no tamanho cheio e no recorte de 3:4.
+
+## Continuação 8: análise geral ("Analise tudo")
+
+**Pedido:** "Analise tudo", depois da capa do Domingo v4.
+
+**Feito:** as 17 artes v2/v4 foram revistas lado a lado e cruzadas com a memória, o manual profissional e o manual de conteúdo.
+- `docs/RENOVACAO_2027.md` e a memória `rebranding-2027` ainda recomendavam o azul-noite como complementar. Agora dizem
+  café como acento escuro, e o azul aparece como descartado.
+- `gerar_domingo.py`: a docstring falava da v3 e havia uma constante `OURO3D` sem uso. As duas foram corrigidas.
+
+**Problemas encontrados nas artes (nenhuma refeita; esperando ok da Jessica):**
+1. Moldura em volta de foto, que ela chamou de "brega" em 21/12:
+   - fecho do carrossel (Dra. dentro de arco dourado);
+   - Moldura Viva / Mito ou Lei (foto em quadro dourado).
+2. Recorte da Dra., já reprovado: estilo Pergunta.
+3. Frase "Atestado não é favor. É documento." usa a fórmula "não é X, é Y", proibida pelo manual 2027.
+4. Notícia Recorte:
+   - linhas cinzas fingindo texto, com cara de modelo;
+   - letra de 20px no cabeçalho da lei, abaixo do mínimo de 22px.
+5. Pergunta:
+   - selo, monograma gigante ao fundo e barra que imita o Instagram, ou seja, excesso de elementos;
+   - @ com "2".
+6. A capa do carrossel tem metade escura (café), contra a regra do feed claro (escuro só como acento).
+7. Assinatura do rodapé diferente em cada estilo ("OAB/ES 39.948" sozinho ou com o nome).
+8. Tamanhos de letra fora da escala do manual (118, 112, 104, 86, 58...) e mais de 3 tamanhos por peça.
+
+**Verificado:** sintaxe do `gerar_domingo.py` (ast). Nenhuma arte foi renderizada nesta continuação.
+
+**Pendente:** a Jessica decidir se gera a v3 das artes com essas correções. As decisões da Dra. continuam iguais.
+
+**Próxima sessão:** com o ok, gerar versões novas (nunca sobrescrever) dos estilos 1 a 8 acima e republicar a conferência
+9775pzh8tsiaM7qQ4CHXeD.

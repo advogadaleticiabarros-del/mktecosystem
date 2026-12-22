@@ -1,9 +1,8 @@
-"""Capa Domingo com a Dra., paleta 2027, versão 3 (21/12/2026). A Jessica achou a v2 "horrível": recorte cortado nos
-joelhos, quadro torto e título fraco. A v3 volta ao conceito aprovado em 10/11/2026 (foto INTEIRA dela sentada num
-quadro dourado em 3D, sem recorte: recorte do cabelo foi reprovado) e aplica a pesquisa: gancho com o assunto,
-alinhamento à esquerda, textura e luz reais, moldura de galeria com paspatur, café no botão.
+"""Capa Domingo com a Dra., paleta 2027 (21/12/2026). Histórico: v2 "horrível" (recorte cortado nos joelhos); v3 em
+quadro de galeria 3D ("é brega"); v4 = capa de revista: foto inteira dela, sem recorte, sem filtro e sem moldura,
+esmaecendo no papel, com o gancho do assunto no alto e o botão Assista em café.
 
-Uso: python gerar_domingo.py  →  pecas/estilo-domingo-capa-v3.jpg"""
+Uso: python gerar_domingo.py  →  pecas/estilo-domingo-capa-<VERSAO>.jpg (aborta se já existir)"""
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -11,7 +10,6 @@ from playwright.sync_api import sync_playwright
 from gerar_estilos import CAFE, FAIXA, OURO_ESC, RETRATO, SAIDA, pagina
 
 VERSAO = "v4"  # 21/12/2026: sem quadro ("é brega"); capa de revista, foto inteira esmaecendo no papel, sem recorte
-OURO3D = "linear-gradient(112deg,#7a5418 0%,#b88a32 22%,#f3dc98 38%,#a8792a 55%,#7a5418 72%,#e1c172 88%,#8a6420 100%)"
 
 MIOLO = f"""
 <style>

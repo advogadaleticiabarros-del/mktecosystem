@@ -28,13 +28,15 @@ https://claude.ai/artifact/EPkUcJicBBp6f4YtFRZ6BD):
 | Secundária | Ouro escuro | `#8C6B2C` | Texto dourado pequeno (contraste 4,5 sobre o gelo) |
 | Secundária | Nude rosé | `#EBD5C8` | Fundos e arcos (Domingo com a Dra.) |
 | Secundária | Café com leite | `#6B5848` | Texto de apoio |
-| Complementar A (recomendada) | Azul-noite + porcelana | `#26344A` / `#D5DEE7` | Até 10%: faixa da capa, selo LEI, destaque; ouro sobre ele dá contraste 5,6 |
+| Acento escuro (em uso nos modelos v2) | Café / espresso | `#2E2520` | Até 10%: capa do carrossel, botão Assista, selo; ouro sobre ele dá contraste 6,7 |
+| Complementar A (descartada em 21/12: "de onde saiu esse azul?") | Azul-noite + porcelana | `#26344A` / `#D5DEE7` | Até 10%: faixa da capa, selo LEI, destaque; ouro sobre ele dá contraste 5,6 |
 | Complementar B | Bordô + rosé | `#6E2F3A` / `#F0DCD9` | Mesma função; ouro sobre ele dá 4,4 |
 
 Proporção 60-30-10 (gelo e bege / champagne e nude / ouro e complementar). Base: claridade alta e saturação baixa acalmam
 e parecem mais sofisticadas (Valdez e Mehrabian 1994; Gorn et al. 1997; estudo ESCP sobre luxo); ouro ligado a valor;
 azul a competência e vinho a sofisticação (Labrecque e Milne); no direito, marinho e vinho com dourado são o código de
-autoridade, aqui usados só como acento. Decisões da Dra.: aprovar a base e escolher a complementar (A ou B).
+autoridade, aqui usados só como acento. Decisões da Dra.: aprovar a base e o café como acento escuro (o azul foi questionado pela Jessica em 21/12/2026; bordô
+fica só como alternativa).
 
 ## Pesquisa (resumo)
 
