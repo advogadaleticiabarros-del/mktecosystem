@@ -205,3 +205,25 @@ de `docs/MANUAL_CONTEUDO_REDES.md` continuam valendo.
 
 **Próxima sessão:** com o ok, gerar versões novas (nunca sobrescrever) dos estilos 1 a 8 acima e republicar a conferência
 9775pzh8tsiaM7qQ4CHXeD.
+
+## Continuação 9 (22/12/2026): artes v3 com a análise aplicada
+
+**Pedido:** "ok" para os 8 ajustes da continuação 8.
+
+**Feito:** o gerador `producao/renovacao-2027/modelos/gerar_v3.py` é novo; os de v2 ficam intactos. Ele aceita nomes de
+peças como argumento e aborta se o arquivo já existe.
+- Versões geradas:
+  - v3 de 8 estilos, do Manchete e das 7 páginas do carrossel;
+  - Domingo v5, porque a v3 já era a do quadro; muda só o título, que passou a 128 px;
+  - Pergunta e Palavra de Ouro em v4. As v3 delas tinham a foto com borda reta e "útil." sozinho na linha, e ficaram guardadas.
+- Mito ou Lei e fecho do carrossel: a foto não fica mais em moldura; ela esmaece no papel.
+- Pergunta: retrato inteiro (`escritorio-logo-blusa-branca.jpg`) no lugar do recorte. Saíram o monograma, o selo e a barra do Instagram.
+- Frase: "Com atestado, a falta não sai do seu salário." A base legal passou a ser Lei 605/1949, art. 6º, § 1º, "f".
+- Notícia: arts. 2º e 5º da Lei 14.611/2023 no lugar das linhas cinzas.
+- Legendas: as da Frase e da Notícia saíram da fórmula "não é X, é Y".
+- `conferencia-estilos.json` aponta para as versões novas, e a página 9775pzh8tsiaM7qQ4CHXeD foi republicada (versão 4).
+
+**Verificado:** todas as peças foram renderizadas e conferidas por folha de contato. O texto dos arts. 2º e 5º da Lei
+14.611 foi escrito de memória e **não foi conferido** no Planalto: a Dra. precisa conferir.
+
+**Pendente:** a aprovação da Jessica e da Dra. As decisões da continuação 8 continuam abertas.
