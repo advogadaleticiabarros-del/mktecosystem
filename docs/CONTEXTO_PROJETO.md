@@ -1951,3 +1951,15 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   feed claro não chegou aos carrosséis nem ao Flagrante.
 - Proposta: reposicionamento com renovação visual (rota A "Papel vivo" + C "Dra. em cena"; B "Luz capixaba" em teste).
 - **Nada aplicado.** O que está agendado continua igual até a Dra. decidir.
+
+## Roteiros e editorial de Reels 2027 (22/12/2026)
+
+- Menu **Produção → Roteiros** (`/roteiros`): roteiro e copy de cada Reels, com filtro por mês e série, cópia do roteiro
+  (para a Dra. gravar ou para a edição) e da legenda com o primeiro comentário, e andamento (rascunho, aprovado,
+  produzido, publicado). Gravar texto diferente do aprovado volta o roteiro a rascunho; a API recusa mais de 5 hashtags.
+- Tabela `roteiros` (migração `b7d9f1a3c5e8`), rota `routers/roteiros.py`, conector `orbit_listar_roteiros`,
+  `orbit_salvar_roteiro` e `orbit_apagar_roteiro`. Testes: `tests/test_roteiros.py`, `lib/roteiros.test.mts` e o teste
+  do MCP.
+- Conteúdo: 50 Reels de 02/01 a 28/02/2027 no visual 2027, em `producao/editorial-2027/` (envio com `enviar.py`).
+  Detalhes e pendências em `docs/EDITORIAL_REELS_2027_JAN_FEV.md`. Nada agendado: os Reels antigos seguem na agenda até a
+  Jessica aprovar os novos.

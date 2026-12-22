@@ -3,7 +3,8 @@
 Interface: `OrbitCliente(base_url, email, senha, token)` com um método por ação da Criação
 (`guia`, `pesquisar`, `fotos`, `montar`, `ajustar`, `pecas`, `aprovar`, `baixar`) e da marca
 (`marca`, `salvar_marca`, `enviar_imagem`) e dos modelos de arte da conta (`salvar_modelo`, `apagar_modelo`,
-`previa`) e das inspirações (`inspiracoes`, `salvar_inspiracao`, `apagar_inspiracao`) e da biblioteca de vozes e efeitos (`sons`, `salvar_som`, `apagar_som`).
+`previa`) e das inspirações (`inspiracoes`, `salvar_inspiracao`, `apagar_inspiracao`) e da biblioteca de vozes e efeitos (`sons`, `salvar_som`, `apagar_som`) e dos roteiros de Reels (`roteiros`,
+`salvar_roteiro`, `apagar_roteiro`).
 
 Cada projeto do Claude entra com o login do próprio cliente (regra da Jessica, 02/12/2026: nunca misturar clientes):
 `ORBIT_CREDENCIAIS` aponta o arquivo de login daquele projeto (ex.: ~/.orbit/<cliente>.env).
@@ -148,6 +149,16 @@ class OrbitCliente:
 
     async def apagar_inspiracao(self, codigo: str) -> None:
         await self._pedir("DELETE", f"/inspiracoes/{codigo}")
+
+    async def roteiros(self, de: str | None = None, ate: str | None = None) -> list[dict]:
+        params = {k: v for k, v in (("de", de), ("ate", ate)) if v}
+        return await self._pedir("GET", "/roteiros", params=params)
+
+    async def salvar_roteiro(self, codigo: str, ficha: dict) -> dict:
+        return await self._pedir("PUT", f"/roteiros/{codigo}", json=ficha)
+
+    async def apagar_roteiro(self, codigo: str) -> None:
+        await self._pedir("DELETE", f"/roteiros/{codigo}")
 
     async def sons(self) -> list[dict]:
         return await self._pedir("GET", "/sons")

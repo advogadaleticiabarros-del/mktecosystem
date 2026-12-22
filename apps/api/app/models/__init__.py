@@ -17,3 +17,4 @@ from app.models.estilo_conta import EstiloConta  # noqa: F401
 from app.models.aniversariante import Aniversariante  # noqa: F401
 from app.models.inspiracao import Inspiracao  # noqa: F401
 from app.models.som import Som  # noqa: F401
+from app.models.roteiro import Roteiro  # noqa: F401

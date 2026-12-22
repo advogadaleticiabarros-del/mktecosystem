@@ -29,6 +29,8 @@ usuária mandar o link de um vídeo de referência: assista, dê um nome própri
 orbit_listar_inspiracoes se não repete e grave com orbit_salvar_inspiracao.
 Vozes e efeitos: biblioteca de áudio da conta (tela Vozes e efeitos). Voz ou efeito novo entra com orbit_salvar_som;
 efeito só com licença livre (CC0 ou equivalente), com crédito e fonte.
+Roteiros: roteiro e copy de cada Reels do editorial (tela Roteiros). Grave um por Reels com orbit_salvar_roteiro
+(código "AAAA-MM-DD-assunto"); a equipe aprova na tela. Regravar com texto diferente volta o roteiro a rascunho.
 
 Fluxo de uma peça para o Instagram:
 1. orbit_guia: leia a marca, a voz, as regras e os campos de cada estilo ANTES de escrever.
@@ -405,6 +407,50 @@ async def orbit_apagar_som(codigo: str) -> str:
     try:
         await cliente().apagar_som(codigo)
         return f"{codigo} apagado da biblioteca desta conta."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_listar_roteiros(de: str | None = None, ate: str | None = None) -> str:
+    """Roteiros de Reels desta conta, por data e hora, com status (rascunho, aprovado, produzido, publicado).
+    de/ate: período opcional, AAAA-MM-DD, inclusivo."""
+    try:
+        return json.dumps(await cliente().roteiros(de, ate), ensure_ascii=False, indent=1)
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_salvar_roteiro(codigo: str, data: str, hora: str, serie: str, titulo: str, gancho: str,
+                               cenas: list[dict], legenda: str, veredito: str = "", capa: str = "",
+                               fechamento: str = "", primeiro_comentario: str = "", base_legal: str = "",
+                               quem_grava: str = "motor", duracao: str = "", observacoes: str = "") -> str:
+    """Cria ou atualiza (mesmo `codigo`) o roteiro e a copy de um Reels. Manda a ficha inteira.
+    - codigo: "AAAA-MM-DD-assunto" (letras, números, - e _); data: AAAA-MM-DD; hora: "19:00".
+    - serie: mito-ou-lei | flagrante | domingo-com-a-dra | outro; veredito (Mito ou Lei): mito | lei.
+    - capa: texto da capa; gancho: os 3 primeiros segundos (escrito e falado).
+    - cenas: [{"tempo": "0-3s", "tela": "o que aparece", "fala": "o que se diz"}], de 1 a 12.
+    - legenda: 600 a 1200 caracteres, até 5 hashtags no fim (a API recusa mais); primeiro_comentario:
+      "📚 Base legal: ..." + "💬 pergunta"; base_legal: a citação, para a Dra. conferir.
+    - quem_grava: dra (ela grava) | motor (produzido no Orbit); observacoes: o que alguém precisa conferir."""
+    try:
+        item = await cliente().salvar_roteiro(codigo, {
+            "data": data, "hora": hora, "serie": serie, "titulo": titulo, "veredito": veredito, "capa": capa,
+            "gancho": gancho, "cenas": cenas, "fechamento": fechamento, "legenda": legenda,
+            "primeiro_comentario": primeiro_comentario, "base_legal": base_legal, "quem_grava": quem_grava,
+            "duracao": duracao, "observacoes": observacoes})
+        return f"Roteiro {item['codigo']} gravado ({item['status']})."
+    except Exception as e:
+        return _erro(e)
+
+
+@orbit.tool(structured_output=False)
+async def orbit_apagar_roteiro(codigo: str) -> str:
+    """Apaga um roteiro desta conta. Só quando a usuária pedir."""
+    try:
+        await cliente().apagar_roteiro(codigo)
+        return f"Roteiro {codigo} apagado desta conta."
     except Exception as e:
         return _erro(e)
 

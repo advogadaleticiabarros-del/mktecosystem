@@ -49,6 +49,12 @@ class Api:
                 "estilo": corpo["estilo"], "textos": corpo["textos"], "imagem": "https://api/media/a.jpg",
                 **({"imagens": paginas} if paginas else {}),
                 "avisos": [{"nivel": "atencao", "motivo": "Termo: longo"}]}})
+        if req.url.path.startswith("/roteiros/"):
+            if req.method == "DELETE":
+                return httpx.Response(204)
+            return httpx.Response(200, json={"codigo": req.url.path.rsplit("/", 1)[1], "status": "rascunho", **corpo})
+        if req.url.path == "/roteiros":
+            return httpx.Response(200, json=[{"codigo": "r1", "params": dict(req.url.params)}])
         if req.url.path.startswith(("/inspiracoes/", "/sons/")):
             if req.method == "DELETE" or req.url.path.endswith(("/previa", "/audio")):
                 return httpx.Response(204)
@@ -147,7 +153,8 @@ async def test_ferramentas_registradas():
                      "orbit_listar_pecas", "orbit_ver_peca", "orbit_aprovar_peca", "orbit_ver_marca",
                      "orbit_salvar_marca", "orbit_enviar_imagem", "orbit_salvar_modelo", "orbit_apagar_modelo",
                      "orbit_listar_inspiracoes", "orbit_salvar_inspiracao", "orbit_apagar_inspiracao",
-                     "orbit_listar_sons", "orbit_salvar_som", "orbit_apagar_som"}
+                     "orbit_listar_sons", "orbit_salvar_som", "orbit_apagar_som",
+                     "orbit_listar_roteiros", "orbit_salvar_roteiro", "orbit_apagar_roteiro"}
 
 
 def test_cada_projeto_aponta_o_proprio_arquivo_de_login(tmp_path, monkeypatch):
@@ -196,3 +203,17 @@ async def test_som_grava_ficha_e_audio_e_apaga(monkeypatch, tmp_path):
     assert "com áudio" in await servidor.orbit_salvar_som("whoosh.ogg", "efeito", "Whoosh", audio_arquivo=str(audio))
     assert [p[1] for p in api.pedidos if p[0] == "PUT"] == ["/sons/whoosh.ogg", "/sons/whoosh.ogg/audio"]
     assert "apagado" in await servidor.orbit_apagar_som("whoosh.ogg")
+
+
+@pytest.mark.anyio
+async def test_roteiro_grava_a_ficha_inteira_lista_por_periodo_e_apaga(monkeypatch):
+    api = Api()
+    monkeypatch.setattr(servidor, "_cliente", cli(api))
+    ficha = {"data": "2027-01-02", "hora": "19:00", "serie": "mito-ou-lei", "titulo": "Gritar", "gancho": "Grita?",
+             "cenas": [{"tempo": "0-3s", "tela": "Roleta", "fala": "Mito ou lei?"}], "legenda": "Texto #clt"}
+    assert "2027-01-02-gritar" in await servidor.orbit_salvar_roteiro("2027-01-02-gritar", **ficha)
+    metodo, caminho, corpo = [p for p in api.pedidos if p[0] == "PUT"][0]
+    assert caminho == "/roteiros/2027-01-02-gritar"
+    assert corpo["cenas"] == ficha["cenas"] and corpo["quem_grava"] == "motor" and corpo["veredito"] == ""
+    assert '"de": "2027-01-01"' in await servidor.orbit_listar_roteiros(de="2027-01-01")
+    assert "apagado" in await servidor.orbit_apagar_roteiro("2027-01-02-gritar")

@@ -29,6 +29,7 @@ from app.routers import (
     pautas,
     presenca,
     public,
+    roteiros,
     sons,
 )
 
@@ -77,6 +78,7 @@ app.include_router(aniversariantes.router)
 app.include_router(avaliacoes.router)
 app.include_router(inspiracoes.router)
 app.include_router(sons.router)
+app.include_router(roteiros.router)
 app.include_router(analise.router)
 app.include_router(chaves.router)
 app.include_router(presenca.router)
