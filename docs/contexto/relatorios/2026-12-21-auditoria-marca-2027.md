@@ -227,3 +227,28 @@ peças como argumento e aborta se o arquivo já existe.
 14.611 foi escrito de memória e **não foi conferido** no Planalto: a Dra. precisa conferir.
 
 **Pendente:** a aprovação da Jessica e da Dra. As decisões da continuação 8 continuam abertas.
+
+## Continuação 10 (22/12/2026): grade harmônica do feed
+
+**Pedido:** "qual seria uma sequência harmônica para postar? faça como se fosse a grade do feed".
+
+**Feito:** montei a imagem `producao/renovacao-2027/modelos/pecas/grade-feed-2027-v1.jpg`, que fica fora do git
+(regra `producao/**/*.jpg`).
+- Formato: 12 posições, uma semana de terça a domingo, 2 publicações por dia, conforme a regra da grade.
+- As capas de Reels aparecem cortadas no 3:4 do perfil.
+- Ordem de publicação:
+  1. terça: Manchete às 12h e Flagrante às 19h;
+  2. quarta: carrossel da gestante e Mito ou Lei;
+  3. quinta: Pergunta e Frase;
+  4. sexta: Notícia e Flagrante nº 2, a produzir;
+  5. sábado: Palavra de Ouro e Mito nº 2, a produzir;
+  6. domingo: Verbete às 12h e Domingo com a Dra. às 15h30.
+- O Recibo do 13º ficou de fora porque depende da data ("venceu ontem").
+
+**Decisões:**
+- Foto e tipografia se alternam na grade.
+- As duas peças com a Dra. não ficam vizinhas.
+- A faixa escura do "SALÁRIO" fica isolada entre peças claras.
+- São 12 peças, múltiplo de 3, para não desalinhar as linhas do feed atual.
+
+**Nada foi agendado.**
