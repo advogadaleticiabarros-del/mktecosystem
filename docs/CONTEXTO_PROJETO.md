@@ -1963,6 +1963,7 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
 - Conteúdo: 50 Reels de 02/01 a 28/02/2027 no visual 2027, em `producao/editorial-2027/` (envio com `enviar.py`).
   Detalhes e pendências em `docs/EDITORIAL_REELS_2027_JAN_FEV.md`. Nada agendado: os Reels antigos seguem na agenda até a
   Jessica aprovar os novos.
+- **No ar desde 22/12/2026:** publicado na VPS e os 50 roteiros enviados à conta da Letícia (todos em rascunho).
 
 ## Licença da Satelis Central (22/12/2026)
 - A Jessica quer vender a Orbit por assinatura pela Satelis Central (https://central.satelis.tech, produto `orbit-mkt`) e escolheu "a Central manda".

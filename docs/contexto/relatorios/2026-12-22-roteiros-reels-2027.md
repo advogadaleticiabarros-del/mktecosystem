@@ -18,7 +18,12 @@ Escolhas da Jessica: "Novo, no visual 2027" e "Janeiro e fevereiro".
 - Tela aberta no navegador com os 50 roteiros e API simulada, no computador e no celular (o título no celular foi
   corrigido depois da primeira foto). Filtro "Domingo com a Dra." mostra 9.
 - Conferidor: os 50 roteiros sem problemas; dias da semana batem com a grade.
-- **Não verificado:** publicação no servidor e envio para a conta da Letícia (ver abaixo).
+- Publicado na VPS em 22/12/2026 com a liberação da Jessica ("ESTA LIBERADO"): API reconstruída, migração em
+  `b7d9f1a3c5e8 (head)`, `/roteiros` responde 401 sem login; painel gerado (rota `/roteiros`) e copiado para
+  `/var/www/orbit-web/`.
+- `enviar.py` com o login da Letícia: 50 roteiros gravados; a listagem pela API devolveu 50 (25 Mito ou Lei,
+  16 Flagrantes, 9 Domingos), todos em rascunho, de 02/01 a 28/02/2027.
+- Não verificado: a tela no navegador com o login real (só com API simulada).
 
 ## Decisões
 - O status fica fora da ficha, para o Claude poder regravar o texto sem apagar a aprovação; mas texto diferente volta a
@@ -30,6 +35,6 @@ Escolhas da Jessica: "Novo, no visual 2027" e "Janeiro e fevereiro".
 - Conferir o Carnaval em Vitória/ES (08/02).
 
 ## Próxima sessão
-Se ainda não estiver no ar: publicar na VPS (`git pull`, `docker compose up -d --build` em `deploy/vps`, rebuild do web)
-e rodar `ORBIT_CREDENCIAIS=~/.orbit/leticia.env python producao/editorial-2027/enviar.py`. Skills: `contexto-orbit`,
+Já no ar e enviado. Próximo: acompanhar a aprovação na tela Roteiros e, quando um roteiro for aprovado e produzido,
+trocar o Reels antigo do mesmo dia (o antigo volta para a reserva). Skills: `contexto-orbit`,
 `voz-leticia`, `relatorio-final`.
