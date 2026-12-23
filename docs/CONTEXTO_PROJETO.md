@@ -11,6 +11,8 @@
 > **Papel e Ouro** (`docs/ESTILO_PAPEL_E_OURO.md`), aprovados pela Jessica, sem peça publicada; 05/11: estilo **Manchete**
 > (`docs/ESTILO_MANCHETE.md`), também aprovado pela Jessica, com 13 peças e nada publicado).
 
+- **Rodapé "Desenvolvido por Satelis" (22/12/2026):** `apps/web/components/selo-satelis.tsx` (logo do `satelis-logo.tsx`, segue o tema) no pé do `app-shell.tsx` e no topo da entrada (`app/login`). Pedido da Jessica: todo sistema dela sai com a assinatura e o logotipo da Satelis.
+
 ## O que é o Orbit
 
 "The Marketing Operating System" — SaaS de marketing multi-tenant. Tenant 0 (único

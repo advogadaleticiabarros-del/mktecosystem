@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SatelisProduto } from "@/components/satelis-logo";
+import { SeloSatelis } from "@/components/selo-satelis";
 import { SeletorCliente } from "@/components/seletor-cliente";
 import { CHAVE_CLIENTE } from "@/lib/api";
 import { useEu } from "@/lib/cliente";
@@ -269,6 +270,7 @@ export function AppShell({
           {headerActions && <div className="flex shrink-0 flex-wrap items-center gap-2">{headerActions}</div>}
         </header>
         <main className="w-full max-w-[1440px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <SeloSatelis className="mx-auto mb-4 print:hidden" />
       </div>
     </div>
   );

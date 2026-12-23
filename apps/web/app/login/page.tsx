@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { login } from "@/lib/api";
 import { SatelisProduto } from "@/components/satelis-logo";
+import { SeloSatelis } from "@/components/selo-satelis";
 
 // Tela de marca do caderno Satelis (tema Linho): frase em Cormorant com a palavra
 // de destaque em itálico cobre e as órbitas no rodapé. Tela pública: texto genérico,
@@ -80,9 +81,7 @@ export default function LoginPage() {
     >
       <div className="relative z-10 flex items-center justify-between gap-4 text-xs text-ink-muted">
         <SatelisProduto altura={24} />
-        <span className="hidden sm:inline">
-          Desenvolvido por <b className="font-medium text-ink">Satelis</b>
-        </span>
+        <SeloSatelis className="hidden sm:inline-flex" />
       </div>
 
       <div className="relative z-10 mx-auto mt-12 grid w-full max-w-[1100px] flex-1 items-start gap-12 sm:mt-16 lg:mt-24 lg:grid-cols-[1fr_320px] lg:gap-16">
