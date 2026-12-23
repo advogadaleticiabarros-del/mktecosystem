@@ -11,6 +11,7 @@
 > **Papel e Ouro** (`docs/ESTILO_PAPEL_E_OURO.md`), aprovados pela Jessica, sem peça publicada; 05/11: estilo **Manchete**
 > (`docs/ESTILO_MANCHETE.md`), também aprovado pela Jessica, com 13 peças e nada publicado).
 
+- **Next.js atualizado por segurança (23/12/2026):** `apps/web` de 15.5.20 para 15.5.31 (3 falhas críticas do `npm audit` corrigidas; o site é exportado estático, então o risco real era baixo). Build conferido.
 - **Rodapé "Desenvolvido por Satelis" (22/12/2026):** `apps/web/components/selo-satelis.tsx` (logo do `satelis-logo.tsx`, segue o tema) no pé do `app-shell.tsx` e no topo da entrada (`app/login`). Pedido da Jessica: todo sistema dela sai com a assinatura e o logotipo da Satelis.
 
 ## O que é o Orbit
