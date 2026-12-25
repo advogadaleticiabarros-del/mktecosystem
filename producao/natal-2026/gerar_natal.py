@@ -212,12 +212,94 @@ STORY_CLASSICA_3 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + f"""<scri
 {rodape("", 96, 1626)}
 """)
 
+# ── Opções 7 a 9 (25/12/2026, 3º pedido): "E se fizer com um presépio? Bem bonito?" ──────────────────────────────
+# 7 e 8 com foto real do Pexels esmaecendo no papel; 9 com o presépio em silhueta de ouro (presepio.svg, vetor feito à
+# mão, sem IA), centrado como cartão.
+PRESEPIO_LUZES = "10068742.jpg"   # 2000×3000, Doralin Tunas: presépio de madeira, pisca-pisca e pinhas, tons claros
+SAGRADA_FAMILIA = "5989265.jpg"   # 2000×2414, Guilman: Maria, José com a lanterna e o Menino na palha
+PRESEPIO_SVG = (AQUI / "presepio.svg").read_text(encoding="utf-8")
+
+
+def cabeca_nome_feed():
+    return f"""<img class=selo src="{SELO}" style="left:72px;top:58px;width:116px">
+<div class=a style="left:212px;top:88px;z-index:10">
+  <div class=k style="color:{CAFE}">Letícia Barros</div>
+  <div style="font:500 24px/1 'Libre Franklin';letter-spacing:.14em;color:{APOIO};margin-top:12px">OAB/ES 39.948</div>
+</div>"""
+
+
+def cabeca_simples_story():
+    return f"""<img class=selo src="{SELO}" style="left:96px;top:282px;width:132px">
+<div class=a style="left:254px;top:318px;z-index:10">
+  <div class=k style="color:{CAFE}">Letícia Barros</div>
+  <div style="font:500 24px/1 'Libre Franklin';letter-spacing:.14em;color:{APOIO};margin-top:12px">OAB/ES 39.948</div>
+</div>"""
+
+
+def presepio_ouro(left, top, w):
+    return f"<div class=a style=\"left:{left}px;top:{top}px;width:{w}px;z-index:5\">" + \
+        PRESEPIO_SVG.replace('width="1000" height="900"', f'width="{w}" height="{round(w * .9)}"') + "</div>"
+
+
+LATERAIS_FEED = ("linear-gradient(180deg,#000 0,#000 880px,transparent 1040px),"
+                 "linear-gradient(90deg,transparent 126px,#000 300px,#000 790px,transparent 954px)")
+LATERAIS_STORY = ("linear-gradient(180deg,transparent 230px,#000 300px,#000 1200px,transparent 1360px),"
+                  "linear-gradient(90deg,transparent 57px,#000 250px,#000 800px,transparent 985px)")
+
+# 7: igual à opção 1, com o presépio de madeira e luzes no lugar da árvore
+FEED_PRESEPIO_1 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + cabeca_nome_feed() + f"""
+{foto(FOTO(PRESEPIO_LUZES), 0, 430, 1080, 1010, "linear-gradient(180deg,transparent 0,#000 250px,#000 100%)", 1190, -106, -370)}
+<div class='a ser' style="left:72px;top:214px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:72px;top:372px;width:640px;font:italic 400 40px/1.28 'EB Garamond';z-index:10">Que a paz deste Natal chegue à sua casa.</div>
+""")
+STORY_PRESEPIO_1 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + cabeca_simples_story() + f"""
+{foto(FOTO(PRESEPIO_LUZES), 0, 720, 1080, 1200, "linear-gradient(180deg,transparent 0,#000 260px,#000 100%)", 1300, -166, -450)}
+<div class='a ser' style="left:96px;top:470px;font:500 150px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:96px;top:650px;width:820px;font:italic 400 54px/1.2 'EB Garamond';z-index:10">Que a paz deste Natal chegue à sua casa.</div>
+""")
+
+# 8: a Sagrada Família em foto inteira esmaecendo no papel, texto embaixo como cartão
+FEED_PRESEPIO_2 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + f"""
+{foto(FOTO(SAGRADA_FAMILIA), 0, 0, 1080, 1040, LATERAIS_FEED, 828, 126, 0)}
+<div class='a ser' style="left:72px;top:1000px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<img class=selo src="{SELO}" style="left:862px;top:984px;width:146px">
+<div class=a style="left:72px;top:1158px;width:760px;font:400 30px/1.42 'Libre Franklin';z-index:10">Obrigada por estar aqui em 2026.<br>Que o seu Natal seja de paz.</div>
+{rodape("", 72)}
+""")
+STORY_PRESEPIO_2 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + f"""
+{foto(FOTO(SAGRADA_FAMILIA), 0, 0, 1080, 1360, LATERAIS_STORY, 928, 57, 240)}
+<div class='a ser' style="left:96px;top:1330px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<img class=selo src="{SELO}" style="left:842px;top:1312px;width:150px">
+<div class=a style="left:96px;top:1484px;width:880px;font:400 40px/1.36 'Libre Franklin';z-index:10">Obrigada por estar aqui em 2026.<br>Que o seu Natal seja de paz.</div>
+{rodape("", 96, 1626)}
+""")
+
+# 9: presépio em silhueta de ouro, centrado, com a estrela-guia
+FEED_PRESEPIO_3 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + f"""
+<div class=topo><span>Letícia Barros</span><span>Natal · 2026</span></div>
+{presepio_ouro(40, 50, 1000)}
+<div class='a ser' style="left:0;right:0;top:890px;text-align:center;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:0;right:0;top:1048px;text-align:center;font:italic 400 40px/1.28 'EB Garamond';z-index:10">Que a luz deste Natal encontre a sua casa.<br>Obrigada por este ano.</div>
+<img class=selo src="{SELO}" style="left:482px;top:1190px;width:116px">
+""")
+STORY_PRESEPIO_3 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + f"""
+<div class='a k' style="left:96px;top:292px;z-index:10">Letícia Barros</div>
+<div class='a k' style="right:96px;top:292px;z-index:10">Natal · 2026</div>
+{presepio_ouro(0, 300, 1080)}
+<div class='a ser' style="left:0;right:0;top:1210px;text-align:center;font:500 150px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:0;right:0;top:1394px;text-align:center;font:italic 400 52px/1.24 'EB Garamond';z-index:10">Que a luz deste Natal<br>encontre a sua casa.</div>
+<img class=selo src="{SELO}" style="left:480px;top:1548px;width:120px">
+""")
+
 PECAS = [("natal-feed-arvore", FEED_ARVORE, 1440), ("natal-feed-presente", FEED_PRESENTE, 1440),
          ("natal-feed-palavra", FEED_PALAVRA, 1440), ("natal-story-arvore", STORY_ARVORE, 1920),
          ("natal-story-presente", STORY_PRESENTE, 1920), ("natal-story-palavra", STORY_PALAVRA, 1920),
          ("natal-feed-classica-1", FEED_CLASSICA_1, 1440), ("natal-feed-classica-2", FEED_CLASSICA_2, 1440),
          ("natal-feed-classica-3", FEED_CLASSICA_3, 1440), ("natal-story-classica-1", STORY_CLASSICA_1, 1920),
-         ("natal-story-classica-2", STORY_CLASSICA_2, 1920), ("natal-story-classica-3", STORY_CLASSICA_3, 1920)]
+         ("natal-story-classica-2", STORY_CLASSICA_2, 1920), ("natal-story-classica-3", STORY_CLASSICA_3, 1920),
+         ("natal-feed-presepio-1", FEED_PRESEPIO_1, 1440), ("natal-feed-presepio-2", FEED_PRESEPIO_2, 1440),
+         ("natal-feed-presepio-3", FEED_PRESEPIO_3, 1440), ("natal-story-presepio-1", STORY_PRESEPIO_1, 1920),
+         ("natal-story-presepio-2", STORY_PRESEPIO_2, 1920), ("natal-story-presepio-3", STORY_PRESEPIO_3, 1920)]
 
 
 def main():

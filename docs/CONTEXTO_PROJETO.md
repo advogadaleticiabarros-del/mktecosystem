@@ -1968,10 +1968,10 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   Jessica aprovar os novos.
 - **No ar desde 22/12/2026:** publicado na VPS e os 50 roteiros enviados à conta da Letícia (todos em rascunho).
 
-## Natal 2026 no visual 2027 (24/12/2026)
-- 6 opções de post de Natal (árvore em foto, presente com fita e lacre, palavra NATAL e 3 com árvore clássica desenhada
-  em `arvore.js`) e Stories/status do WhatsApp de cada uma, claras, com o selo da Dra.: `producao/natal-2026/`
-  (gerador `gerar_natal.py`, artes em `pecas/`).
+## Natal 2026 no visual 2027 (24 e 25/12/2026)
+- 9 opções de post de Natal (árvore em foto, presente com fita e lacre, palavra NATAL, 3 com árvore clássica desenhada
+  em `arvore.js` e 3 com presépio: 2 em foto do Pexels e 1 em silhueta de ouro, `presepio.svg`) e Stories/status do
+  WhatsApp de cada uma, claras, com o selo da Dra.: `producao/natal-2026/` (gerador `gerar_natal.py`, artes em `pecas/`).
 - Conferência: https://claude.ai/artifact/YEYJymCR7vNSzv72YSYLVE. Nada no Orbit nem agendado até a escolha delas.
 - Relatório: `docs/contexto/relatorios/2026-12-24-natal-2026-criativos.md`.
 

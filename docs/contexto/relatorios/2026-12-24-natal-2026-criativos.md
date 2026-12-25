@@ -37,9 +37,25 @@ logotipo da Dra."
 - Página de conferência atualizada no mesmo link (versão 2), com as seis opções.
 - Candidatas baixadas e não usadas: `producao/natal-2026/fotos/candidatas/` (fora do git, como todo JPG de `producao/`).
 
+### Terceiro pedido (25/12, 7h30): opções 7 a 9 com presépio
+- Jessica: "E se fizer com um presépio? Bem bonito?"
+- `gerar_natal.py` ganhou `natal-feed-presepio-{1,2,3}` e `natal-story-presepio-{1,2,3}`:
+  7. **Presépio de madeira**: foto Pexels 10068742 (Doralin Tunas), tons claros com pisca-pisca e pinhas, na diagramação
+     da opção 1; nome e OAB ao lado do selo (a etiqueta da opção 1 cobriria as figuras). "Feliz Natal. Que a paz deste
+     Natal chegue à sua casa."
+  8. **Sagrada Família**: foto Pexels 5989265 (Guilman), descendo do alto e esmaecida nas laterais e embaixo, texto
+     embaixo como cartão. "Feliz Natal. Obrigada por estar aqui em 2026. Que o seu Natal seja de paz."
+  9. **Presépio em ouro**: `producao/natal-2026/presepio.svg`, vetor desenhado à mão (estábulo, José com cajado, Maria
+     ajoelhada, Menino com halo, estrela-guia), centrado. "Feliz Natal. Que a luz deste Natal encontre a sua casa.
+     Obrigada por este ano." (Stories sem a última frase.)
+- Outras fotos baixadas e não usadas: 5989258, 38391916 (figura parece recortada e colada), 41205342 (figuras pequenas).
+- Página de conferência no mesmo link, versão 3, com as nove opções e o texto alternativo de cada uma.
+
 ## Verificado
 - As 12 artes foram abertas e conferidas: sem corte, sem sobreposição, nada abaixo de 24 px, Stories sem texto nos
   250 px do topo e da base. Nas 4 a 6, corrigido o corte reto do brilho na borda do canvas e duas quebras de linha.
+- Opções 7 a 9 abertas e conferidas do mesmo jeito. No rascunho, a 7 cortava o presépio (zoom alto) e a vinheta oval
+  da 8 apagava o Menino; os dois foram refeitos antes da versão final.
 - Página de conferência publicada (versão 2). Não verificado: aparência dela no celular da Jessica.
 - Nada foi enviado ao Orbit nem agendado.
 
@@ -50,11 +66,14 @@ logotipo da Dra."
   no banco gratuito e imagem gerada por IA está fora do manual 2027. Vermelho entra só nos enfeites, a pedido dela; o
   papel continua gelo (feed claro).
 - Texto sem tríades, sem "não é X, é Y" e sem frase de efeito (vetos de 21/12/2026).
+- Presépio: duas fotos reais (o pedido era "bem bonito", e o banco tinha boas opções) e uma em silhueta de ouro, que
+  combina com a marca sem depender de foto. Nada de moldura em volta das fotos (vetada como "brega" em 21/12/2026):
+  elas esmaecem no papel.
 - Horário sugerido: feed na sexta 25/12 às 12h, porque o editorial (`docs/EDITORIAL_DO_FEED.md`, linha 13) deixa o dia
   livre para a mensagem de Natal; Stories e status na noite de 24 ou na manhã de 25.
 
 ## Pendente
-- Jessica e a Dra. escolhem a opção de feed e os Stories (decisão delas).
+- Jessica e a Dra. escolhem a opção de feed e os Stories entre as nove (decisão delas; cartão #327 no Satelis Central).
 - Depois da escolha: subir a arte no Orbit (`orbit_criar_peca` ou peça manual) e agendar 25/12 às 12h, só com o
   "aprovar" dela por escrito. Stories e status são postados à mão pelo celular.
 

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900">
+  <!-- Presépio em silhueta de ouro (Natal 2026, opção 9). Desenhado à mão em vetor, sem IA. -->
+  <defs>
+    <linearGradient id="ouroP" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E4416"/>
+      <stop offset=".28" stop-color="#9C7A2E"/>
+      <stop offset=".46" stop-color="#D6B05A"/>
+      <stop offset=".52" stop-color="#F2DC98"/>
+      <stop offset=".58" stop-color="#C89D45"/>
+      <stop offset=".8" stop-color="#8C6B2C"/>
+      <stop offset="1" stop-color="#5E4416"/>
+    </linearGradient>
+    <!-- para traços retos (vigas, esteios, cajado): coordenadas da página, senão a linha vertical some -->
+    <linearGradient id="ouroU" gradientUnits="userSpaceOnUse" x1="150" y1="260" x2="850" y2="820">
+      <stop offset="0" stop-color="#6E5220"/>
+      <stop offset=".3" stop-color="#B8923F"/>
+      <stop offset=".45" stop-color="#E8CB7E"/>
+      <stop offset=".5" stop-color="#F6E3A8"/>
+      <stop offset=".56" stop-color="#C89D45"/>
+      <stop offset=".8" stop-color="#8C6B2C"/>
+      <stop offset="1" stop-color="#5E4416"/>
+    </linearGradient>
+    <linearGradient id="ouroV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6E3A8"/>
+      <stop offset=".4" stop-color="#D6B05A"/>
+      <stop offset="1" stop-color="#8C6B2C"/>
+    </linearGradient>
+    <radialGradient id="luzEstrela">
+      <stop offset="0" stop-color="#F3DFA2" stop-opacity=".8"/>
+      <stop offset=".35" stop-color="#E9D29A" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#E9D29A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="luzMenino">
+      <stop offset="0" stop-color="#FFF4CF" stop-opacity="1"/>
+      <stop offset=".4" stop-color="#F0D68E" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#F0D68E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="raio" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="560">
+      <stop offset="0" stop-color="#C89D45" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#C89D45" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="chao" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9C7A2E" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#9C7A2E" stop-opacity=".9"/>
+      <stop offset=".8" stop-color="#9C7A2E" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#9C7A2E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sombra" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3C2814" flood-opacity=".22"/>
+    </filter>
+  </defs>
+
+  <!-- luz da estrela e raios descendo sobre o estábulo -->
+  <circle cx="500" cy="150" r="240" fill="url(#luzEstrela)"/>
+  <g stroke="url(#raio)" stroke-width="3" stroke-linecap="round">
+    <line x1="500" y1="170" x2="300" y2="560"/>
+    <line x1="500" y1="170" x2="400" y2="560"/>
+    <line x1="500" y1="170" x2="600" y2="560"/>
+    <line x1="500" y1="170" x2="700" y2="560"/>
+  </g>
+
+  <g filter="url(#sombra)">
+    <!-- estrela-guia: 4 pontas longas (a de baixo aponta para a manjedoura) e 4 curtas em diagonal -->
+    <path fill="url(#ouroP)" transform="rotate(45 500 150)"
+      d="M500 104 L506 144 L546 150 L506 156 L500 196 L494 156 L454 150 L494 144 Z"/>
+    <path fill="url(#ouroP)" d="M500 46 L512 138 L590 150 L512 162 L500 300 L488 162 L410 150 L488 138 Z"/>
+    <circle cx="500" cy="150" r="8" fill="#FFF6D8"/>
+
+    <!-- estábulo: vigas do telhado cruzadas no alto e dois esteios -->
+    <g stroke="url(#ouroU)" stroke-linecap="round" fill="none">
+      <line x1="262" y1="452" x2="262" y2="800" stroke-width="13"/>
+      <line x1="738" y1="452" x2="738" y2="800" stroke-width="13"/>
+      <line x1="246" y1="456" x2="754" y2="456" stroke-width="6" opacity=".6"/>
+      <line x1="186" y1="488" x2="530" y2="298" stroke-width="15"/>
+      <line x1="814" y1="488" x2="470" y2="298" stroke-width="15"/>
+    </g>
+
+    <!-- José, de pé, cabeça inclinada para o Menino, mão no cajado -->
+    <g transform="matrix(.96 0 0 .96 -26 32)">
+      <line x1="466" y1="492" x2="471" y2="800" stroke="url(#ouroU)" stroke-width="8" stroke-linecap="round"/>
+      <path fill="url(#ouroP)" d="M392 466 C410 466 422 478 424 494 L422 502 L428 512 L424 516
+        C428 524 428 532 422 538 C420 540 426 544 432 548 C444 556 454 570 458 584
+        C462 580 470 580 474 586 C477 592 474 600 468 602 C460 605 452 607 446 610
+        C448 640 450 690 456 740 C458 770 464 790 474 800 L326 800
+        C334 776 338 750 340 720 C342 650 346 590 354 556 C358 532 362 508 366 490 C372 474 382 466 392 466 Z"/>
+      <g fill="none" stroke="#F6E3A8" stroke-linecap="round">
+        <path d="M421 497 C406 510 399 530 402 560" stroke-width="2.5" opacity=".6"/>
+        <path d="M396 600 C392 660 388 720 384 790" stroke-width="2" opacity=".35"/>
+      </g>
+    </g>
+
+    <!-- Maria, ajoelhada, de mãos postas -->
+    <g transform="translate(14 0)">
+      <path fill="url(#ouroP)" d="M600 610 C588 610 579 617 577 628 L575 636 C572 641 568 646 567 650 L572 653
+        L571 658 C572 662 574 665 578 667 L584 674 C576 678 566 680 559 675 C556 668 553 662 550 659
+        C546 656 543 660 544 665 C545 676 552 690 568 698 C580 702 590 704 596 706
+        C588 722 576 760 566 800 L708 800 C700 770 684 736 664 706 C648 680 634 656 628 636
+        C624 620 614 610 600 610 Z"/>
+      <g fill="none" stroke="#F6E3A8" stroke-linecap="round">
+        <path d="M579 624 C592 640 598 662 597 694" stroke-width="2.5" opacity=".6"/>
+        <path d="M640 716 C652 746 662 772 670 798" stroke-width="2" opacity=".35"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- luz do Menino -->
+  <circle cx="500" cy="722" r="92" fill="url(#luzMenino)"/>
+
+  <g filter="url(#sombra)">
+    <!-- manjedoura com palha, o Menino e o halo -->
+    <g stroke="url(#ouroU)" stroke-width="7" stroke-linecap="round">
+      <line x1="458" y1="764" x2="488" y2="800"/>
+      <line x1="488" y1="764" x2="458" y2="800"/>
+      <line x1="512" y1="764" x2="542" y2="800"/>
+      <line x1="542" y1="764" x2="512" y2="800"/>
+    </g>
+    <path fill="url(#ouroP)" d="M438 734 L562 734 L548 768 L452 768 Z"/>
+    <g stroke="#B8923F" stroke-width="3" stroke-linecap="round">
+      <line x1="446" y1="734" x2="432" y2="720"/><line x1="458" y1="734" x2="452" y2="716"/>
+      <line x1="544" y1="734" x2="552" y2="716"/><line x1="556" y1="734" x2="572" y2="722"/>
+    </g>
+    <circle cx="470" cy="714" r="24" fill="#FFF4CF" fill-opacity=".55" stroke="#C89D45" stroke-width="3"/>
+    <path fill="url(#ouroV)" d="M478 708 C500 699 536 702 548 714 C553 722 548 733 534 735 L482 735 C472 731 471 714 478 708 Z"/>
+    <circle cx="470" cy="716" r="13.5" fill="url(#ouroV)"/>
+  </g>
+
+  <!-- chão -->
+  <rect x="140" y="798" width="720" height="5" rx="2.5" fill="url(#chao)"/>
+
+  <!-- brilhos -->
+  <g fill="#D6B05A">
+    <path d="M350 118 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 Z"/>
+    <path d="M656 86 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/>
+    <path d="M634 232 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
+    <path d="M372 252 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5 Z"/>
+  </g>
+</svg>
