@@ -1,0 +1,167 @@
+<title>Natal da Dra. Letícia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* Layout: folha de conferência em papel gelo; cada opção é uma linha com o post e o Stories lado a lado,
+   e os textos (legenda, comentário, alt) ficam numa coluna de leitura logo abaixo. */
+:root{
+  --papel:#F6F5F1; --cartao:#FFFFFF; --champ:#E9DABD; --tinta:#2E2520; --apoio:#6B5848;
+  --ouro:#8C6B2C; --fio:#C9A962; --linha:rgba(46,37,32,.14);
+  --f-titulo:'EB Garamond', Georgia, 'Times New Roman', serif;
+  --f-texto:'Libre Franklin', 'Segoe UI', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --papel:#211B17; --cartao:#2B241F; --champ:#3A3027; --tinta:#F3EDE3; --apoio:#C9B9A6;
+  --ouro:#D9BC7A; --fio:#B8923F; --linha:rgba(243,237,227,.16); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#211B17; --cartao:#2B241F; --champ:#3A3027; --tinta:#F3EDE3; --apoio:#C9B9A6;
+  --ouro:#D9BC7A; --fio:#B8923F; --linha:rgba(243,237,227,.16); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font:400 16px/1.55 var(--f-texto);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.faixa{height:6px;margin:0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));background:linear-gradient(90deg,#8C6B2C,#E9D39A 28%,#B8923F 52%,#F2E2B0 74%,#9A7733)}
+main{max-width:1040px;margin:0 auto}
+header{padding-block:40px 28px;border-bottom:1px solid var(--linha)}
+.k{font:600 12px/1 var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--ouro)}
+h1{font:500 clamp(36px,6vw,56px)/1.02 var(--f-titulo);margin:14px 0 12px;text-wrap:balance}
+h1 i{color:var(--ouro);font-weight:500}
+.lead{max-width:62ch;color:var(--apoio);margin:0}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{font:500 13px/1 var(--f-texto);padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--cartao)}
+.pill b{color:var(--ouro);font-weight:600}
+section{padding-block:36px;border-bottom:1px solid var(--linha)}
+h2{font:500 32px/1.1 var(--f-titulo);margin:6px 0 6px;text-wrap:balance}
+h2 i{color:var(--ouro)}
+.sub{color:var(--apoio);margin:0 0 20px;max-width:62ch}
+.par{display:grid;grid-template-columns:4fr 3fr;gap:20px;align-items:end}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 18px 34px -22px rgba(46,37,32,.55)}
+figcaption{font:500 13px/1.3 var(--f-texto);color:var(--apoio);margin-top:10px;display:flex;justify-content:space-between;gap:8px}
+figcaption b{color:var(--tinta);font-weight:600}
+.na-arte{margin-top:18px;padding:16px 18px;background:var(--cartao);border:1px solid var(--linha);border-radius:4px}
+.na-arte p{margin:6px 0 0;font:italic 400 20px/1.35 var(--f-titulo)}
+.textos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:4px;padding:18px 20px;min-width:0}
+.bloco h3{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px;font:600 12px/1 var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--ouro)}
+.bloco pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font:400 15px/1.6 var(--f-texto);color:var(--tinta)}
+button.copiar{font:600 12px/1 var(--f-texto);letter-spacing:.06em;color:var(--tinta);background:var(--champ);border:1px solid var(--linha);border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+button.copiar:hover{border-color:var(--fio)}
+button.copiar:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.alt{font-size:14px;color:var(--apoio);margin:0}
+.lista{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.lista li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--linha)}
+.lista li:last-child{border-bottom:0;padding-bottom:0}
+.lista span:first-child{font:600 13px/1.5 var(--f-texto);color:var(--ouro)}
+.ok{color:var(--apoio)}
+.ok b{color:var(--tinta)}
+@media (max-width:720px){.par,.textos{grid-template-columns:1fr}.lista li{grid-template-columns:1fr;gap:2px}}
+</style>
+
+<div class="faixa"></div>
+<main>
+  <header>
+    <div class="k">Conferência · 24/12/2026</div>
+    <h1>Natal da Dra. Letícia, <i>três opções</i></h1>
+    <p class="lead">Post de feed (1080 × 1440) e Stories ou status do WhatsApp (1080 × 1920) para cada ideia, no visual 2027: papel gelo e champagne, ouro metálico e o selo da Dra. Escolha uma opção de feed e um ou mais Stories. Nada foi agendado.</p>
+    <div class="status">
+      <span class="pill"><b>Feed:</b> sexta 25/12, 12h (dia livre no editorial)</span>
+      <span class="pill"><b>Stories e status:</b> hoje na ceia ou amanhã cedo</span>
+      <span class="pill"><b>Textos novos:</b> curtos, sem citação de lei</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="k">Opção 1</div>
+    <h2>A <i>árvore</i></h2>
+    <p class="sub">Foto real de uma árvore champagne e dourada numa sala clara, esmaecendo no papel. O selo da Dra. abre a peça, ao lado de "Natal · 2026".</p>
+    <div class="par">
+      <figure><img src="img/natal-feed-arvore-v1.jpg" alt="Post de Natal: árvore dourada numa sala clara, com Feliz Natal e o agradecimento" width="810" height="1080"><figcaption><b>Feed</b><span>natal-feed-arvore-v1.jpg</span></figcaption></figure>
+      <figure><img src="img/natal-story-arvore-v1.jpg" alt="Stories de Natal: a mesma árvore, com Feliz Natal e o selo no topo" width="608" height="1081"><figcaption><b>Stories e status</b><span>natal-story-arvore-v1.jpg</span></figcaption></figure>
+    </div>
+    <div class="na-arte"><div class="k">Texto na arte</div><p>Feliz Natal. Obrigada por cada história que você me confiou este ano.</p></div>
+  </section>
+
+  <section>
+    <div class="k">Opção 2</div>
+    <h2>O <i>presente</i></h2>
+    <p class="sub">Papel champagne amarrado com fita de ouro. O logotipo, no miolo café, faz o lacre no cruzamento da fita. Assinada como cartão.</p>
+    <div class="par">
+      <figure><img src="img/natal-feed-presente-v1.jpg" alt="Post de Natal: papel champagne com fita dourada e lacre com o logotipo" width="810" height="1080"><figcaption><b>Feed</b><span>natal-feed-presente-v1.jpg</span></figcaption></figure>
+      <figure><img src="img/natal-story-presente-v1.jpg" alt="Stories de Natal: o mesmo cartão com fita dourada, na vertical" width="608" height="1081"><figcaption><b>Stories e status</b><span>natal-story-presente-v1.jpg</span></figcaption></figure>
+    </div>
+    <div class="na-arte"><div class="k">Texto na arte</div><p>Obrigada por estar aqui em 2026. Feliz Natal. Com carinho, Letícia Barros.</p></div>
+  </section>
+
+  <section>
+    <div class="k">Opção 3</div>
+    <h2>A palavra <i>Natal</i></h2>
+    <p class="sub">Estilo Palavra de Ouro: "NATAL" em ouro metálico, faixa de foto de um enfeite champagne entre fios dourados e o selo fechando no rodapé.</p>
+    <div class="par">
+      <figure><img src="img/natal-feed-palavra-v1.jpg" alt="Post de Natal: a palavra Natal em ouro, foto de enfeite champagne e é tempo de agradecer" width="810" height="1080"><figcaption><b>Feed</b><span>natal-feed-palavra-v1.jpg</span></figcaption></figure>
+      <figure><img src="img/natal-story-palavra-v1.jpg" alt="Stories de Natal: a palavra Natal em ouro com o enfeite e o selo" width="608" height="1081"><figcaption><b>Stories e status</b><span>natal-story-palavra-v1.jpg</span></figcaption></figure>
+    </div>
+    <div class="na-arte"><div class="k">Texto na arte</div><p>Natal: é tempo de agradecer. Obrigada por este ano. Que o seu Natal tenha mesa cheia e casa em paz.</p></div>
+  </section>
+
+  <section>
+    <div class="k">Para o post do feed</div>
+    <h2>Legenda e <i>primeiro comentário</i></h2>
+    <p class="sub">A legenda serve para qualquer uma das três opções. O comentário não leva a linha de base legal, porque a peça não cita lei.</p>
+    <div class="textos">
+      <div class="bloco">
+        <h3>Legenda <button class="copiar" type="button" id="copiar-legenda" data-alvo="legenda">Copiar</button></h3>
+        <pre id="legenda">Feliz Natal 🤍
+
+Obrigada por estar aqui em 2026. Por cada pergunta nos comentários e por cada post que você mandou para uma amiga que precisava ler.
+
+Que o seu Natal seja de descanso, com gente querida por perto.
+
+Com carinho,
+Letícia Barros
+Advogada · OAB/ES 39.948
+
+#FelizNatal #Natal2026 #DireitosDaMulher #AdvogadaVitóriaES</pre>
+      </div>
+      <div class="bloco">
+        <h3>Primeiro comentário <button class="copiar" type="button" id="copiar-comentario" data-alvo="comentario">Copiar</button></h3>
+        <pre id="comentario">💬 Qual é a tradição de Natal que não pode faltar na sua família?</pre>
+        <h3 style="margin-top:22px">Texto alternativo</h3>
+        <p class="alt"><b>Opção 1:</b> Arte de Natal da advogada Letícia Barros: árvore de Natal dourada e champagne numa sala clara, com o texto Feliz Natal e obrigada por cada história que você me confiou este ano.</p>
+        <p class="alt" style="margin-top:8px"><b>Opção 2:</b> Arte de Natal da advogada Letícia Barros: papel champagne amarrado com fita dourada e lacre com o logotipo, com o texto obrigada por estar aqui em 2026, Feliz Natal.</p>
+        <p class="alt" style="margin-top:8px"><b>Opção 3:</b> Arte de Natal da advogada Letícia Barros: a palavra Natal em dourado sobre papel claro, foto de um enfeite champagne e o texto é tempo de agradecer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="k">Antes de publicar</div>
+    <h2>O que já foi <i>conferido</i></h2>
+    <ul class="lista ok">
+      <li><span>OAB</span><span><b>Mensagem institucional</b>, sem oferta de serviço, sem promessa e sem caso de cliente. OAB/ES 39.948 na arte e na legenda.</span></li>
+      <li><span>Meta</span><span><b>Fotos reais do Pexels</b> (uso comercial liberado), nenhuma imagem feita por IA, 4 hashtags (limite de 5).</span></li>
+      <li><span>Marca 2027</span><span><b>Feed claro</b>, ouro metálico com brilho, faixas douradas no topo e no rodapé, texto em ouro escuro e nada abaixo de 24 px.</span></li>
+      <li><span>Stories</span><span><b>Nada importante</b> nos 250 px do topo e da base, onde ficam o nome do perfil e a barra de resposta (vale também para o status do WhatsApp).</span></li>
+      <li><span>Texto</span><span><b>Sem fórmulas de efeito</b> e sem "não é X, é Y". A Dra. só precisa ler e aprovar o tom.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+document.querySelectorAll('button.copiar').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var alvo = document.getElementById(b.dataset.alvo);
+    var texto = alvo.textContent;
+    function marcar() {
+      var r = document.createRange(); r.selectNodeContents(alvo);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Selecionado';
+    }
+    try {
+      navigator.clipboard.writeText(texto).then(function () { b.textContent = 'Copiado'; }, marcar);
+    } catch (e) { marcar(); }
+    setTimeout(function () { b.textContent = 'Copiar'; }, 2200);
+  });
+});
+</script>

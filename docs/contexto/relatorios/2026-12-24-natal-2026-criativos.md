@@ -1,0 +1,50 @@
+# Natal 2026: criativos de feed e Stories no visual 2027 (24/12/2026)
+
+## Pedido
+Jessica, 24/12/2026 às 20h50: "criativo estático de Natal para o Instagram da Dra. Letícia, com a nova aparência, 3
+variações para escolher, em um deles uma árvore de Natal linda, posts claros mas dentro da identidade da Dra.; faça também
+3 variações para Stories e status do WhatsApp. Acolhedor, em forma de agradecimento e simples, coisas curtas, use o
+logotipo da Dra."
+
+## Feito
+- `producao/natal-2026/gerar_natal.py`: gera as 6 artes usando a base das artes v3 da marca 2027
+  (`producao/renovacao-2027/modelos/gerar_estilos.py` e `gerar_v3.py`: paleta, texturas reais, faixas douradas, rodapé).
+  `RASCUNHO=<pasta>` gera numa pasta temporária, sem contar versão; sem ele, aborta se o arquivo já existir.
+- Três ideias, cada uma no feed (1080×1440) e no Stories/status (1080×1920), em `producao/natal-2026/pecas/*-v1.jpg`:
+  1. **Árvore**: foto real (Pexels 19189126, Valeria Boltneva) esmaecendo no papel gelo, selo dourado no topo;
+     "Feliz Natal. Obrigada por cada história que você me confiou este ano."
+  2. **Presente**: papel champagne amarrado com fita de ouro, o selo com miolo café como lacre no cruzamento;
+     "Obrigada por estar aqui em 2026. Feliz Natal. Com carinho, Letícia Barros."
+  3. **Palavra NATAL** (estilo Palavra de Ouro): faixa de foto de enfeite champagne (Pexels 14561651, Jonathan Borba),
+     selo no rodapé; "é tempo de agradecer. Obrigada por este ano. Que o seu Natal tenha mesa cheia e casa em paz."
+- Fotos baixadas em `producao/natal-2026/fotos/` (também 14561648, 14561649 e 19369861, não usadas).
+- Logotipo: `logo/logo-sem-fundo.png` (selo dourado transparente) e `logo/logo-800x800.png` (miolo café).
+- Página de conferência (regra de 11/11/2026): `producao/natal-2026/conferencia/index.html`, publicada em
+  https://claude.ai/artifact/YEYJymCR7vNSzv72YSYLVE (artes, texto de cada arte, legenda, primeiro comentário, texto
+  alternativo, horário sugerido e checagem OAB/Meta/marca).
+- Legenda única para as três opções (4 hashtags) e primeiro comentário só com a pergunta 💬, sem linha de base legal
+  (peça institucional, sem citação de lei).
+
+## Verificado
+- As 6 artes foram abertas e conferidas uma a uma: sem corte, sem sobreposição, nada abaixo de 24 px, Stories sem texto
+  nos 250 px do topo e da base.
+- Página de conferência publicada (versão 1). Não verificado: aparência dela no celular da Jessica.
+- Nada foi enviado ao Orbit nem agendado.
+
+## Decisões e porquês
+- Selo fora do lado do "NATAL": no primeiro rascunho ele ficava colado na palavra e lia "NATALO"; foi para o rodapé.
+- Etiqueta da assinatura da opção 1 à direita, sobre o sofá, para não cobrir os presentes sob a árvore.
+- Foto real do Pexels em vez de árvore desenhada ou gerada por IA (manual 2027: nada de imagem de IA no feed).
+- Texto sem tríades, sem "não é X, é Y" e sem frase de efeito (vetos de 21/12/2026).
+- Horário sugerido: feed na sexta 25/12 às 12h, porque o editorial (`docs/EDITORIAL_DO_FEED.md`, linha 13) deixa o dia
+  livre para a mensagem de Natal; Stories e status na noite de 24 ou na manhã de 25.
+
+## Pendente
+- Jessica e a Dra. escolhem a opção de feed e os Stories (decisão delas).
+- Depois da escolha: subir a arte no Orbit (`orbit_criar_peca` ou peça manual) e agendar 25/12 às 12h, só com o
+  "aprovar" dela por escrito. Stories e status são postados à mão pelo celular.
+
+## Próxima sessão
+- Se ela escolher: enviar a arte escolhida ao Orbit como peça nova e agendar 25/12 12h (skill `instagram-marketing` ou
+  conector `orbit`), com a legenda e o comentário da página de conferência.
+- Ajuste pedido em alguma arte: subir `VERSAO` para `v2` em `gerar_natal.py` (a v1 fica guardada).

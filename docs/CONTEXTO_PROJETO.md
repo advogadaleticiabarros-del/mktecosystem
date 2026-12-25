@@ -1968,6 +1968,12 @@ em texto (`Grupo | Título | /endereco/ | nota`). Nunca pôr a lista de um clien
   Jessica aprovar os novos.
 - **No ar desde 22/12/2026:** publicado na VPS e os 50 roteiros enviados à conta da Letícia (todos em rascunho).
 
+## Natal 2026 no visual 2027 (24/12/2026)
+- 3 opções de post de Natal (árvore, presente com fita e lacre, palavra NATAL) e 3 de Stories/status do WhatsApp, claras,
+  com o selo da Dra.: `producao/natal-2026/` (gerador `gerar_natal.py`, artes em `pecas/`).
+- Conferência: https://claude.ai/artifact/YEYJymCR7vNSzv72YSYLVE. Nada no Orbit nem agendado até a escolha delas.
+- Relatório: `docs/contexto/relatorios/2026-12-24-natal-2026-criativos.md`.
+
 ## Licença da Satelis Central (22/12/2026)
 - A Jessica quer vender a Orbit por assinatura pela Satelis Central (https://central.satelis.tech, produto `orbit-mkt`) e escolheu "a Central manda".
 - `apps/api/app/services/licenca_satelis.py` (testes em `tests/test_licenca_satelis.py`): na subida e a cada 15 min (job `job_licencas` no agendador), copia da Central o estado dos clientes cadastrados lá, ligados pelo **endereço = slug do tenant**.
