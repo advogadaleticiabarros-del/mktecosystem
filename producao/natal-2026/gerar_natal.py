@@ -138,9 +138,86 @@ STORY_PALAVRA = pagina(1080, 1920, "#F6F5F1", "fib", NATAL + f"""
 {rodape("", 96, 1626)}
 """)
 
+# ── Opções 4 a 6 (24/12/2026, 2º pedido): "mais 3 versões parecidas com a primeira, a árvore verde com bolas vermelhas
+# e douradas, laços vermelhos pequenos, laços dourados grandes e estrela dourada em cima". Nenhuma foto do banco
+# gratuito tinha tudo isso: a árvore é desenhada em canvas por arvore.js (sem IA), no papel gelo da opção 1.
+ARVORE_JS = (AQUI / "arvore.js").read_text(encoding="utf-8")
+
+
+def arvore_desenhada(id_, left, top, w, h, cx, topo, base, meia, semente):
+    return (f"<canvas id={id_} class=a style=\"left:{left}px;top:{top}px;z-index:4\"></canvas>"
+            f"<script>arvore(document.getElementById('{id_}'),{{w:{w},h:{h},cx:{cx},topo:{topo},base:{base},"
+            f"meia:{meia},semente:{semente}}});</script>")
+
+
+def cabeca_feed():
+    return f"""<script>{ARVORE_JS}</script>
+<img class=selo src="{SELO}" style="left:72px;top:58px;width:116px">
+<div class='a k' style="left:212px;top:104px;z-index:10">Natal · 2026</div>"""
+
+
+def cabeca_story():
+    return f"""<script>{ARVORE_JS}</script>
+<img class=selo src="{SELO}" style="left:96px;top:282px;width:132px">
+<div class=a style="left:254px;top:318px;z-index:10">
+  <div class=k style="color:{CAFE}">Letícia Barros</div>
+  <div style="font:500 24px/1 'Libre Franklin';letter-spacing:.14em;color:{APOIO};margin-top:12px">OAB/ES 39.948</div>
+</div>"""
+
+
+TITULO = "Feliz <i class=ouro style=\"font-weight:500\">Natal.</i>"
+
+# 4: igual à opção 1, com a árvore à direita no lugar da foto
+FEED_CLASSICA_1 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + cabeca_feed() + f"""
+<div class='a ser' style="left:72px;top:214px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:72px;top:372px;width:560px;font:italic 400 40px/1.28 'EB Garamond';z-index:10">Obrigada por cada história que você me confiou este ano.</div>
+{arvore_desenhada("cv4", 0, 400, 1080, 1040, 690, 160, 840, 315, 11)}
+{rodape("", 72)}
+""")
+STORY_CLASSICA_1 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + cabeca_story() + f"""
+<div class='a ser' style="left:96px;top:470px;font:500 150px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<div class='a ser' style="left:96px;top:650px;width:820px;font:italic 400 54px/1.2 'EB Garamond';z-index:10">Obrigada por cada história que você me confiou este ano.</div>
+{arvore_desenhada("cv4s", 0, 780, 1080, 1140, 540, 210, 900, 390, 11)}
+""")
+
+# 5: árvore alta à direita, texto em coluna à esquerda
+FEED_CLASSICA_2 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + cabeca_feed() + f"""
+<div class='a ser' style="left:72px;top:290px;font:500 128px/1.02 'EB Garamond';letter-spacing:-.015em;z-index:10">Feliz<br><i class=ouro style="font-weight:500">Natal.</i></div>
+<div class='a ser' style="left:72px;top:590px;width:340px;font:italic 400 40px/1.28 'EB Garamond';z-index:10">Obrigada por estar aqui em 2026.</div>
+{arvore_desenhada("cv5", 380, 60, 700, 1380, 360, 200, 1130, 300, 23)}
+{rodape("", 72)}
+""")
+STORY_CLASSICA_2 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + cabeca_story() + f"""
+<div class='a ser' style="left:96px;top:560px;font:500 150px/1.02 'EB Garamond';letter-spacing:-.015em;z-index:10">Feliz<br><i class=ouro style="font-weight:500">Natal.</i></div>
+<div class='a ser' style="left:96px;top:900px;width:380px;font:italic 400 54px/1.2 'EB Garamond';z-index:10">Obrigada por<br>estar aqui<br>em 2026.</div>
+{arvore_desenhada("cv5s", 340, 250, 740, 1670, 400, 260, 1300, 320, 23)}
+""")
+
+# 6: árvore no centro, em cima; texto e selo embaixo, como cartão
+FEED_CLASSICA_3 = pagina(1080, 1440, "#F6F5F1", "fib brilho", NATAL + f"""<script>{ARVORE_JS}</script>
+<div class=topo><span>Letícia Barros</span><span>Natal · 2026</span></div>
+{arvore_desenhada("cv6", 0, 0, 1080, 1000, 540, 200, 820, 300, 37)}
+<div class='a ser' style="left:72px;top:992px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<img class=selo src="{SELO}" style="left:862px;top:976px;width:146px">
+<div class=a style="left:72px;top:1150px;width:760px;font:400 30px/1.42 'Libre Franklin';z-index:10">Que o seu Natal tenha mesa cheia e casa em paz.<br>Obrigada por este ano.</div>
+{rodape("", 72)}
+""")
+STORY_CLASSICA_3 = pagina(1080, 1920, "#F6F5F1", "fib brilho", NATAL + f"""<script>{ARVORE_JS}</script>
+<div class='a k' style="left:96px;top:292px;z-index:10">Letícia Barros</div>
+<div class='a k' style="right:96px;top:292px;z-index:10">Natal · 2026</div>
+{arvore_desenhada("cv6s", 0, 250, 1080, 1100, 540, 170, 870, 330, 37)}
+<div class='a ser' style="left:96px;top:1300px;font:500 128px/1 'EB Garamond';letter-spacing:-.015em;z-index:10">{TITULO}</div>
+<img class=selo src="{SELO}" style="left:842px;top:1282px;width:150px">
+<div class=a style="left:96px;top:1456px;width:880px;font:400 40px/1.36 'Libre Franklin';z-index:10">Que o seu Natal tenha mesa cheia<br>e casa em paz. Obrigada por este ano.</div>
+{rodape("", 96, 1626)}
+""")
+
 PECAS = [("natal-feed-arvore", FEED_ARVORE, 1440), ("natal-feed-presente", FEED_PRESENTE, 1440),
          ("natal-feed-palavra", FEED_PALAVRA, 1440), ("natal-story-arvore", STORY_ARVORE, 1920),
-         ("natal-story-presente", STORY_PRESENTE, 1920), ("natal-story-palavra", STORY_PALAVRA, 1920)]
+         ("natal-story-presente", STORY_PRESENTE, 1920), ("natal-story-palavra", STORY_PALAVRA, 1920),
+         ("natal-feed-classica-1", FEED_CLASSICA_1, 1440), ("natal-feed-classica-2", FEED_CLASSICA_2, 1440),
+         ("natal-feed-classica-3", FEED_CLASSICA_3, 1440), ("natal-story-classica-1", STORY_CLASSICA_1, 1920),
+         ("natal-story-classica-2", STORY_CLASSICA_2, 1920), ("natal-story-classica-3", STORY_CLASSICA_3, 1920)]
 
 
 def main():

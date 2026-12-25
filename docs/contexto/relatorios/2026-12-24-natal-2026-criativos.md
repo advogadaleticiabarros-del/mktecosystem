@@ -25,16 +25,30 @@ logotipo da Dra."
 - Legenda única para as três opções (4 hashtags) e primeiro comentário só com a pergunta 💬, sem linha de base legal
   (peça institucional, sem citação de lei).
 
+### Segundo pedido (24/12, mesma noite): opções 4 a 6
+- Jessica: "Faça mais 3 versões parecidas com a primeira, a Árvore quero verde com bolas vermelhas e douradas, laços
+  vermelhos pequenos, e laços dourados grandes e estrela dourada em cima."
+- Nenhuma foto do banco gratuito tinha a combinação (buscas no Orbit: laço vermelho sem estrela, estrela com fundo
+  escuro, laços dourados sem vermelho). A árvore passou a ser desenhada em canvas por `producao/natal-2026/arvore.js`
+  (camadas de galhos com agulhas, sombra entre camadas, pisca-pisca, bolas, laços, estrela facetada, vaso de ouro; sem
+  IA). A semente muda a posição dos enfeites; a quantidade acompanha o tamanho da árvore.
+- `gerar_natal.py` ganhou `natal-feed-classica-{1,2,3}` e `natal-story-classica-{1,2,3}`, na diagramação da opção 1:
+  4 = árvore à direita sob o texto; 5 = árvore alta à direita, texto em coluna; 6 = árvore em cima, texto e selo embaixo.
+- Página de conferência atualizada no mesmo link (versão 2), com as seis opções.
+- Candidatas baixadas e não usadas: `producao/natal-2026/fotos/candidatas/` (fora do git, como todo JPG de `producao/`).
+
 ## Verificado
-- As 6 artes foram abertas e conferidas uma a uma: sem corte, sem sobreposição, nada abaixo de 24 px, Stories sem texto
-  nos 250 px do topo e da base.
-- Página de conferência publicada (versão 1). Não verificado: aparência dela no celular da Jessica.
+- As 12 artes foram abertas e conferidas: sem corte, sem sobreposição, nada abaixo de 24 px, Stories sem texto nos
+  250 px do topo e da base. Nas 4 a 6, corrigido o corte reto do brilho na borda do canvas e duas quebras de linha.
+- Página de conferência publicada (versão 2). Não verificado: aparência dela no celular da Jessica.
 - Nada foi enviado ao Orbit nem agendado.
 
 ## Decisões e porquês
 - Selo fora do lado do "NATAL": no primeiro rascunho ele ficava colado na palavra e lia "NATALO"; foi para o rodapé.
 - Etiqueta da assinatura da opção 1 à direita, sobre o sofá, para não cobrir os presentes sob a árvore.
-- Foto real do Pexels em vez de árvore desenhada ou gerada por IA (manual 2027: nada de imagem de IA no feed).
+- Opções 1 a 3 com foto real do Pexels; opções 4 a 6 com árvore desenhada em código, porque a árvore pedida não existe
+  no banco gratuito e imagem gerada por IA está fora do manual 2027. Vermelho entra só nos enfeites, a pedido dela; o
+  papel continua gelo (feed claro).
 - Texto sem tríades, sem "não é X, é Y" e sem frase de efeito (vetos de 21/12/2026).
 - Horário sugerido: feed na sexta 25/12 às 12h, porque o editorial (`docs/EDITORIAL_DO_FEED.md`, linha 13) deixa o dia
   livre para a mensagem de Natal; Stories e status na noite de 24 ou na manhã de 25.
